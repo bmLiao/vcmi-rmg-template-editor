@@ -1,0 +1,49 @@
+# Development
+
+[Back to the README](../README.md) · [繁體中文](development.zh-Hant.md)
+
+Requires Node.js 20 or later. There are no other dependencies.
+
+```bash
+npm run build
+```
+
+```bash
+npm test
+```
+
+To test with more of the official templates, set `VCMI_RMG` to their folder:
+
+```bash
+VCMI_RMG=/path/to/vcmi/Mods/vcmi/Content/config/rmg/heroes3 npm test
+```
+
+| Path | Purpose |
+| --- | --- |
+| `src/core.js` | Reads templates and simulates the map |
+| `src/export.js` | Reads and writes HotA `.h3t` and `rmg.txt` |
+| `src/lang.js` | Interface languages |
+| `src/names.js` | Names of artifacts, spells, skills, creatures, heroes, map objects, dwellings and game settings |
+| `src/data.js` | Lists of those items and the game settings, written by the next script |
+| `scripts/update-data.js` | Updates `src/data.js` from the VCMI source |
+| `src/shell.html` | Layout, drawing and controls |
+| `src/objects.js` | Controls for custom objects |
+| `templates/` | Built-in templates, listed in `PRESETS` in `scripts/build.js` |
+| `index.html` | Entry page of the online version, leads to `dist/index.html` |
+| `scripts/build.js` | Combines everything into `dist/index.html` |
+| `test/editor.test.js` | Tests for reading templates, the simulation and the build |
+| `docs/json-check.md` | Results of the JSON check (in Chinese) |
+| `docs/format-comparison.md` | Comparison of converted HD and HotA templates (in Chinese), checked with `scripts/compare-formats.js` |
+| `docs/engine-support.md` | Checklist of unsupported parameters (in Chinese), written by `scripts/check-support.js` |
+
+Rebuild after changing `src/` or `templates/`, and commit `dist/index.html` with the change.
+
+## Adding an interface language
+
+Copy the `en` block in `src/lang.js` and `src/names.js`, change its code and `name`, translate the values and rebuild. Keep placeholders such as `{zone}` as they are. Missing texts fall back to English.
+
+## Adding parameters
+
+The editor offers controls for every template parameter, also for those the engine does not support.
+
+Check the VCMI source, add the control anyway, wrap its name in `flag('unused', ...)` or `flag('newer', ...)` in `src/shell.html`, and add it to the table in [parameters.md](parameters.md) (both languages). `scripts/update-data.js` marks the settings by itself.

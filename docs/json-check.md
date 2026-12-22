@@ -1,6 +1,6 @@
 # JSON 比對結果
 
-**只驗證過 JSON，沒有在 VCMI 裡實測。** 匯出的模板能不能載入、產生的地圖是否符合預期，都還沒有確認。
+**這份只驗證 JSON。** 少數模板的遊戲實測結果在 [format-comparison.md](format-comparison.md)。
 
 比對日期是 2026 年 12 月 22 日，使用 VCMI 1.8.0 開發版（`5f7a0bced`）的模板和格式定義 `config/schemas/template.json`。
 

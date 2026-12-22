@@ -1,0 +1,165 @@
+# User guide
+
+[Back to the README](../README.md) · [繁體中文](guide.zh-Hant.md)
+
+The screen, saving, reading templates from your computer, and using a template in VCMI.
+
+## Screen
+
+| Place | Use |
+| --- | --- |
+| Menus at the top left | Template, map size, water and monster strength. The last three start as Random: each roll picks values the template allows. A value you choose stays fixed |
+| Minimap | Hover for details of a zone or guard, click a zone to edit it. On a touch screen, tap a zone to edit it and see its details, or long-press to see them only; zoom with the buttons. Top right switches between surface and underground, bottom left is the dice, bottom right zooms; drag to move a zoomed map |
+| Buttons below the minimap | Show or hide IDs, guards, mines and treasure |
+| Starting zone treasure | Compares the treasure in the starting zones. The figures update live with the map and are not part of the template. Scroll down when there are many players |
+| Right side | The General, Zones and Links tabs |
+
+## Tabs
+
+| Tab | Content |
+| --- | --- |
+| General → Basics | Language, folder, saving, import and export, template name, map sizes, players, water |
+| General → Bans | Heroes, artifacts, spells and skills that do not appear |
+| General → Other | Game settings, such as hero limits and combat rules |
+| General → Custom | Object settings for every zone |
+| Zones → Basics | Type, size, player, monsters, terrain |
+| Zones → Towns | Number and factions of towns |
+| Zones → Resources | Mines and treasure |
+| Zones → Custom | Object settings for this zone only |
+| Links | Passages between zones, guard strength, roads |
+
+- Custom has its own tabs for bans, frequency, objects that are always placed and so on. The number is how many entries are set.
+- Ban lists show one group at a time. Changed lists the entries you set, and a search looks through every group.
+- A yellow name with a warning sign means the engine does not support it; see [Parameters the engine does not support](parameters.md#parameters-the-engine-does-not-support).
+
+## Saving and files
+
+These buttons are in General → Basics. Point at one to see what it does.
+
+| Button | Effect |
+| --- | --- |
+| Save | Replaces the open template; the next table shows where |
+| Undo | Takes back the last parameter change, repeatedly if needed. It does not affect the dice |
+| Copy | Makes a copy in My templates; the original stays |
+| Discard changes | Goes back to the last save |
+| Restore original | Drops the changes kept in the browser and goes back to the original |
+| Delete template | Deletes it from My templates for good |
+| Import file | Opens a `.json`, `.h3t` or `rmg.txt` file. It stays in the list only after you save it |
+| Export file | Downloads the current content, including unsaved changes, as VCMI `.json`, HotA `.h3t` or HD `rmg.txt` |
+| Save to VCMI | Writes a separate mod into the folder you choose |
+| Clear saved data | Deletes everything kept in the browser, including My templates and the language. Files in your folders do not change |
+
+| Template from | Where Save puts it |
+| --- | --- |
+| A folder the page can write to | Overwrites the original file |
+| A folder the page cannot write to | Only in the browser, marked (edited) in the list |
+| Built-in | Only in the browser, marked (edited) in the list |
+| My templates, or new | My templates in the browser |
+
+- Before the first save of a built-in or folder template the editor offers a backup, once for each template. When a file is written, the backup is a `.bak` file next to it, and an existing backup is never replaced; otherwise it is downloaded.
+- Comments in an overwritten file are lost.
+- Writing into a folder needs desktop Chrome or Edge.
+
+## Reading templates from your computer
+
+Select Choose folder in General → Basics. Choose a folder that holds template JSON files directly, the folder of one mod, or one of these `Mods` folders.
+
+| System | Templates included with VCMI | Template mods you installed |
+| --- | --- | --- |
+| Windows | `C:\Program Files\VCMI\Mods` | `Documents\My Games\vcmi\Mods` |
+| macOS | `/Applications/VCMI.app/Contents/Resources/Data/Mods` | `~/Library/Application Support/vcmi/Mods` |
+| Linux | Depends on the distribution, for example `/usr/share/games/vcmi/Mods` | `~/.local/share/vcmi/Mods` |
+
+- Without VCMI installed, choose `Mods` in a VCMI source checkout.
+- The browser may refuse system folders such as `Program Files` and `~/Library`. Cancel, then select Choose another way: the page can read the folder but not write to it.
+- The list shows only the folder chosen last, plus My templates. A folder without templates leaves it empty. To go back, select Change folder → Use built-in templates.
+- Choosing `Mods` reads every mod in it, including mods inside mods and mods packed as `Content.zip`. Only the templates listed in `mod.json` are read, whether or not the mod is enabled. Other subfolders are not searched.
+- For HotA or HD, choose the game folder, `HotA_RMGTemplates` or `_HD3_Data/Templates`. Import file also opens a single `.h3t` or `rmg.txt`. See [Read templates of HotA or HD](hota-hd.md#read-templates-of-hota-or-hd).
+- A template from `Content.zip` cannot be saved over the original: its changes stay in the browser. Use Save to VCMI to play it.
+- Templates with the same name show where they come from.
+- Some browsers do not report a completely empty folder; select Clear the list as well.
+- Files are only read in the browser, never uploaded. Phones and tablets cannot read folders.
+
+## What is kept
+
+| Content | After a reload | After closing the tab |
+| --- | --- | --- |
+| Templates read from a folder | Kept | Cleared, and read again next time |
+| Folder and language | Kept | Kept |
+| My templates, and changes saved in the browser | Kept | Kept |
+| Unsaved changes | Kept | Kept; the browser warns you before closing |
+
+- On the next visit, desktop Chrome or Edge reads the same folder again; select Read again if the browser needs your permission. Elsewhere you choose the folder again.
+- When you use Change folder to refresh the list or choose another folder, changes that exist only in the browser move to My templates.
+- The online version and a downloaded file keep separate data. Nothing moves to another browser or computer, and clearing browsing data deletes it. Export the templates that matter.
+
+## Map symbols
+
+| Symbol | Meaning |
+| --- | --- |
+| Number in a dark blue circle | Zone ID; yellow marks the zone you are editing |
+| Light red number | Guard strength, for example 7k is 7,000 |
+| Red triangle | Guarded passage by land |
+| Orange circle | Underground passage |
+| Blue circle | Sea route |
+| Purple circle | Portal |
+| Short white line | Wide passage without guards |
+| Diamond | Mine; the color shows the resource |
+| Small dot | Treasure; white, orange and yellow from low to high value. Large maps show only some of it |
+
+## Interface language
+
+The first visit follows the system language for Traditional and Simplified Chinese; all other systems start in English. To change it, use Language at the top of General → Basics; the choice is remembered. Russian is also available.
+
+## Use a template in VCMI
+
+These steps follow the VCMI mod format and have not been tested in the game. Back up your own templates first.
+
+With desktop Chrome or Edge:
+
+1. Select Save to VCMI in General → Basics and choose the VCMI `Mods` folder.
+2. The template goes into its own mod, `rmg-editor-templates/`. No file of the game or of another mod changes. Saving the same name again replaces it.
+3. Enable that mod in the VCMI launcher.
+
+If you choose a folder other than `Mods`, move `rmg-editor-templates/` into the VCMI `Mods` folder yourself.
+
+Where the page cannot write to the folder, select Export file and create this inside `Mods`:
+
+```text
+Mods/
+  my-templates/
+    mod.json
+    Content/
+      config/
+        myTemplate.json   ← the exported file
+```
+
+`mod.json`:
+
+```json
+{
+	"name" : "My templates",
+	"description" : "Random map templates",
+	"version" : "1.0.0",
+	"author" : "Your name",
+	"contact" : "",
+	"modType" : "Templates",
+	"templates" : [ "config/myTemplate.json" ]
+}
+```
+
+Then enable the mod in the VCMI launcher.
+
+## Limitations
+
+- The preview is a simplified simulation. Terrain, positions and object counts differ from the maps VCMI generates.
+- The `.h3t` and `rmg.txt` exports match the headers and columns of existing files. One template was tried: the `.h3t` started a game in HotA 1.8.1 with HD Mod, and the original map editor generated a map from the `rmg.txt`. HotA does not list `rmg.txt` templates, and Shadow of Death with HD Mod has not been tested.
+- For VCMI, only the JSON has been checked: importing and exporting a template keeps its content, and the result matches the VCMI format, with the exceptions listed in [json-check.md](json-check.md). Five templates converted from HotA and HD were loaded in VCMI 1.7.5 and generated maps with the expected layout; guards, treasure and other details were not checked in the game.
+- Custom objects are not drawn on the preview. Objects that are always placed are listed when you hover over a zone.
+- The `rewardable` format of Pandora boxes and seer huts, and the older list format of `bannedObjects`, can only be edited as JSON.
+- The object lists are built into the page, which does not read game files. Objects from mods are not in the lists. Type their ID.
+- Traditional Chinese item names come from [vcmi-mods/tchinese-translation](https://github.com/vcmi-mods/tchinese-translation), Simplified Chinese ones from [vcmi-mods/chinese-translation](https://github.com/vcmi-mods/chinese-translation), Russian ones from [vcmi-mods/mega-pack-rus](https://github.com/vcmi-mods/mega-pack-rus). Other releases or translation mods may use different names. Items that share a name get a note in brackets. The game settings labels are our own translations.
+- Monsters can be limited by faction, not by single creature. This is a limit of the VCMI template format.
+- Comments in an imported file are not kept.
+- The Russian interface was translated by AI and is marked "(AI)" in the language list. Its main terms follow the Russian version of the official VCMI map editor. No native speaker has reviewed it yet.
+- Fonts load from Google Fonts. Offline, the page uses system fonts.
