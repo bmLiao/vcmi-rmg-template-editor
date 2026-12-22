@@ -1,152 +1,152 @@
-# 隨機地圖模板編輯器
+# Random map template editor
 
-[English](README.en.md)
+[繁體中文](README.zh-Hant.md)
 
-`AI 協助開發` `VCMI 1.7.5` `GPL-2.0-or-later`
+`AI-assisted` `VCMI 1.7.5` `GPL-2.0-or-later`
 
-編輯隨機地圖模板的網頁工具，適用於英雄無敵 3 的開源引擎 [VCMI](https://vcmi.eu)。一邊調整參數，一邊就能在示意地圖上看到變化。整個工具只有一個 HTML 檔，打開就能用。
+A web tool for editing random map templates for [VCMI](https://vcmi.eu), the open-source Heroes of Might and Magic III engine. Change a setting and see the effect on a sketch of the map right away. The whole tool is a single HTML file: open it and start.
 
-**[線上使用](https://bmliao.github.io/vcmi-rmg-template-editor/)**，不用下載或安裝。
+**[Use it online](https://bmliao.github.io/vcmi-rmg-template-editor/)**, with nothing to download or install.
 
-這是參考 VCMI 製作的個人作品，希望讓編輯模板更直覺。程式碼、介面文字和文件都有使用 AI（Claude）協助完成。
+This is a personal project made with reference to VCMI, to make editing templates more intuitive. The code, interface texts and documents were written with the help of AI (Claude).
 
-> 目前只驗證過匯出的 JSON，還沒有在 VCMI 裡實測。比對方式和結果在 [docs/json-check.md](docs/json-check.md)。
+> Only the exported JSON has been checked so far. Nothing has been tested in VCMI itself. The method and results are in [docs/json-check.md](docs/json-check.md) (in Chinese).
 
-## 對應的 VCMI 版本
+## VCMI version
 
-以正式版 **1.7.5** 和開發中的 1.8.0（`5f7a0bced`，2026 年 12 月 20 日）為基準。
+Based on release **1.7.5** and the 1.8.0 development version (`5f7a0bced`, 20 December 2026).
 
-- **參數：** 依這兩個版本的模板格式製作。1.7.5 還不支援的參數會標黃色驚嘆號，看[引擎不支援的參數](#引擎不支援的參數版本差異)。
-- **示意地圖：** 是簡化模擬，與實際產生的地圖不同。VCMI 之後如果改了產生地圖的方式，差距可能變大。
-- **更新版本：** 比對步驟在 [docs/engine-support.md](docs/engine-support.md)。
+- **Parameters** follow the template format of these two versions. Those that 1.7.5 does not support yet have a yellow warning sign; see [Parameters the engine does not support](#parameters-the-engine-does-not-support).
+- **The map sketch** is a simplified simulation and differs from the maps VCMI generates. The gap may grow if VCMI changes its generator.
+- **For a newer version**, follow the steps in [docs/engine-support.md](docs/engine-support.md) (in Chinese).
 
-## 快速開始
+## Quick start
 
-1. 打開[線上版](https://bmliao.github.io/vcmi-rmg-template-editor/)，建議用電腦版 Chrome 或 Edge。想離線使用，就下載 `dist/index.html`，直接用瀏覽器打開。
-2. 介面預設是英文，到「General」→「Basics」最上面的「Language」切換成繁體中文，之後會記住。另外也有簡體中文和俄文。
-3. 第一次打開會問要不要讀取電腦上的模板。先試用就選「先用內建模板」。
-4. 從左上的「模板」選一個模板，按左下角的骰子看不同的隨機結果。
-5. 點地圖上的區域，在右邊修改參數，地圖會立刻更新。
-6. 到「全局」→「基本」按「儲存」。
+1. Open the [online version](https://bmliao.github.io/vcmi-rmg-template-editor/), preferably in desktop Chrome or Edge. To work offline, download `dist/index.html` and open it in a browser.
+2. The interface is in English. For Traditional Chinese, Simplified Chinese or Russian, use Language at the top of General → Basics; the choice is remembered.
+3. The first visit offers to read templates from your computer. To try the editor first, select Use built-in templates.
+4. Choose a template at the top left, and roll the dice at the bottom left of the map for other random results.
+5. Click a zone on the map and change its settings on the right. The map updates at once.
+6. Select Save in General → Basics.
 
-要在遊戲裡使用，看[放進 VCMI](#放進-vcmi)。
+To play a template, see [Use a template in VCMI](#use-a-template-in-vcmi).
 
-## 使用說明
+## User guide
 
-### 畫面
+### Screen
 
-| 位置 | 用途 |
+| Place | Use |
 | --- | --- |
-| 左上選單 | 選模板、地圖大小、水域和怪物強度。後三項預設「隨機」，每次按骰子從模板允許的範圍重抽；選了固定值就照那個值產生 |
-| 小地圖 | 滑入看區域或守衛的資訊，點區域開始編輯。右上角切換地表和地下，左下角是骰子，右下角縮放，放大後可以拖曳 |
-| 小地圖下方按鈕 | 顯示或隱藏編號、守衛、礦、寶物 |
-| 起始區寶物評估 | 比較各玩家起始區的寶物價值。數字隨地圖動態更新，不會寫進模板。玩家多時往下捲 |
-| 右邊 | 全局、區域、連線三個頁籤 |
+| Menus at the top left | Template, map size, water and monster strength. The last three start as Random: each roll picks values the template allows. A value you choose stays fixed |
+| Minimap | Hover for details of a zone or guard, click a zone to edit it. Top right switches between surface and underground, bottom left is the dice, bottom right zooms; drag to move a zoomed map |
+| Buttons below the minimap | Show or hide IDs, guards, mines and treasure |
+| Starting zone treasure | Compares the treasure in the starting zones. The figures update live with the map and are not part of the template. Scroll down when there are many players |
+| Right side | The General, Zones and Links tabs |
 
-### 頁籤
+### Tabs
 
-| 頁籤 | 內容 |
+| Tab | Content |
 | --- | --- |
-| 全局 → 基本 | 語言、資料夾、儲存、匯入匯出、模板名稱、地圖大小、玩家數、水域 |
-| 全局 → 禁用 | 不出現的英雄、寶物、魔法、技能 |
-| 全局 → 其他 | 遊戲設定，例如英雄上限和戰鬥規則 |
-| 全局 → 自訂 | 套用到所有區域的物件設定 |
-| 區域 → 基本 | 用途、大小、玩家、怪物、地形 |
-| 區域 → 城鎮 | 城鎮數量和種族 |
-| 區域 → 資源 | 礦和寶物 |
-| 區域 → 自訂 | 只套用到這個區域的物件設定 |
-| 連線 | 區域之間的通道、守衛強度、道路 |
+| General → Basics | Language, folder, saving, import and export, template name, map sizes, players, water |
+| General → Bans | Heroes, artifacts, spells and skills that do not appear |
+| General → Other | Game settings, such as hero limits and combat rules |
+| General → Custom | Object settings for every zone |
+| Zones → Basics | Type, size, player, monsters, terrain |
+| Zones → Towns | Number and factions of towns |
+| Zones → Resources | Mines and treasure |
+| Zones → Custom | Object settings for this zone only |
+| Links | Passages between zones, guard strength, roads |
 
-- 「自訂」裡再分成禁用與允許、頻率與價值、必定出現等頁籤，數字是已設定的項目數。
-- 禁用清單一次顯示一個分類。選「已設定」只看改過的項目，搜尋會找全部分類。
-- 黃色名稱加驚嘆號代表引擎不支援，看[引擎不支援的參數](#引擎不支援的參數版本差異)。
+- Custom has its own tabs for bans, frequency, objects that are always placed and so on. The number is how many entries are set.
+- Ban lists show one group at a time. Changed lists the entries you set, and a search looks through every group.
+- A yellow name with a warning sign means the engine does not support it; see [Parameters the engine does not support](#parameters-the-engine-does-not-support).
 
-### 儲存與檔案按鈕
+### Saving and files
 
-都在「全局」→「基本」，滑鼠移上去會顯示說明。
+These buttons are in General → Basics. Point at one to see what it does.
 
-| 按鈕 | 作用 |
+| Button | Effect |
 | --- | --- |
-| 儲存 | 覆蓋目前的模板，存到哪裡看下表 |
-| 復原 | 取消上一步的參數修改，可以連續按，不影響骰子 |
-| 複製 | 複製到「我的模板」，原本的不變 |
-| 放棄修改 | 回到上次儲存的內容 |
-| 還原成原本的 | 丟掉存在瀏覽器裡的修改，回到原始內容 |
-| 刪除模板 | 從「我的模板」刪除，無法復原 |
-| 匯入檔案 | 打開電腦裡的 `.json`，按「儲存」後才會留在清單裡 |
-| 匯出檔案 | 把目前內容下載成 `.json`，包含未儲存的修改 |
-| 存到 VCMI | 存成獨立模組，放進你選的資料夾 |
-| 清除暫存 | 清掉瀏覽器裡的所有資料，包括「我的模板」和語言，不會動到資料夾裡的檔案 |
+| Save | Replaces the open template; the next table shows where |
+| Undo | Takes back the last parameter change, repeatedly if needed. It does not affect the dice |
+| Copy | Makes a copy in My templates; the original stays |
+| Discard changes | Goes back to the last save |
+| Restore original | Drops the changes kept in the browser and goes back to the original |
+| Delete template | Deletes it from My templates for good |
+| Import file | Opens a `.json` file. It stays in the list only after you save it |
+| Export file | Downloads the current content as `.json`, including unsaved changes |
+| Save to VCMI | Writes a separate mod into the folder you choose |
+| Clear saved data | Deletes everything kept in the browser, including My templates and the language. Files in your folders do not change |
 
-| 模板來源 | 按「儲存」後存到哪裡 |
+| Template from | Where Save puts it |
 | --- | --- |
-| 從資料夾讀到，且能寫入 | 直接覆寫原本的檔案 |
-| 從資料夾讀到，但不能寫入 | 只存在瀏覽器，選單標示「已修改」 |
-| 內建模板 | 只存在瀏覽器，選單標示「已修改」 |
-| 我的模板、新的模板 | 瀏覽器裡的「我的模板」 |
+| A folder the page can write to | Overwrites the original file |
+| A folder the page cannot write to | Only in the browser, marked (edited) in the list |
+| Built-in | Only in the browser, marked (edited) in the list |
+| My templates, or new | My templates in the browser |
 
-- 內建和資料夾的模板，第一次儲存前會問要不要備份，每個模板問一次。寫入檔案時，備份是同一個位置的 `.bak`，已有的備份不會被蓋掉；其他情況會下載成檔案。
-- 覆寫檔案時，檔案裡的註解不會保留。
-- 寫入資料夾需要用電腦版 Chrome 或 Edge。
+- Before the first save of a built-in or folder template the editor offers a backup, once for each template. When a file is written, the backup is a `.bak` file next to it, and an existing backup is never replaced; otherwise it is downloaded.
+- Comments in an overwritten file are lost.
+- Writing into a folder needs desktop Chrome or Edge.
 
-### 讀取電腦上的模板
+### Reading templates from your computer
 
-到「全局」→「基本」按「選擇資料夾」。可以選直接放模板 JSON 的資料夾、單一模組的資料夾，或下表的 `Mods`。
+Select Choose folder in General → Basics. Choose a folder that holds template JSON files directly, the folder of one mod, or one of these `Mods` folders.
 
-| 系統 | VCMI 自帶的模板 | 自己安裝的模板模組 |
+| System | Templates included with VCMI | Template mods you installed |
 | --- | --- | --- |
-| Windows | `C:\Program Files\VCMI\Mods` | `文件\My Games\vcmi\Mods` |
+| Windows | `C:\Program Files\VCMI\Mods` | `Documents\My Games\vcmi\Mods` |
 | macOS | `/Applications/VCMI.app/Contents/Resources/Data/Mods` | `~/Library/Application Support/vcmi/Mods` |
-| Linux | 依發行版而定，例如 `/usr/share/games/vcmi/Mods` | `~/.local/share/vcmi/Mods` |
+| Linux | Depends on the distribution, for example `/usr/share/games/vcmi/Mods` | `~/.local/share/vcmi/Mods` |
 
-- 沒有安裝 VCMI 時，可以選 VCMI 原始碼專案裡的 `Mods`。
-- 瀏覽器可能擋下系統資料夾，例如 `Program Files` 和 `~/Library`。取消後按「換一種方式選」就能讀取，但不能寫入。
-- 清單只顯示最後一次選的資料夾和「我的模板」。沒有模板時清單會清空；要換回來，按「變更資料夾」→「改用內建模板」。
-- 不會往更深的子資料夾找。模組只讀 `mod.json` 有列出的模板，不看是否啟用；模組裡的子模組要另外選，打包成 `Content.zip` 的讀不到。
-- 同名的模板會在後面註明來源。
-- 選到完全空的資料夾時，有些瀏覽器不會回報，要再按「清空清單」。
-- 檔案只在瀏覽器裡讀取，不會上傳。手機和平板不支援讀取資料夾。
+- Without VCMI installed, choose `Mods` in a VCMI source checkout.
+- The browser may refuse system folders such as `Program Files` and `~/Library`. Cancel, then select Choose another way: the page can read the folder but not write to it.
+- The list shows only the folder chosen last, plus My templates. A folder without templates leaves it empty. To go back, select Change folder → Use built-in templates.
+- Deeper subfolders are not searched. In a mod only the templates listed in `mod.json` are read, whether or not the mod is enabled; choose mods inside mods separately. Mods packed as `Content.zip` are not read.
+- Templates with the same name show where they come from.
+- Some browsers do not report a completely empty folder; select Clear the list as well.
+- Files are only read in the browser, never uploaded. Phones and tablets cannot read folders.
 
-### 哪些資料會保留
+### What is kept
 
-| 內容 | 重新整理 | 關閉分頁 |
+| Content | After a reload | After closing the tab |
 | --- | --- | --- |
-| 從資料夾讀到的模板 | 保留 | 清掉，下次重新讀取 |
-| 資料夾、語言 | 保留 | 保留 |
-| 我的模板、存在瀏覽器裡的修改 | 保留 | 保留 |
-| 未儲存的修改 | 保留 | 保留，關閉前瀏覽器會警告 |
+| Templates read from a folder | Kept | Cleared, and read again next time |
+| Folder and language | Kept | Kept |
+| My templates, and changes saved in the browser | Kept | Kept |
+| Unsaved changes | Kept | Kept; the browser warns you before closing |
 
-- 下次打開時，電腦版 Chrome 或 Edge 會再讀同一個資料夾，需要允許時按「重新讀取」。其他情況要再選一次。
-- 按「變更資料夾」重新讀取或換資料夾時，只存在瀏覽器裡的修改會移到「我的模板」。
-- 線上版和下載的檔案各自保存，換瀏覽器或電腦也不會帶過去，清除瀏覽資料也會一併刪除。重要的模板請匯出備份。
+- On the next visit, desktop Chrome or Edge reads the same folder again; select Read again if the browser needs your permission. Elsewhere you choose the folder again.
+- When you use Change folder to refresh the list or choose another folder, changes that exist only in the browser move to My templates.
+- The online version and a downloaded file keep separate data. Nothing moves to another browser or computer, and clearing browsing data deletes it. Export the templates that matter.
 
-### 地圖標示
+### Map symbols
 
-| 標示 | 意思 |
+| Symbol | Meaning |
 | --- | --- |
-| 深藍圓底數字 | 區域編號，黃底是正在編輯的區域 |
-| 淺紅色數字 | 守衛強度，例如 7k 是 7,000 |
-| 紅色三角形 | 有守衛的陸路通道 |
-| 橙色圓形 | 地下通道 |
-| 藍色圓形 | 海路 |
-| 紫色圓形 | 傳送門 |
-| 白色短線 | 沒有守衛的寬通道 |
-| 菱形 | 礦，顏色代表資源種類 |
-| 小圓點 | 寶物，白、橙、黃依序越值錢；大地圖只畫出一部分 |
+| Number in a dark blue circle | Zone ID; yellow marks the zone you are editing |
+| Light red number | Guard strength, for example 7k is 7,000 |
+| Red triangle | Guarded passage by land |
+| Orange circle | Underground passage |
+| Blue circle | Sea route |
+| Purple circle | Portal |
+| Short white line | Wide passage without guards |
+| Diamond | Mine; the color shows the resource |
+| Small dot | Treasure; white, orange and yellow from low to high value. Large maps show only some of it |
 
-## 放進 VCMI
+## Use a template in VCMI
 
-以下步驟依 VCMI 的模組格式整理，還沒有在遊戲裡實測。使用前請先備份自己的模板。
+These steps follow the VCMI mod format and have not been tested in the game. Back up your own templates first.
 
-用電腦版 Chrome 或 Edge 時：
+With desktop Chrome or Edge:
 
-1. 到「全局」→「基本」按「存到 VCMI」，選 VCMI 的 `Mods` 資料夾。
-2. 模板會存進獨立的模組 `rmg-editor-templates/`，不會改到遊戲或其他模組的檔案。同名的模板會覆蓋前一次存的。
-3. 到 VCMI 啟動器啟用這個模組。
+1. Select Save to VCMI in General → Basics and choose the VCMI `Mods` folder.
+2. The template goes into its own mod, `rmg-editor-templates/`. No file of the game or of another mod changes. Saving the same name again replaces it.
+3. Enable that mod in the VCMI launcher.
 
-如果選的不是 `Mods`，要自己把 `rmg-editor-templates/` 移進 VCMI 的 `Mods`。
+If you choose a folder other than `Mods`, move `rmg-editor-templates/` into the VCMI `Mods` folder yourself.
 
-不能寫入資料夾時，改按「匯出檔案」，在 `Mods` 裡建立：
+Where the page cannot write to the folder, select Export file and create this inside `Mods`:
 
 ```text
 Mods/
@@ -154,10 +154,10 @@ Mods/
     mod.json
     Content/
       config/
-        myTemplate.json   ← 匯出的檔案
+        myTemplate.json   ← the exported file
 ```
 
-`mod.json` 的內容：
+`mod.json`:
 
 ```json
 {
@@ -171,11 +171,11 @@ Mods/
 }
 ```
 
-再到 VCMI 啟動器啟用這個 mod。
+Then enable the mod in the VCMI launcher.
 
-## 開發
+## Development
 
-需要 Node.js 20 以上，沒有其他相依套件。
+Requires Node.js 20 or later. There are no other dependencies.
 
 ```bash
 npm run build
@@ -185,83 +185,75 @@ npm run build
 npm test
 ```
 
-想用更多官方模板測試，用 `VCMI_RMG` 指定資料夾：
+To test with more of the official templates, set `VCMI_RMG` to their folder:
 
 ```bash
 VCMI_RMG=/path/to/vcmi/Mods/vcmi/Content/config/rmg/heroes3 npm test
 ```
 
-| 路徑 | 用途 |
+| Path | Purpose |
 | --- | --- |
-| `src/core.js` | 解析模板、模擬產生地圖 |
-| `src/lang.js` | 介面語言 |
-| `src/names.js` | 寶物、魔法、技能、生物、英雄、地圖物件、巢穴和遊戲設定的名稱 |
-| `src/data.js` | 英雄、寶物、魔法、技能、生物、地圖物件清單和遊戲設定，由下面的程式產生 |
-| `scripts/update-data.js` | 從 VCMI 原始碼更新 `src/data.js` |
-| `src/shell.html` | 版面、繪圖與操作 |
-| `src/objects.js` | 自訂物件的介面 |
-| `templates/` | 內建模板，清單寫在 `scripts/build.js` 的 `PRESETS` |
-| `index.html` | 線上版的入口，轉到 `dist/index.html` |
-| `scripts/build.js` | 合併成單一檔案 `dist/index.html` |
-| `test/editor.test.js` | 測試模板解析、地圖模擬和建置結果 |
-| `docs/json-check.md` | 匯出 JSON 的比對結果 |
-| `docs/engine-support.md` | 引擎不支援項目的對照表，由 `scripts/check-support.js` 產生 |
+| `src/core.js` | Reads templates and simulates the map |
+| `src/lang.js` | Interface languages |
+| `src/names.js` | Names of artifacts, spells, skills, creatures, heroes, map objects, dwellings and game settings |
+| `src/data.js` | Lists of those items and the game settings, written by the next script |
+| `scripts/update-data.js` | Updates `src/data.js` from the VCMI source |
+| `src/shell.html` | Layout, drawing and controls |
+| `src/objects.js` | Controls for custom objects |
+| `templates/` | Built-in templates, listed in `PRESETS` in `scripts/build.js` |
+| `index.html` | Entry page of the online version, leads to `dist/index.html` |
+| `scripts/build.js` | Combines everything into `dist/index.html` |
+| `test/editor.test.js` | Tests for reading templates, the simulation and the build |
+| `docs/json-check.md` | Results of the JSON check (in Chinese) |
+| `docs/engine-support.md` | Checklist of unsupported parameters (in Chinese), written by `scripts/check-support.js` |
 
-修改 `src/` 或 `templates/` 後要重新建置，並把 `dist/index.html` 一起提交。
+Rebuild after changing `src/` or `templates/`, and commit `dist/index.html` with the change.
 
-### 新增介面語言
+### Adding an interface language
 
-在 `src/lang.js` 和 `src/names.js` 各複製 `en` 區塊，改掉代碼和 `name`，翻譯內容後重新建置。
+Copy the `en` block in `src/lang.js` and `src/names.js`, change its code and `name`, translate the values and rebuild. Keep placeholders such as `{zone}` as they are. Missing texts fall back to English.
 
-大括號（例如 `{zone}`）要原樣保留，文字不能含有角括號或雙引號。不符合時建置會停下來，並指出是哪一句。沒翻到的句子會顯示英文。
+## Parameters the engine does not support
 
-## 引擎不支援的參數（版本差異）
+The editor offers controls for every template parameter. When VCMI does not use one, its name is yellow with a yellow warning sign, and hovering shows why. The value is still saved and exported.
 
-模板裡有的參數，編輯器都會提供介面。如果 VCMI 不會使用，參數名稱會變成黃色，旁邊加上黃色驚嘆號，滑入會顯示「引擎不支援」和原因。設定的值照常儲存和匯出。
-
-| 參數 | 原因 |
+| Parameter | Reason |
 | --- | --- |
-| `townDensity`、`castleDensity` | VCMI 產生地圖時不使用 |
-| `townTypesLikeZone`、`townTypesNotLikeZone`、`townTypesRelatedToZoneTerrain` | VCMI 產生地圖時不使用，請改用 `townHints` |
-| `visiblePositionX`、`visiblePositionY`、`visibleSize` | 只用於 VCMI 地圖編輯器的畫面 |
-| `monsterJoining`、`townsIgnoreGuards`、`penroseTileScale`、`oneWay` 連線 | VCMI 1.7.5 沒有，需要更新的版本 |
-| 整個模板的 `customObjects`（區域的 1.7.5 就有） | VCMI 1.7.5 沒有，需要更新的版本 |
-| `customObjects` 裡的 `closeObjects`、`spellScrolls`、`pandoraBoxes`、`seerHuts`，以及 `requiredObjects` 裡的隨機巢穴、法術卷軸、潘朵拉的寶盒、預言家的小屋內容 | VCMI 1.7.5 沒有，需要更新的版本 |
-| `settings` 裡的 `heroes.hireDefeated`、`heroes.maximalPrimarySkills`、`heroes.movementPointsAir`、`heroes.specialtySpellScaling`、`combat.luckyStrikeAffectsAllTargets`、`combat.surrenderCostDivisor`、`combat.maxRounds`、`creatures.stackExperienceLimit`、`creatures.stackExperiencePerBattle`、`creatures.stackExperienceAfterUpgrade`、`mapObjects.roadsAboveSpecialGround`、`pathfinder.blockDisembarkOnHole` | VCMI 1.7.5 沒有，需要更新的版本 |
+| `townDensity`, `castleDensity` | Not used when VCMI generates a map |
+| `townTypesLikeZone`, `townTypesNotLikeZone`, `townTypesRelatedToZoneTerrain` | Not used when VCMI generates a map; use `townHints` |
+| `visiblePositionX`, `visiblePositionY`, `visibleSize` | Only used on screen in the VCMI map editor |
+| `monsterJoining`, `townsIgnoreGuards`, `penroseTileScale`, `oneWay` links | Missing in VCMI 1.7.5 |
+| `customObjects` for the whole template (zones have it in 1.7.5) | Missing in VCMI 1.7.5 |
+| In `customObjects`: `closeObjects`, `spellScrolls`, `pandoraBoxes`, `seerHuts`, and random dwellings, spell scrolls, Pandora box and seer hut contents in `requiredObjects` | Missing in VCMI 1.7.5 |
+| In `settings`: `heroes.hireDefeated`, `heroes.maximalPrimarySkills`, `heroes.movementPointsAir`, `heroes.specialtySpellScaling`, `combat.luckyStrikeAffectsAllTargets`, `combat.surrenderCostDivisor`, `combat.maxRounds`, `creatures.stackExperienceLimit`, `creatures.stackExperiencePerBattle`, `creatures.stackExperienceAfterUpgrade`, `mapObjects.roadsAboveSpecialGround`, `pathfinder.blockDisembarkOnHole` | Missing in VCMI 1.7.5 |
 
-以上依據 VCMI 1.7.5 和開發版 `5f7a0bced` 的原始碼。逐項對照和新版本發布後的處理步驟在 [docs/engine-support.md](docs/engine-support.md)，由 `scripts/check-support.js` 產生。
+Based on the source of VCMI 1.7.5 and development commit `5f7a0bced`. The item-by-item checklist for the next release is in [docs/engine-support.md](docs/engine-support.md) (Chinese), written by `scripts/check-support.js`.
 
-之後新增參數時也照同樣方式處理：
+Treat new parameters the same way: check the VCMI source, add the control anyway, wrap its name in `flag('unused', ...)` or `flag('newer', ...)` in `src/shell.html`, and add it to this table. `scripts/update-data.js` marks the settings by itself.
 
-1. 先在 VCMI 原始碼確認產生地圖時有沒有使用這個參數，以及 1.7.5 有沒有。
-2. 不支援的參數照樣做介面，名稱用 `src/shell.html` 的 `flag()` 包起來：不使用的傳 `'unused'`，版本太舊的傳 `'newer'`。
-3. 把參數加進上面的表格和 `scripts/check-support.js` 的清單，再重新產生對照表。
+## Limitations
 
-`settings` 的標示由 `scripts/update-data.js` 自動產生。
+- The preview is a simplified simulation. Terrain, positions and object counts differ from the maps VCMI generates.
+- Only the JSON has been checked: importing and exporting a template keeps its content, and the result matches the VCMI format, with the exceptions listed in [docs/json-check.md](docs/json-check.md). Loading in VCMI and the maps it generates have not been tested.
+- Custom objects are not drawn on the preview. Objects that are always placed are listed when you hover over a zone.
+- The `rewardable` format of Pandora boxes and seer huts, and the older list format of `bannedObjects`, can only be edited as JSON.
+- The object lists are built into the page, which does not read game files. Objects from mods are not in the lists. Type their ID.
+- Traditional Chinese item names come from [vcmi-mods/tchinese-translation](https://github.com/vcmi-mods/tchinese-translation), Simplified Chinese ones from [vcmi-mods/chinese-translation](https://github.com/vcmi-mods/chinese-translation), Russian ones from [vcmi-mods/mega-pack-rus](https://github.com/vcmi-mods/mega-pack-rus). Other releases or translation mods may use different names. Items that share a name get a note in brackets. The game settings labels are our own translations.
+- Monsters can be limited by faction, not by single creature. This is a limit of the VCMI template format.
+- Comments in an imported file are not kept.
+- The Russian interface was translated by AI. Its main terms follow the Russian version of the official VCMI map editor. No native speaker has reviewed it yet.
+- Fonts load from Google Fonts. Offline, the page uses system fonts.
 
-## 限制
+## Acknowledgements
 
-- 預覽是簡化模擬。地形、位置和物件數量與 VCMI 實際產生的地圖不同。
-- 只驗證過 JSON：匯入再匯出的內容相同，也符合 VCMI 的格式定義，例外列在 [docs/json-check.md](docs/json-check.md)。能不能在 VCMI 載入、產生的地圖是否符合預期，都還沒有實測。
-- 自訂物件不會畫在示意地圖上，「必定出現」的物件會列在區域的滑入資訊。
-- 潘朵拉的寶盒和預言家的小屋的 `rewardable` 進階格式，以及舊版清單格式的 `bannedObjects`，只能在「自訂」的 JSON 頁籤編輯。
-- 物件清單在建置時寫進網頁，不會讀取遊戲檔案。模組的物件不在清單裡，要自行輸入 ID。
-- 繁體名稱取自 [vcmi-mods/tchinese-translation](https://github.com/vcmi-mods/tchinese-translation)，簡體名稱取自 [vcmi-mods/chinese-translation](https://github.com/vcmi-mods/chinese-translation)，俄文名稱取自 [vcmi-mods/mega-pack-rus](https://github.com/vcmi-mods/mega-pack-rus)。其他版本或翻譯模組的譯名可能不同。同名的項目另加括號區分，例如「獨角獸沼地（大）」。遊戲設定的說明和各種寶屋沒有對應的譯名，是自行翻譯。
-- 怪物只能限制種族，不能指定單一生物，這是 VCMI 模板格式的限制。
-- 俄文介面由 AI 翻譯，主要用詞參考 VCMI 官方地圖編輯器的俄文版，尚未經母語者校對。
-- 匯入時，檔案裡的註解不會保留。
-- 字型從 Google Fonts 載入，離線時改用系統字型。
+Thanks to the [vcmi/vcmi](https://github.com/vcmi/vcmi) project and everyone who contributes to it. The template format, the built-in templates and the game data lists come from that project, and the map sketch draws on how it generates maps.
 
-## 致謝
+The Chinese names come from [vcmi-mods/tchinese-translation](https://github.com/vcmi-mods/tchinese-translation) (Traditional) and [vcmi-mods/chinese-translation](https://github.com/vcmi-mods/chinese-translation) (Simplified), and the Russian names from [vcmi-mods/mega-pack-rus](https://github.com/vcmi-mods/mega-pack-rus). Thanks to their translators. None of these projects states a license.
 
-感謝 [vcmi/vcmi](https://github.com/vcmi/vcmi) 專案和所有貢獻者。這個工具的模板格式、內建模板和遊戲資料清單都來自這個專案，示意地圖也參考了它產生地圖的方式。
+## License
 
-中文名稱來自 [vcmi-mods/tchinese-translation](https://github.com/vcmi-mods/tchinese-translation)（繁體）和 [vcmi-mods/chinese-translation](https://github.com/vcmi-mods/chinese-translation)（簡體），俄文名稱來自 [vcmi-mods/mega-pack-rus](https://github.com/vcmi-mods/mega-pack-rus)，感謝翻譯的貢獻者。這三個專案沒有標示授權。
+GPL-2.0-or-later. See [LICENSE](LICENSE).
 
-## 授權
+The five templates in `templates/` are unmodified copies from `Mods/vcmi/Content/config/rmg/` in [VCMI](https://github.com/vcmi/vcmi). Copyright belongs to the VCMI contributors.
 
-GPL-2.0-or-later，全文見 [LICENSE](LICENSE)。
-
-`templates/` 裡的 5 個模板取自 [VCMI](https://github.com/vcmi/vcmi) 的 `Mods/vcmi/Content/config/rmg/`，內容未修改，著作權屬於 VCMI 的貢獻者。
-
-工具不含遊戲的圖片、音樂或程式。遊戲名稱和譯名的權利屬於原權利人，不在 GPL 授權範圍內。
+The tool contains no graphics, music or code from the game. The game title and item names belong to their respective owners and are not covered by the GPL license.
