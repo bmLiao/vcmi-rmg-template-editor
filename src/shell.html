@@ -25,7 +25,7 @@ input,textarea,select{width:100%}textarea{min-height:260px;font:14px/1.5 ui-mono
 #stage [aria-pressed=true]{background:#fff!important;color:#0a3a5c!important}
 #stage label{display:grid;font-size:14px;color:var(--foam);flex:1 1 112px}
 #mapbox{position:relative;width:100%;max-width:100%;margin-inline:auto}
-#map{display:block;width:100%;aspect-ratio:1;cursor:pointer;border:3px solid #02182a;touch-action:manipulation}
+#map{display:block;width:100%;aspect-ratio:1;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border:3px solid #02182a;touch-action:manipulation}
 #tip{position:absolute;pointer-events:none;background:#02182a;color:#fff;font-size:14px;line-height:1.45;padding:8px 10px;border-radius:6px;width:max-content;max-width:min(270px,90%);display:none;z-index:4;box-shadow:0 2px 10px #0008}#tip b{display:block;font-size:16px}#tip dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px;margin:3px 0 0}#tip dt{color:#a9c9dd}#tip dd{margin:0}#tip dd span{display:inline-block}
 #map.zoomed{cursor:grab;touch-action:none}#map.zoomed:active{cursor:grabbing}#toast{position:fixed;z-index:8;transform:translateX(-50%);display:flex;gap:10px;align-items:center;width:max-content;background:#02182a;color:#fff;border:1px solid #6fb7dd;border-radius:8px;padding:10px 14px;font-size:15px;line-height:1.4;box-shadow:0 4px 18px #000a;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s;overflow-wrap:anywhere}#toast.on{opacity:1;visibility:visible}#toast.bad{border-color:#ffc62e;color:#ffe08a}#toast button{display:none;flex:none;background:none;border:0;color:inherit;padding:0 6px}#toast.bad button{display:block}
 #zoom{position:absolute;bottom:9px;right:9px;display:flex;border-radius:6px;overflow:hidden;background:#02182ab8}#stage #zoom button{width:40px;height:44px;padding:0;display:grid;place-items:center;background:none;border:0;border-radius:0}#stage #zoom #zpct{width:54px;font-size:15px;font-variant-numeric:tabular-nums;opacity:1}#stage #zoom button:hover:not(:disabled){background:#02182a}
@@ -135,22 +135,29 @@ function useDir(o,dir){const clean=!dirty()&&!S.lib,again=dir&&dir===LAST&&!visi
 async function askGame(){const have=!!DIR,dir=have?dirName():LAST,h=canWrite()&&dir?await handle():null,again=h?.name===dir;
   const q=ask(L(have?'game.again':!dir?'game.ask':again?'game.resume':'game.resumepick',{dir}),[...(have?[['clear',L('game.clear'),'x']]:[]),['later',L(have?'ask.cancel':'game.later')],['',L('game.pick'),again?'':'main'],...(again?[['',L('game.reread'),'main']]:[])]),b=[...$('askbtns').children];
   if(again)b.pop().dataset.a='reread';b.pop().dataset.a='pickgame';
-  $('askmore').innerHTML=(again?'':`<p>${L('game.own')}</p><code>${esc(MODS[0])}</code><p>${L('game.added')}</p><code>${esc(MODS[1])}</code><p class="dim">${L(/Mac/.test(navigator.userAgent)?'game.tipmac':'game.tip')}</p>`)+'<p class="warn" id="askbad"></p>';
+  $('askmore').innerHTML=(again?'':`<p>${L('game.own')}</p><code>${esc(MODS[0])}</code><p>${L('game.added')}</p><code>${esc(MODS[1])}</code><p>${L('game.classic')}</p><code>HotA_RMGTemplates</code> <code>_HD3_Data/Templates</code><p class="dim">${L(/Mac/.test(navigator.userAgent)?'game.tipmac':'game.tip')}</p>`)+'<p class="warn" id="askbad"></p>';
   const a=await q;if(a==='clear'||a==='later'&&!have&&DIR)useDir({},'');else if(a==='later'&&!have){visit.set('rmggame','{}');visit.set('rmgdir','');if(!LAST)store('rmgdir','')}}
 // The chosen folder itself, where the browser can hand it out. It is kept in IndexedDB, the only place that can hold it.
 const idb=(mode,f)=>new Promise((ok,no)=>{const q=indexedDB.open('rmg',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onerror=()=>no(q.error);q.onsuccess=()=>{const db=q.result,t=db.transaction('kv',mode),x=f(t.objectStore('kv'));t.oncomplete=()=>{db.close();ok(x.result)};t.onabort=t.onerror=()=>{db.close();no(t.error)}}});
 const handle=async()=>{try{return root||await idb('readonly',t=>t.get('dir'))||null}catch{return null}};
 const keepHandle=async h=>{root=h;try{await idb('readwrite',t=>h?t.put(h,'dir'):t.delete('dir'))}catch{}};
 const granted=async(h,mode,mayAsk=true)=>!h.queryPermission||await h.queryPermission({mode})==='granted'||(mayAsk&&await h.requestPermission({mode})==='granted');
-// Lists what findTemplates needs from a folder: the JSON files directly in it, and for a mod there or one level below its mod.json and the files that names
+// Lists what findTemplates needs from a folder: the JSON files directly in it, and for a mod there or one level below, and for the mods inside those,
+// its mod.json and the files that names, or its Content.zip when one of them is not in the Content folder. Also the tables of HotA and HD, see TABLE in core.js
 async function filesIn(top){const seen=new Map(),out=[];
   const list=async d=>{if(!seen.has(d)){const m=new Map();for await(const c of d.values())m.set(c.name.toLowerCase(),c);seen.set(d,m)}return seen.get(d)};
-  const add=async(f,path)=>{const x=await f.getFile(),o={path,size:x.size,text:()=>x.text()};out.push(o);return o};
-  const mod=async(d,at)=>{const f=(await list(d)).get('mod.json');if(f?.kind!=='file')return;let m;try{m=parseLoose((await(await add(f,at+f.name)).text()).replace(/^\uFEFF/,''))}catch{return}
-    if(Array.isArray(m?.templates))for(const t of m.templates){const p=('content/'+String(t).toLowerCase().replace(/\\/g,'/').replace(/^\//,'')).split('/'),file=p.pop();let c=d,path=at;for(const q of p){c=(await list(c)).get(q);if(c?.kind!=='directory'){c=null;break}path+=c.name+'/'}
-      if(c){const l=await list(c),x=[l.get(file),l.get(file+'.json')].find(x=>x?.kind==='file');if(x)await add(x,path+x.name)}}};
+  const add=async(f,path)=>{const x=await f.getFile(),o={path,size:x.size,blob:x,text:()=>x.text()};out.push(o);return o};
+  const mod=async(d,at)=>{const f=(await list(d)).get('mod.json');if(f?.kind!=='file')return;let m,packed=false;try{m=parseLoose((await(await add(f,at+f.name)).text()).replace(/^\uFEFF/,''))}catch{}
+    if(Array.isArray(m?.templates))for(const t of m.templates){const p=('content/'+String(t).toLowerCase().replace(/\\/g,'/').replace(/^\//,'')).split('/'),file=p.pop();let c=d,path=at,x;for(const q of p){c=(await list(c)).get(q);if(c?.kind!=='directory'){c=null;break}path+=c.name+'/'}
+      if(c){const l=await list(c);x=[l.get(file),l.get(file+'.json')].find(x=>x?.kind==='file')}if(x)await add(x,path+x.name);else packed=true}
+    const z=packed&&(await list(d)).get('content.zip');if(z?.kind==='file')await add(z,at+z.name);
+    const sub=(await list(d)).get('mods');if(sub?.kind==='directory')for(const c of(await list(sub)).values())if(c.kind==='directory')await mod(c,at+sub.name+'/'+c.name+'/')};
   const at=top.name+'/';for(const[n,c]of await list(top))if(c.kind==='file'&&n.endsWith('.json')&&n!=='mod.json')await add(c,at+c.name);
-  await mod(top,at);for(const c of(await list(top)).values())if(c.kind==='directory')await mod(c,at+c.name+'/');return out}
+  await mod(top,at);for(const c of(await list(top)).values())if(c.kind==='directory')await mod(c,at+c.name+'/');
+  const tables=async(d,at,deep)=>{for(const[n,c]of await list(d))if(c.kind==='file'?n.endsWith('.h3t')||n==='rmg.txt':deep)await(c.kind==='file'?add(c,at+c.name):tables(c,at+c.name+'/',false))};
+  await tables(top,at,true);
+  for(const way of[['hota_rmgtemplates'],['_hd3_data','templates'],['templates']]){let d=top,path=at;for(const q of way){d=(await list(d)).get(q);if(d?.kind!=='directory'){d=null;break}path+=d.name+'/'}if(d)await tables(d,path,true)}
+  return out}
 const askBad=(t,a,b)=>{const e=$('ask').open&&$('askbad');if(e)e.innerHTML=esc(t)+(a?` <button data-a="${a}">${b}</button>`:'');else say(t)};
 async function readFrom(h){try{const l=await filesIn(h);await keepHandle(h);await takeGame(l,h.name);return true}catch(x){askBad(L('game.gone',{dir:h.name}));return false}}
 // The window that hands out the folder refuses system folders, so the plain one stays available
@@ -158,10 +165,10 @@ async function pickGame(){if(!canWrite()){$('gamedir').click();return}let h;try{
 async function reread(){const h=await handle();if(h&&await granted(h,'read').catch(()=>false))await readFrom(h)}
 // At the start of a visit: reads the last folder again by itself if the browser still allows it, otherwise asks
 async function resume(){const h=LAST&&canWrite()?await handle():null;if(h?.name===LAST&&await granted(h,'read',false).catch(()=>false)&&await readFrom(h))return;askGame()}
-async function takeGame(files,dir){const{found,bad:skipped}=await findTemplates(files),o={},n=found.length;
+async function takeGame(files,dir){const{found,bad:skipped}=await findTemplates(files,s=>fromH3(s,IDS)),o={},n=found.length;
   for(const{name,mod,id,path,T}of found){let n=name,i=2;if(n in o&&mod)n=`${name} (${mod})`;while(n in o)n=`${name} ${i++}`;o[n]={mod,id,key:name,path,T}}
   const kept=useDir(o,dir);if(!n&&files.length){const t=L('game.none',{dir}),e=$('ask').open&&$('askbad');if(e)e.textContent=t;else say(t);return}
-  answer('done');if(!kept)say(L('game.nostore',{n}));else tell(n?L(skipped?'game.some':'game.done',{n,bad:skipped}):L('game.emptied'))}
+  answer('done');if(!kept)say(L('game.nostore',{n}));else{const w=found.filter(f=>f.wrong?.length).map(f=>f.name);tell(n?L(skipped?'game.some':'game.done',{n,bad:skipped})+(found.some(f=>f.lost?.length)?L('game.conv'):'')+(w.length?L('bad.dir',{n:w.length,names:w.slice(0,3).join(', ')+(w.length>3?'…':'')}):''):L('game.emptied'))}}
 // The browser reports an empty folder in the same way as a cancelled window
 const noFiles=()=>{if($('ask').open)askBad(L('game.nofiles'),'emptydir',L('game.empty'))};
 $('gamedir').addEventListener('cancel',noFiles);
@@ -291,7 +298,7 @@ function showFair(){cancelAnimationFrame(fairRaf);const was=fairNow;$('fair').in
   const at=t=>{fairNow={};for(const{p,to,from,bar,full,brief}of rows){const w=from.w+(to.w-from.w)*t,v=from.v+(to.v-from.v)*t,n=Math.round(v);fairNow[p]={w,v};bar.style.setProperty('--w',w+'%');full.textContent=L('map.about',{value:n});brief.textContent=n+'k'}};
   if(matchMedia('(prefers-reduced-motion:reduce)').matches||rows.every(r=>r.from.w===r.to.w&&r.from.v===r.to.v))return at(1);
   const t0=performance.now(),step=now=>{const t=Math.min(1,Math.max(0,(now-t0)/450));at(1-(1-t)**3);if(t<1)fairRaf=requestAnimationFrame(step)};at(0);fairRaf=requestAnimationFrame(step)}
-function info(){showFair();const w=issues();const ul=(a,c)=>`<ul class="${c}">${a.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;$('whybox').innerHTML=(w.length?`<b class="pb">${L('help.check')}</b>${ul(w,'pb')}`:'')+`<b>${L('help.title')}</b>${ul(['help.hover','help.click','help.dice','help.save','help.sim'].map(k=>L(k)),'')}`;undoState();
+function info(){showFair();const w=issues();const ul=(a,c)=>`<ul class="${c}">${a.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;$('whybox').innerHTML=(w.length?`<b class="pb">${L('help.check')}</b>${ul(w,'pb')}`:'')+`<b>${L('help.title')}</b>${ul([matchMedia('(hover:none)').matches?'help.tap':'help.hover','help.click','help.dice','help.save','help.sim'].map(k=>L(k)),'')}`;undoState();
   const lb=$('lvl'),two=M.levels.length>1;lb.style.display=two?'grid':'none';if(two){const n=[L('level.surface'),L('level.underground')],h=S.lv+'|'+cur;if(lb._h!==h){lb._h=h;lb.innerHTML=`<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true">${S.lv?'<path d="M2 21V13a10 10 0 0 1 20 0v8z" fill="#a85a2a"/><path d="M7 21v-6a5 5 0 0 1 10 0v6z" fill="#160a04"/>':'<circle cx="17.5" cy="6.5" r="3.5" fill="#ffc62e"/><path d="M1 21 9 8l5 8 2.500-3.500L23 21z" fill="#4fae5b"/>'}</svg>`;const go=L('level.switch',{level:n[1-S.lv]});lb.title=n[S.lv]+L('word.sep')+go;lb.setAttribute('aria-label',lb.title)}}
   const e=$('est');if(e&&M.area[S.sel]){const z=M.Z.find(z=>z.id===S.sel),A=M.area[S.sel];let n=0,v=0;z.treasure.forEach(t=>{const c=Math.floor(A*(+t.density||0)/400);n+=c;v+=c*((+t.min||0)+(+t.max||0))/2});e.textContent=L('zone.est',{tiles:Math.round(A),n,value:Math.round(v/1000)})}
   $('lay').innerHTML=['id','guard','mine','loot'].map(k=>[k,L('show.'+k)]).map(([k,t])=>`<button data-show="${k}" id="sh${k}" aria-pressed="${!!S.show[k]}">${t}</button>`).join('')}
@@ -367,7 +374,7 @@ function mapUI(){const T=S.T,so={};for(const k in SN){so[k]=SN[k];so[k+'+u']=SN[
   obj:()=>`<div class="unsup"><b>${flag('newer',L('flag.newer'))}</b></div>${coUI('T')}`}[subOf()]()}
 function balance(){if(!M)return'';const R=M.Z.filter(z=>z.owner).map(z=>{const A=M.area[z.id]||0;return{z,A,v:z.treasure.reduce((s,t)=>s+Math.floor(A*(+t.density||0)/400)*((+t.min||0)+(+t.max||0))/2,0)}}),mx=Math.max(1,...R.map(r=>r.v));const basis=esc(L('map.basis'));return(R.length?`<h2>${L('fair.title')}<small>${L('fair.live')}</small></h2>`:'')+R.map(r=>{const o=+r.z.owner,v=Math.round(r.v/1000);return`<div data-p="${o}" data-w="${r.v/mx*100}" data-v="${v}" data-tip="${esc(zn(r.z.id))}\n${L('map.about',{value:v})}\n${basis}"><span>${hue(L('word.playern',{n:o}),HC.player[(o-1)%8])}<span class="full">・${esc(zn(r.z.id))}</span></span><i style="--w:${r.v/mx*100}%;--c:${PC[(o-1)%8]}"></i><b><span class="full">${L('map.about',{value:v})}</span><span class="brief">${v}k</span></b></div>`}).join('')}
 const out=()=>JSON.stringify({[S.name]:S.T,...S.others},null,'\t');
-const pick=(id,t,tip='')=>`<button data-a="pick" data-for="${id}" ${tip}>${t}</button><input type="file" id="${id}" accept=".json" hidden>`;
+const pick=(id,t,tip='')=>`<button data-a="pick" data-for="${id}" ${tip}>${t}</button><input type="file" id="${id}" accept=".json,.h3t,.txt" hidden>`;
 // Explains a button when the pointer or the keyboard focus is on it
 const tipOf=t=>`data-tip="${esc(t)}" aria-description="${esc(t)}"`;
 // Says where Save puts the open template; follows the same cases as keep() and overwrite()
@@ -427,12 +434,12 @@ const pop=e=>{const n=e.target.closest?.('.nf,[data-tip]'),h=$('hint'),tip=n?.da
 for(const t of['pointerover','focusin','click'])document.addEventListener(t,pop);document.addEventListener('scroll',()=>$('hint').style.display='none',true);
 let live='';
 document.addEventListener('input',e=>{const k=e.target.dataset?.k;if(!k||e.target.type!=='range')return;if(live!==k){mark();live=k}setK(k,e.target.value);$(k+'-o').textContent=e.target.value;preview()});
-document.addEventListener('change',e=>{const t=e.target,k=t.dataset?.k;if(t.id==='gamedir'){const l=[...t.files];t.value='';if(!l.length)noFiles();else keepHandle(null).then(()=>takeGame(l.map(f=>({path:f.webkitRelativePath||f.name,size:f.size,text:()=>f.text()})),l[0].webkitRelativePath.split('/')[0])).catch(x=>say(L('msg.fail',{why:x.message})));return}if(t.type==='file'){const f=t.files[0];t.value='';if(f)f.text().then(imp,x=>say(L('msg.fail',{why:x.message})));return}
+document.addEventListener('change',e=>{const t=e.target,k=t.dataset?.k;if(t.id==='gamedir'){const l=[...t.files];t.value='';if(!l.length)noFiles();else keepHandle(null).then(()=>takeGame(l.map(f=>({path:f.webkitRelativePath||f.name,size:f.size,blob:f,text:()=>f.text()})),l[0].webkitRelativePath.split('/')[0])).catch(x=>say(L('msg.fail',{why:x.message})));return}if(t.type==='file'){const f=t.files[0];t.value='';if(f)textOf({blob:f}).then(s=>imp(s,/\.(h3t|txt)$/i.test(f.name)),x=>say(L('msg.fail',{why:x.message})));return}
   if(t.id==='lang'){setLang(t.value);store('rmglang',cur);say('');all();return}
   if(t.id==='preset'){const v=t.value,id=v.slice(2);mayLeave().then(ok=>{readLib();if(!ok||!v){all();return}say('');try{if(v[0]==='p')load(id,ALL[id],{},id);else if(LIB[id])load(LIB[id].name,LIB[id].T,clone(LIB[id].others||{}),'',id);else all()}catch(e){all();say(L('msg.fail',{why:e.message}))}});return}if(['vsize','water','mon'].includes(t.id)){if(t.value){S.pick[t.id]=t.value;setView(t.id,t.value)}else delete S.pick[t.id];throwDice();rollMap();all();return}
   if(t.dataset?.grp){shown[t.dataset.grp]=+t.value;const f=$('find-'+t.dataset.grp);f.value=find[t.dataset.grp]='';sift();return}
   if(coChange(e))return;if(!k)return;say('');if(k==='selz'){S.sel=t.value.trim();S.lv=M.lv[S.sel]||0;all();return}if(t.type==='range'){live='';all();return}mark();setK(k,t.type==='checkbox'?t.checked:t.value);all()});
-async function imp(s){try{const J=parseLoose(s),k=Object.keys(J).find(k=>J[k]?.zones);if(!k)throw Error(L('msg.nozones'));const o={...J};delete o[k];const n=Object.keys(o).length;if(!await mayLeave())return;load(k,J[k],o);tell(L(n?'msg.others':'msg.loaded',{name:k,n}))}catch(e){say(L('msg.fail',{why:e.message}))}}
+async function imp(s,table){try{const tb=table?fromH3(s,IDS):[],J=table?Object.fromEntries(tb.map(x=>[x.name,x.T])):parseLoose(s.replace(/^\uFEFF/,'')),k=Object.keys(J).find(k=>J[k]?.zones);if(!k)throw Error(L('msg.nozones'));const o={...J};delete o[k];const n=Object.keys(o).length;if(!await mayLeave())return;load(k,J[k],o);tell(L(n?'msg.others':'msg.loaded',{name:k,n})+(tb.some(x=>x.lost.length)?L('game.conv'):''));const w=tb.flatMap(x=>x.bad.map(b=>(tb.length>1?x.name+' – ':'')+L('bad.'+b.kind,b)));if(w.length)await ask(L('bad.title',{n:w.length}),[['ok',L('bad.ok'),'main']],[...w.slice(0,8).map(t=>'• '+t),w.length>8?L('bad.more',{n:w.length-8}):''])}catch(e){say(L('msg.fail',{why:e.message}))}}
 // The browser words this warning itself, and shows it only after the page has been used
 addEventListener('beforeunload',e=>{if(S&&dirty()){e.preventDefault();e.returnValue=true}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('whybox').classList.remove('open')});
@@ -457,11 +464,14 @@ document.addEventListener('click',async e=>{$('whybox').classList.toggle('open',
 const cellAt=e=>{const r=$('map').getBoundingClientRect(),f=G/V.k;return[V.x+(e.clientX-r.left-3)/(r.width-6)*f,V.y+(e.clientY-r.top-3)/(r.height-6)*f]};
 const zoneAt=e=>{const[x,y]=cellAt(e).map(Math.floor);return x<0||y<0||x>=G||y>=G?null:M.Z[M.levels[S.lv].own[y*G+x]]};
 // A click selects the zone and, on the full map, zooms in there. Dragging moves the zoomed map.
-let drag=null,moved=false;
-$('map').addEventListener('click',e=>{if(moved){moved=false;return}const z=zoneAt(e),c=cellAt(e);if(z){S.sel=z.id;if(S.tab!=='conn')S.tab='zone';all()}if(V.k===1)zoomTo(2,...c)});
-$('map').addEventListener('pointerdown',e=>{moved=false;if(V.k>1&&e.button===0)drag={id:e.pointerId,x:e.clientX,y:e.clientY,vx:V.x,vy:V.y}});
-$('map').addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!moved&&Math.hypot(dx,dy)<5)return;if(!moved){moved=true;try{$('map').setPointerCapture(e.pointerId)}catch{}}const f=G/V.k/($('map').getBoundingClientRect().width-6);look(V.k,drag.vx-dx*f,drag.vy-dy*f)});
-for(const t of['pointerup','pointercancel'])document.addEventListener(t,()=>drag=null);
+// Touch has no hover: a tap selects the zone and shows its details, a long press only shows them. Neither zooms.
+let drag=null,moved=false,touch=false,press=0;
+$('map').addEventListener('click',e=>{if(moved){moved=false;return}const z=zoneAt(e),c=cellAt(e);if(z){S.sel=z.id;if(S.tab!=='conn')S.tab='zone';all()}if(touch)showTip(e);else if(V.k===1)zoomTo(2,...c)});
+$('map').addEventListener('pointerdown',e=>{moved=false;touch=e.pointerType==='touch';clearTimeout(press);if(touch&&e.isPrimary)press=setTimeout(()=>{moved=true;drag=null;showTip(e)},450);if(V.k>1&&e.button===0)drag={id:e.pointerId,x:e.clientX,y:e.clientY,vx:V.x,vy:V.y}});
+$('map').addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!moved&&Math.hypot(dx,dy)<5)return;if(!moved){moved=true;clearTimeout(press);try{$('map').setPointerCapture(e.pointerId)}catch{}}const f=G/V.k/($('map').getBoundingClientRect().width-6);look(V.k,drag.vx-dx*f,drag.vy-dy*f)});
+for(const t of['pointerup','pointercancel'])document.addEventListener(t,()=>{drag=null;clearTimeout(press)});
+$('map').addEventListener('contextmenu',e=>{if(touch)e.preventDefault()});
+document.addEventListener('pointerdown',e=>{if(e.target!==$('map'))$('tip').style.display='none'});
 const fmt=n=>Math.round(n).toLocaleString('en-US');
 // Hover text colours: lighter versions of the map colours, readable on the dark tooltip
 const HC={player:['#ff7b74','#8fa5ff','#e3c199','#7fd483','#ffab52','#d98cf0','#5fd3da','#ffb3c1'],mon:{none:'#b8c7d1',weak:'#86dd8b',normal:'#ffd75e',strong:'#ff8078'},terr:{dirt:'#d9a066',sand:'#ead9a0',grass:'#7fd483',snow:'#e6f3f5',swamp:'#8ccfae',rough:'#d8bd74',subterra:'#f0905a',lava:'#ff9a7a'},res:{wood:'#d69a5c',ore:'#c3c9ce',mercury:'#d5e6f0',sulfur:'#f5dc4a',crystal:'#ff8279',gems:'#6fdc9b',gold:'#ffc62e'},type:{playerStart:'#ffd75e',cpuStart:'#ffd75e',treasure:'#ffc62e',junction:'#a9c9dd',sealed:'#b8c7d1'},way:{pass:'#ff8078',sea:'#8fdcff',wide:'#ffffff',stairs:'#ffb066',portal:'#dc9bff',oneway:'#dc9bff'}};
@@ -474,11 +484,12 @@ function tipZone(z){const i=M.Z.indexOf(z),A=M.area[z.id]||0,T=z.treasure.map(t=
   const land=TN[M.terr[i]],rows=[[L('tip.land'),hue(z.match?L('tip.bytown',{land}):z.terr.length===1?land:L('tip.random',{land}),HC.terr[M.terr[i]])],[L('tip.monsters'),hue(MON[z.mon]||z.mon,HC.mon[z.mon])],...facRow('zone.monfac',z.ma,z.mb,[...Object.keys(NATIVE),'neutral']),[L('word.towns'),towns||none],...facRow('zone.townfac',z.ta,z.tb,Object.keys(NATIVE)),[L('word.mines'),mines||none],[L('word.loot'),n?hue(L('tip.loot',{n,top:fmt(top)}),worth(top)):none],...(must.length?[[L('co.required'),hue(must.slice(0,4).join(L('word.sep'))+(must.length>4?'…':''),'#d5f0c0')]]:[]),...(n?[[L('tip.total'),hue(L('tip.about',{value:fmt(v)}),'#ffc62e')]]:[])];
   return`<b style="color:${pc||HC.type[z.type]||'#fff'}">${z.owner?L('word.playern',{n:+z.owner})+'・':''}${esc(L('tip.head',{zone:zn(z.id),type:TYPES[z.type]||z.type}))}</b><dl>${rows.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${b}</dd>`).join('')}</dl>`}
 const tipGate=g=>`<b style="color:${HC.way[g.kind]}">${WAY[g.kind]}</b><dl><dt>${L('tip.joins')}</dt><dd>${esc(zn(g.a))} ${g.kind==='oneway'?'→':'↔'} ${esc(zn(g.b))}</dd><dt>${L('word.guard')}</dt><dd>${g.kind==='wide'?hue(L('word.none'),'#8fa6b5'):hue(fmt(g.guard),g.guard>=20000?'#ff8078':g.guard>=6000?'#ffd75e':'#86dd8b')}</dd></dl>`;
-$('map').addEventListener('pointermove',e=>{if(e.pointerType==='touch'||!M||(drag&&moved))return;const t=$('tip'),z=zoneAt(e);if(!z){t.style.display='none';return}
+$('map').addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;touch=false;if(!(drag&&moved))showTip(e)});
+function showTip(e){if(!M)return;const t=$('tip'),z=zoneAt(e);if(!z){t.style.display='none';return}
   const m=$('map').getBoundingClientRect(),k=(m.width-6)/G*V.k,x=e.clientX-m.left-3,y=e.clientY-m.top-3;let g=null,best=12;if(S.show.guard)for(const q of M.gates)for(const p of q.at)if(p[0]===S.lv){const d=Math.hypot((p[1]-V.x)*k-x,(p[2]-V.y)*k-y);if(d<best){best=d;g=q}}
   const h=g?tipGate(g):tipZone(z);if(t._h!==h){t.innerHTML=h;t._h=h}t.style.display='block';const w=t.offsetWidth,H=t.offsetHeight,X=e.clientX-m.left,Y=e.clientY-m.top;
-  t.style.left=Math.max(0,X+16+w<=m.width?X+16:X-w-12)+'px';t.style.top=Math.max(0,Math.min(m.height-H,Y+16))+'px'});
-$('map').addEventListener('pointerleave',()=>$('tip').style.display='none');
+  t.style.left=Math.max(0,X+16+w<=m.width?X+16:X-w-12)+'px';t.style.top=Math.max(0,Math.min(m.height-H,touch&&Y-H-20>=0?Y-H-20:Y+16))+'px'}
+$('map').addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')$('tip').style.display='none'});
 face(5);
 new ResizeObserver(()=>M&&paint($('map'),M,S.lv,1)).observe($('map'));
 // Forgets everything kept in this browser and starts as on the first visit

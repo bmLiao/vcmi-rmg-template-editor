@@ -1,6 +1,6 @@
-const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path');
+const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path'), zlib = require('zlib');
 const { findTemplates, generate, parseLoose, parseSize, rootOf } = require('../src/core.js');
-const { toH3, h3head } = require('../src/export.js'), { IDS } = require('../src/data.js'), { LANG } = require('../src/lang.js');
+const { toH3, fromH3, h3head } = require('../src/export.js'), { IDS } = require('../src/data.js'), { LANG } = require('../src/lang.js');
 const { build } = require('../scripts/build.js');
 
 // VCMI_RMG can point at more templates, e.g. <vcmi>/Mods/vcmi/Content/config/rmg/heroes3
@@ -54,6 +54,43 @@ test('templates are found through mod.json, or in JSON files directly in the fol
 	assert.deepStrictEqual((await findTemplates([file('a/b/x.json', T), ...mods.map(f => ({ ...f, path: 'VCMI/' + f.path }))])).found, [], 'subfolders are not searched');
 });
 
+// A zip archive with the given files; every other one is stored without compression
+function zipOf(files) {
+	const parts = [], dir = [];
+	let at = 0;
+	Object.entries(files).forEach(([name, text], i) => {
+		const n = Buffer.from(name), method = i % 2 ? 0 : 8, data = method ? zlib.deflateRawSync(text) : Buffer.from(text);
+		const local = Buffer.alloc(30), entry = Buffer.alloc(46);
+		local.writeUInt32LE(0x04034b50, 0); local.writeUInt16LE(method, 8); local.writeUInt32LE(data.length, 18); local.writeUInt16LE(n.length, 26);
+		entry.writeUInt32LE(0x02014b50, 0); entry.writeUInt16LE(method, 10); entry.writeUInt32LE(data.length, 20); entry.writeUInt16LE(n.length, 28); entry.writeUInt32LE(at, 42);
+		parts.push(local, n, data); dir.push(entry, n);
+		at += 30 + n.length + data.length;
+	});
+	const end = Buffer.alloc(22), count = Object.keys(files).length;
+	end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(count, 8); end.writeUInt16LE(count, 10); end.writeUInt32LE(Buffer.concat(dir).length, 12); end.writeUInt32LE(at, 16);
+	return new Blob([...parts, ...dir, end]);
+}
+
+test('mods inside mods and Content.zip are read', async () => {
+	const T = n => `{"${n}":{"zones":{"1":{}}}}`, file = (path, s) => ({ path, text: async () => s }), zip = (path, files) => ({ path, blob: zipOf(files) });
+	const { found, bad } = await findTemplates([
+		file('Mods/hota/mod.json', '{"name":"HotA"}'),
+		file('Mods/hota/mods/templates/mod.json', '{"name":"HotA templates","templates":["config/a(2).json","config/B","config/both.json","config/missing.json"]}'),
+		zip('Mods/hota/mods/templates/content.zip', { 'config/a(2).json': T('A'), 'Config/b.json': T('B'), 'config/both.json': T('packed') }),
+		file('Mods/hota/mods/templates/Content/config/both.json', T('loose')),
+		file('Mods/hota/mods/x/Mods/deep/mod.json', '{"templates":["t.json"]}'),
+		file('Mods/hota/mods/x/Mods/deep/Content/t.json', T('no parent mod')),
+		file('Mods/hota/mods/broken/mod.json', '{"templates":["t.json"]}'),
+		{ path: 'Mods/hota/mods/broken/Content.zip', blob: new Blob(['not a zip']) },
+	]);
+	assert.deepStrictEqual(found.map(f => [f.name, f.mod, f.id, f.path]), [
+		['A', 'HotA templates', 'hota.templates', undefined],
+		['B', 'HotA templates', 'hota.templates', undefined],
+		['loose', 'HotA templates', 'hota.templates', 'Mods/hota/mods/templates/Content/config/both.json'],
+	]);
+	assert.strictEqual(bad, 2);
+});
+
 test('templates export as tables for the original game', () => {
 	const T = {
 		name: 'Test', description: 'Say "hi"\nthere', minSize: 's', maxSize: 'xl+u', players: '2-4', humans: '1', bannedHeroes: ['orrin'], enabledArtifacts: ['core:grail'], allowedWaterContent: ['none'],
@@ -90,6 +127,39 @@ test('templates export as tables for the original game', () => {
 			assert.ok(!lost.includes('bans') && lost.includes('pull') && lost.includes('oneway'));
 		} else assert.ok(['desc', 'bans', 'settings', 'level', 'mood', 'portal', 'onelink', 'road'].every(k => lost.includes(k)));
 	}
+});
+
+test('tables of the original game are read', async () => {
+	const T = {
+		description: 'Say "hi"\nthere', minSize: 'm', maxSize: 'xl+u', players: '2', humans: '0-1', bannedHeroes: ['orrin'], settings: { combat: { maxRounds: 50 } },
+		zones: {
+			1: { type: 'playerStart', size: 10, owner: 1, playerTowns: { castles: 1 }, allowedTowns: ['castle', 'hota.cove:cove'], monsters: 'strong', allowedMonsters: ['neutral'], mines: { wood: 1, gold: 2 }, treasure: [{ min: 1, max: 2, density: 3 }], forcedLevel: 'surface' },
+			2: { type: 'playerStart', size: 10, owner: 2, playerTowns: { castles: 1 }, allowedTowns: ['tower'], allowedMonsters: ['castle'], forcedLevel: 'underground', monsterJoining: { character: 'friendly', joiningPercentage: 100, joinOnlyForMoney: false } },
+			3: { type: 'cpuStart', size: 20, owner: 3, matchTerrainToTown: false, terrainTypes: ['sand', 'subterra'], allowedMonsters: ['tower'], forcedLevel: 'surface' },
+		},
+		connections: [{ a: '1', b: '2', guard: 3000, road: 'false' }, { a: '1', b: '3', guard: 0, type: 'wide' }, { a: '2', b: '3', guard: 5, type: 'forcePortal' }],
+	};
+	const text = toH3(T, 'x', 'h3t', IDS).text, [one, ...more] = fromH3(text, IDS);
+	assert.strictEqual(more.length, 0);
+	assert.strictEqual(one.name, 'x');
+	assert.deepStrictEqual(one.T, T);
+	assert.deepStrictEqual(one.lost, []);
+	// Two templates in one file; border guards become monsters
+	const rows = toH3(T, 'x', 'rmg', IDS).text.split('\r\n').slice(0, -1), { at } = h3head(false), edit = (row, k, v) => { const c = row.split('\t'); c[k] = v; return c.join('\t'); };
+	const border = edit(edit(rows[3], at['Connections/Zones'] + 2, ''), at['Connections/Zones'] + 4, 'x');
+	const two = fromH3([...rows.slice(0, 3), border, ...rows.slice(4), edit(rows[3], at['Map/Name'], 'y'), ...rows.slice(4)].join('\r\n'), IDS);
+	assert.deepStrictEqual(two.map(t => [t.name, Object.keys(t.T.zones).length, t.T.connections[0].guard, t.lost.includes('border')]), [['x', 3, 12500, true], ['y', 3, 3000, false]]);
+	// Mistakes in the file are listed with the row a spreadsheet shows
+	assert.deepStrictEqual(one.bad, []);
+	const wrong = [...rows]; wrong[3] = edit(edit(wrong[3], at['Connections/Zones'] + 1, '99'), at['Zone/Minimum mines'], 'abc'); wrong[4] = edit(wrong[4], at['Zone/Id'], '1');
+	const [w] = fromH3(wrong.join('\r\n'), IDS);
+	assert.deepStrictEqual(w.bad.map(b => [b.row, b.kind, b.was]).sort(), [[4, 'num', 'abc'], [4, 'zone', '99'], [5, 'dup', '1'], [6, 'zone', '2']]);
+	// Where they are found, and where not
+	const file = (path, s) => ({ path, text: async () => s }), found = await findTemplates([
+		file('HotA/HotA_RMGTemplates/x/x.h3t', text), file('HotA/_HD3_Data/Templates/y/rmg.txt', rows.join('\r\n')), file('HotA/a/b/rmg.txt', text), file('HotA/_HD3_Data/Templates/bad/rmg.txt', 'no table'),
+	], s => fromH3(s, IDS));
+	assert.deepStrictEqual(found.found.map(f => [f.name, f.mod, f.path]), [['x', 'HotA', undefined], ['x', 'HD', undefined]]);
+	assert.strictEqual(found.bad, 1);
 });
 
 test('dist/index.html is up to date', () => {

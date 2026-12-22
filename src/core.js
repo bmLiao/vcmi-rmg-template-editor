@@ -102,23 +102,51 @@ function generate(T,o){const Z=resolve(T),ids=new Set(Z.map(z=>z.id)),C=(T.conne
   return out}
 function parseLoose(s){let o='',i=0;while(i<s.length){const c=s[i];if(c==='"'){let j=i+1;while(j<s.length&&s[j]!=='"')j+=s[j]==='\\'?2:1;o+=s.slice(i,j+1);i=j+1}else if(c==='/'&&s[i+1]==='/'){while(i<s.length&&s[i]!=='\n')i++}else if(c==='/'&&s[i+1]==='*'){i=s.indexOf('*/',i);i=i<0?s.length:i+2}else if(c===','){let j=i+1;for(;;){while(/\s/.test(s[j]||''))j++;if(s[j]==='/'&&s[j+1]==='/'){while(j<s.length&&s[j]!=='\n')j++}else if(s[j]==='/'&&s[j+1]==='*'){const e=s.indexOf('*/',j);j=e<0?s.length:e+2}else break}if(s[j]!=='}'&&s[j]!==']')o+=',';i++}else{o+=c;i++}}return JSON.parse(o)}
 function parseSize(s){if(!s)return null;s=String(s).toLowerCase();let m=s.match(/^(\w+?)(\+u)?$/);if(m&&SIZES[m[1]])return{n:SIZES[m[1]],l:m[2]?2:1};m=s.match(/^(\d+)x(\d+)(?:x(\d+))?$/);return m?{n:Math.round(Math.sqrt(m[1]*m[2])),l:m[3]?Math.max(1,+m[3]):1}:null}
-// Finds the random map templates in a folder. files: [{path, text()}], paths start with the name of that folder.
-// id is the folder name of the mod, which VCMI uses as the mod's identifier.
-// Subfolders are not searched: only the folder itself and the folders in it can be a mod, which lists its templates in
-// mod.json. JSON files directly in the folder are tried when it is not a mod, or when no mod gives a template.
-async function findTemplates(files){
+// Lists the files of a zip archive: lower-case name -> {text()}. Only the parts that are needed are read from the disk.
+async function unzip(blob){
+	const view=async(from,to)=>new DataView(await blob.slice(from,to).arrayBuffer());
+	const end=await view(Math.max(0,blob.size-65557),blob.size);let e=end.byteLength-22;while(e>=0&&end.getUint32(e,true)!==0x06054b50)e--;
+	if(e<0)throw Error('not a zip file');
+	const n=end.getUint16(e+10,true),from=end.getUint32(e+16,true),dir=await view(from,from+end.getUint32(e+12,true)),out=new Map();
+	for(let i=0,p=0;i<n;i++){
+		const method=dir.getUint16(p+10,true),size=dir.getUint32(p+20,true),len=dir.getUint16(p+28,true),at=dir.getUint32(p+42,true);
+		const name=new TextDecoder().decode(new Uint8Array(dir.buffer,p+46,len)).toLowerCase().replace(/\\/g,'/');
+		out.set(name,{text:async()=>{
+			if(method!==0&&method!==8)throw Error('unknown compression');
+			const h=await view(at,at+30),start=at+30+h.getUint16(26,true)+h.getUint16(28,true),part=blob.slice(start,start+size);
+			return new Response(method?part.stream().pipeThrough(new DecompressionStream('deflate-raw')):part).text()}});
+		p+=46+len+dir.getUint16(p+30,true)+dir.getUint16(p+32,true);
+	}
+	return out;
+}
+// Text of a file. Older templates for HotA and HD are not in UTF-8; most of those come from Russian authors.
+async function textOf(f){if(!f.blob)return f.text();const b=await f.blob.arrayBuffer();try{return new TextDecoder('utf-8',{fatal:true}).decode(b)}catch{return new TextDecoder('windows-1251').decode(b)}}
+// Tables of the original game: directly in the folder, one level below, or where HotA and HD keep them in the game folder
+const TABLE=/^[^/]+\/((hota_rmgtemplates|_hd3_data\/templates|templates)\/)?([^/]+\/)?([^/]+\.h3t|rmg\.txt)$/;
+// Finds the random map templates in a folder. files: [{path, text(), blob}], paths start with the name of that folder;
+// blob is only needed for Content.zip. table(text) reads a table of the original game, see fromH3; without it those are left out.
+// id is what VCMI uses as the mod's identifier: its folder name, after that of the mod it is in, e.g. hota.templates.
+// The folder itself and the folders in it can be a mod, and so can the folders in the Mods folder of a mod. A mod lists its
+// templates in mod.json; they are in its Content folder or in Content.zip, which gives them no path of their own.
+// Other subfolders are not searched. JSON files directly in the folder are tried when it is not a mod, or when no mod
+// gives a template.
+async function findTemplates(files,table){
 	const low=new Map(files.map(f=>[f.path.toLowerCase(),f])),found=[],seen=new Set();let bad=0;
 	const add=(o,mod,id,path)=>{for(const[name,T]of Object.entries(o||{}))if(T&&typeof T==='object'&&T.zones&&typeof T.zones==='object'&&Object.keys(T.zones).length)found.push({name,mod,id,path,T})};
 	const read=async f=>parseLoose((await f.text()).replace(/^\uFEFF/,''));
-	const roots=[],mods=[...low].filter(([p])=>/^[^/]+\/([^/]+\/)?mod\.json$/.test(p));
+	const isMod=p=>{if(/^[^/]+\/([^/]+\/)?mod\.json$/.test(p))return true;const up=p.match(/^(.+\/)mods\/[^/]+\/mod\.json$/)?.[1];return!!up&&low.has(up+'mod.json')&&isMod(up+'mod.json')};
+	const roots=[],mods=[...low].filter(([p])=>isMod(p));
 	for(const[p,f]of mods){
 		const root=p.slice(0,-8);roots.push(root);const dir=f.path.slice(0,-9).split('/').pop();let m;try{m=await read(f)}catch{bad++;continue}
-		const mod=typeof m.name==='string'?m.name:dir,id=dir.toLowerCase();
+		const mod=typeof m.name==='string'?m.name:dir,id=root.slice(0,-1).replace(/\/mods\//g,'.').split('/').pop();
+		let zip;const packed=async q=>{zip??=low.has(root+'content.zip')?await unzip(low.get(root+'content.zip').blob).catch(()=>null):null;return zip?.get(q)||zip?.get(q+'.json')};
 		if(!Array.isArray(m.templates)){add(m.templates,mod,id);continue}
-		for(const t of m.templates){const q=String(t).toLowerCase().replace(/\\/g,'/').replace(/^\//,''),file=low.get(root+'content/'+q)||low.get(root+'content/'+q+'.json');if(!file){bad++;continue}if(seen.has(file))continue;seen.add(file);try{add(await read(file),mod,id,file.path)}catch{bad++}}
+		for(const t of m.templates){const q=String(t).toLowerCase().replace(/\\/g,'/').replace(/^\//,''),file=low.get(root+'content/'+q)||low.get(root+'content/'+q+'.json')||await packed(q);if(!file){bad++;continue}if(seen.has(file))continue;seen.add(file);try{add(await read(file),mod,id,file.path)}catch{bad++}}
 	}
 	const inMod=found.length?p=>roots.some(r=>p.startsWith(r)):()=>false;
 	for(const[p,f]of low)if(/^[^/]+\/[^/]+\.json$/.test(p)&&!(f.size>1e6)&&!inMod(p))try{add(await read(f),'','',f.path)}catch{}
+	// Converted templates have no path, because they cannot be written back
+	if(table)for(const[p,f]of low)if(TABLE.test(p))try{const mod=p.endsWith('.h3t')?'HotA':'HD';for(const{name,T,lost,bad:wrong}of table(await textOf(f)))found.push({name,mod,id:'',path:undefined,T,lost,wrong,from:f.path})}catch{bad++}
 	return{found,bad};
 }
-if(typeof module!=='undefined')module.exports={findTemplates,generate,rootOf,choices,GROUP,NATIVE,parseLoose,parseSize,plain,resolve,guardPower,G};
+if(typeof module!=='undefined')module.exports={findTemplates,unzip,textOf,SIZES,generate,rootOf,choices,GROUP,NATIVE,parseLoose,parseSize,plain,resolve,guardPower,G};

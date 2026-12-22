@@ -57,4 +57,72 @@ function toH3(T,title,kind,ids){const hota=kind==='h3t',lost=new Set(),{rows,at,
   if(hota){[11,10,4,8,10,18,4,name,ascii(T.description),'',B.heroes,'','',rounds>0?rounds:''].forEach((v,i)=>body[0][i]=v);[B.artifacts,'',B.spells,B.skills].forEach((v,i)=>body[0][m+3+i]=v)}
   const line=r=>Array.from({length:n},(_,i)=>h3cell(r[i])).join('\t')+'\r\n';
   return{text:[...rows,...body].map(line).join(''),lost:[...lost],name}}
-if(typeof module!=='undefined'){var{parseSize,plain,resolve,rootOf,choices}=require('./core.js');module.exports={toH3,h3head}}
+// Reads a table of the original game, rmg.txt or .h3t. One file can hold several templates: each starts on the row with its name.
+// Columns are found by their three header rows, because HotA adds columns with every version and other tools add empty ones.
+function h3rows(s){const rows=[[]],rest=/[^\t\n]*/y;s=s.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');let i=0;
+  while(i<s.length){let v='';if(s[i]==='"'){let j=i+1;while(j<s.length&&(s[j]!=='"'||s[j+1]==='"'))j+=s[j]==='"'?2:1;v=s.slice(i+1,j).replace(/""/g,'"');i=j+1}
+    rest.lastIndex=i;v+=rest.exec(s)[0];i=rest.lastIndex;rows.at(-1).push(v);if(s[i]==='\n')rows.push([]);i++}
+  return rows}
+const H3MODS={cove:'hota.cove:cove',factory:'hota.factory:factory',highlands:'hota.highlandsterrain:highlands',wasteland:'hota.wastelandterrain:wasteland'};
+// Returns [{name, T, lost}]; lost has keys of what VCMI's format cannot hold: conv.* texts, and the ones that only scripts/compare-formats.js names
+function fromH3(text,ids){const [r0=[],r1=[],r2=[],...rows]=h3rows(text),cols={};let sec='',sub='';
+  r2.forEach((c,i)=>{if(r0[i]?.trim()){sec=r0[i].trim();sub=''}if(r1[i]?.trim())sub=r1[i].trim();if(c.trim())(cols[`${sec}/${sub}/${c.trim()}`.toLowerCase()]??=[]).push(i)});
+  const col=(...keys)=>keys.map(k=>cols[k.toLowerCase()]).find(Boolean)||[],cell=(r,...keys)=>(r[col(...keys)[0]]||'').trim(),num=(r,...keys)=>{const s=cell(r,...keys);if(s&&!(+s>=0))flag(r,'num',keys.find(k=>cols[k.toLowerCase()]),s);return Math.max(0,parseFloat(s)||0)},on=(r,...keys)=>cell(r,...keys)!=='';
+  if(!col('Zone//Id').length||!col('Map//Name').length||!col('Connections/Zones/Zone 1').length)throw Error('not a template table');
+  // What is wrong in the table itself: row as a spreadsheet counts it, kind num, zone or dup, column and the text in it
+  let bad;const flag=(r,kind,key,was)=>{const col=key.split('/').slice(1).filter(Boolean).join(' / ');const row=rows.indexOf(r)+4;bad?.set(row+col,{row,kind,col,was,now:Math.max(col.endsWith('Base Size')?1:0,parseFloat(was)||0)})};
+  const under=p=>Object.keys(cols).filter(k=>k.startsWith(p.toLowerCase())).map(k=>k.slice(p.length));
+  const maps=[];for(const r of rows){if(cell(r,'Map//Name'))maps.push([]);maps.at(-1)?.push(r)}
+  const pack=rows[0]||[],AREA=Object.entries(SIZES).flatMap(([k,n])=>[[(n/36)**2,k],[(n/36)**2*2,k+'+u']]).sort((a,b)=>a[0]-b[0]);
+  const RULE=['minimum human positions','maximum human positions','minimum total positions','maximum total positions'];
+  return maps.map(m=>{bad=new Map();const lost=new Set(),head=m[0],zr=m.filter(r=>num(r,'Zone//Id')),T={},desc=cell(pack,'Pack/Options/Description');
+    if(desc)T.description=desc.replace(/\r/g,'');
+    const lo=num(head,'Map//Minimum Size')||1,hi=num(head,'Map//Maximum Size')||32;
+    T.minSize=(AREA.find(a=>a[0]>=lo)||AREA.at(-1))[1];T.maxSize=(AREA.findLast(a=>a[0]<=hi)||AREA[0])[1];
+    const rules=(list,at)=>{const l=list.map(r=>RULE.map(k=>num(r,`${at}/Restrictions/${k}`)));if(new Set(l.map(String)).size>1)lost.add('counts');return l};
+    // Zones for people limit how many can play; the rest of the total are computer players, which VCMI adds with "humans"
+    const zl=rules(zr,'Zone'),max=k=>Math.max(...zl.map(a=>a[k]).filter(Boolean),0),low=Math.min(...zl.map(a=>a[2]).filter(Boolean),8),seats=k=>zr.filter(r=>on(r,'Zone/Type/'+k)).length;
+    const total=Math.min(max(3)||8,seats('human start')+seats('computer start')||8),men=Math.max(1,Math.min(max(1)||8,seats('human start')||8,total)),span=(a,b)=>a<b?`${a}-${b}`:String(b);
+    T.players=span(low,men);if(total>men)T.humans=span(Math.max(0,low-men),total-men);
+    const bans=(list,off,yes,...at)=>{const got={'-':[],'+':[]};for(const[,s,n]of(cell(...at).matchAll(/([+-])(\d+)/g))){const id=ids[list][n];if(id)got[s].push(id);else lost.add('mods')}if(got['-'].length)T[off]=got['-'];if(got['+'].length)T[yes]=got['+']};
+    bans('heroes','bannedHeroes','enabledHeroes',pack,'Pack/Options/Heroes');bans('artifacts','bannedArtifacts','enabledArtifacts',head,'Map//Artifacts');bans('spells','bannedSpells','enabledSpells',head,'Map//Spells');bans('skills','bannedSkills','enabledSkills',head,'Map//Secondary skills');
+    const rounds=num(pack,'Pack/Options/Max Battle Rounds');if(rounds)T.settings={combat:{maxRounds:rounds}};
+    if(on(pack,'Pack/Options/Mirror')||on(pack,'Pack/Options/Forbid Hiring Heroes')||['Combo Arts','Special weeks disabled','Spell Research','Anarchy'].some(k=>on(head,'Map//'+k)))lost.add('settings');
+    if(on(head,'Map//Objects')||zr.some(r=>on(r,'Zone/Options/Objects')))lost.add('objects');
+    if(['Rock blocks','Zone sparseness'].some(k=>on(head,'Map//'+k)))lost.add('layout');
+    T.zones={};
+    for(const r of zr){if(T.zones[num(r,'Zone//Id')])flag(r,'dup','Zone//Id',cell(r,'Zone//Id'));const z=T.zones[num(r,'Zone//Id')]={},is=k=>on(r,'Zone/'+k);
+      z.type=[['human start','playerStart'],['computer start','cpuStart'],['junction','junction']].find(([k])=>is('Type/'+k))?.[1]||'treasure';
+      z.size=Math.max(1,num(r,'Zone/Type/Base Size','Zone//Base Size'));
+      const towns=k=>{const o={};for(const[a,b]of[['towns','Minimum towns'],['castles','Minimum castles'],['townDensity','Town Density'],['castleDensity','Castle Density']]){const n=num(r,`Zone/${k}/${b}`);if(n)o[a]=n}return Object.keys(o).length?o:null};
+      const own=num(r,'Zone/Player towns/Ownership'),pt=towns('Player towns'),nt=towns('Neutral towns');
+      if(/Start$/.test(z.type)){if(own)z.owner=own}else if(own)lost.add('owner');
+      if(pt)z.playerTowns=pt;if(nt)z.neutralTowns=nt;if(is('Neutral towns/Towns are of same type'))z.townsAreSameType=true;
+      // A list with everything in it, or nothing, sets no limit
+      const names=(at,skip=[])=>{const all=under(`Zone/${at}/`).filter(k=>!skip.includes(k)),l=all.filter(k=>is(`${at}/${k}`)),out=[];if(!l.length||l.length===all.length)return null;
+        for(const k of l){const n={elemental:'conflux',forge:'conflux',cave:'subterra'}[k]||k;if(H3.towns.slice(0,9).includes(n)||H3.terrains.includes(n)||n==='neutral')out.push(n);else if(H3MODS[n])out.push(H3MODS[n]);else lost.add('mods')}return out.length?out:null};
+      const tl=names('Town types');if(tl&&(pt||nt))z.allowedTowns=tl;
+      // Without the check mark, a zone with towns takes the terrain of the list instead of the one of its town
+      const el=names('Terrain',['match to town']),match=is('Terrain/Match to town');if(!match)z.matchTerrainToTown=false;if(el)z.terrainTypes=el;
+      const mon=cell(r,'Zone/Monsters/Strength').toLowerCase();if(['none','weak','strong'].includes(mon))z.monsters=mon;
+      // rmg.txt files never check Forge, the column that became Conflux
+      const forge=under('Zone/Monsters/').includes('forge')&&!is('Monsters/Forge')?['forge']:[],ml=names('Monsters',['strength','match to town',...forge]);if(ml)z.allowedMonsters=ml;
+      if(is('Monsters/Match to town')||is('Options/Force neutral creatures'))lost.add('monsters');
+      const mines={};for(const k of H3.mines){const n=num(r,'Zone/Minimum mines/'+k);if(n)mines[k]=n;if(is('Mine Density/'+k)&&num(r,'Zone/Mine Density/'+k))lost.add('mines')}if(Object.keys(mines).length)z.mines=mines;
+      const tier=['Low','High','Density'].map(k=>col('Zone/Treasure/'+k)),tr=(tier.forEach((l,n)=>l.forEach(i=>{const s=(r[i]||'').trim();if(s&&!(+s>=0))flag(r,'num','Zone/Treasure/'+['Low','High','Density'][n],s)})),tier[0]).map((_,i)=>tier.map(c=>Math.max(0,parseFloat(r[c[i]])||0))).filter(([,b,d])=>b&&d).map(([min,max,density])=>({min,max,density}));if(tr.length)z.treasure=tr;
+      const level={ground:'surface',underground:'underground'}[cell(r,'Zone/Options/Placement').toLowerCase()];if(level)z.forcedLevel=level;
+      // 3, 1 and checked are the values HotA fills in by itself
+      const o='Zone/Options/',mood=cell(r,o+'Monsters disposition (standard)'),part=cell(r,o+'Monsters joining percentage');
+      if((mood&&mood!=='3')||(part&&part!=='1')||(mood&&!on(r,o+'Monsters join only for money'))){const j=z.monsterJoining={character:H3.moods[mood||3]||'custom'};if(j.character==='custom')j.aggression=Math.min(10,Math.max(1,num(r,o+'Monsters disposition (custom)')||5));j.joiningPercentage=[25,50,75,100][part||1]||50;j.joinOnlyForMoney=on(r,o+'Monsters join only for money')}
+      if(['Town Hint','Terrain Hint','Allowed Factions','Faction Hint'].some(k=>is('Options/'+k)))lost.add('hints');
+      if(is('Options/Max block value')||is('Options/Minimum objects'))lost.add('objects')}
+    const cr=m.filter(r=>num(r,'Connections/Zones/Zone 1')&&num(r,'Connections/Zones/Zone 2')&&T.zones[num(r,'Connections/Zones/Zone 1')]&&T.zones[num(r,'Connections/Zones/Zone 2')]);rules(cr,'Connections');
+    for(const r of m){const ends=['Zone 1','Zone 2'].map(k=>'Connections/Zones/'+k);// Mirror templates write -1 for the other half of the map
+      if(ends.some(k=>cell(r,k)==='-1')){lost.add('settings');ends.forEach(k=>bad.delete(rows.indexOf(r)+4+k.split('/').slice(1).join(' / ')))}else if(ends.some(k=>on(r,k)))for(const k of ends)if(!T.zones[num(r,k)])flag(r,'zone',k,cell(r,k))}
+    T.connections=cr.map(r=>{const get=k=>['Connections/Options/'+k,'Connections/Zones/'+k],c={a:String(num(r,'Connections/Zones/Zone 1')),b:String(num(r,'Connections/Zones/Zone 2')),guard:num(r,...get('Value'))};
+      const type=cell(r,...get('Type')).toLowerCase(),road={'+':'true','-':'false'}[cell(r,...get('Road'))];
+      if(on(r,...get('Fictive')))c.type='fictive';else if(type==='teleport')c.type='forcePortal';else if(on(r,...get('Wide')))c.type='wide';
+      if(road)c.road=road;// VCMI has no border guards here; its own versions of these templates use monsters worth 12500 instead
+      if(on(r,...get('Border Guard'))){lost.add('border');c.guard||=12500}return c});
+    return{name:cell(head,'Map//Name').replace(/\s+/g,' '),T,lost:[...lost],bad:[...bad.values()].sort((a,b)=>a.row-b.row)}}).filter(x=>Object.keys(x.T.zones).length)}
+if(typeof module!=='undefined'){var{SIZES,parseSize,plain,resolve,rootOf,choices}=require('./core.js');module.exports={toH3,fromH3,h3head}}
