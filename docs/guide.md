@@ -4,6 +4,20 @@
 
 The screen, saving, reading templates from your computer, and using a template in VCMI.
 
+## What is a template?
+
+A template is the plan for a random map. It sets how many zones the map has, where players start, how the zones connect, how strong the guards are and how much treasure there is. The game follows it to make a different map each time.
+
+## Quick start
+
+1. Open the [online version](https://bmliao.github.io/vcmi-rmg-template-editor/), preferably in desktop Chrome or Edge.
+2. The first visit offers to read templates from your computer. To try the editor first, select Use built-in templates.
+3. Choose a template at the top left, click a zone on the map and change its settings on the right.
+4. Select Save in General → Basics.
+5. To play it, select Save to VCMI and enable the mod in the VCMI launcher. To pick a certain template in the game, also install the official mod VCMI extras. The steps are in [Use a template in VCMI](#use-a-template-in-vcmi).
+
+To work offline, download `dist/index.html` and open it in a browser.
+
 ## Screen
 
 | Place | Use |
@@ -112,7 +126,7 @@ Select Choose folder in General → Basics. Choose a folder that holds template 
 
 ## Interface language
 
-The first visit follows the language of your browser, usually the same as your system, for Traditional and Simplified Chinese; all others start in English. To change it, use Language at the top of General → Basics, where Russian is also available. The choice is kept in the browser and used from then on; Clear saved data forgets it and the language is detected again.
+The first visit follows the language of your browser: Traditional Chinese, Simplified Chinese or English. To change it, use Language at the top of General → Basics, where Russian is also available. Your choice is remembered.
 
 ## Use a template in VCMI
 
@@ -165,6 +179,8 @@ This was tried with VCMI 1.7.5, but not yet with 1.8.
 
 ## Limitations
 
+- The tool is made for VCMI 1.8, which is still in development and may change. Only a few templates have been tried in a game, so back up your own templates first.
+- Settings marked "1.8" are missing in 1.7.5. A yellow name with a warning sign marks a setting that VCMI does not use.
 - The preview is a simplified simulation. Terrain, positions and object counts differ from the maps VCMI generates. The two sets of map rules are compared in [Rules of the map sketch](parameters.md#rules-of-the-map-sketch).
 - The `.h3t` and `rmg.txt` exports match the headers and columns of existing files. One template was tried: the `.h3t` started a game in HotA 1.8.1 with HD Mod, and the original map editor generated a map from the `rmg.txt`. HotA does not list `rmg.txt` templates, and Shadow of Death with HD Mod has not been tested.
 - For VCMI, only the JSON has been checked: importing and exporting a template keeps its content, and the result matches the VCMI format, with the exceptions listed in [json-check.md](json-check.md). Five templates converted from HotA and HD were loaded in VCMI 1.7.5 and generated maps with the expected layout; guards, treasure and other details were not checked in the game. All tests in the games are in the [test record](testing.md).
