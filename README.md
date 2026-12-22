@@ -2,7 +2,7 @@
 
 [繁體中文](README.zh-Hant.md)
 
-`AI-assisted` `VCMI 1.7.5` `GPL-2.0-or-later`
+`AI-assisted` `VCMI 1.8 (dev)` `GPL-2.0-or-later`
 
 A browser tool for editing random map templates for Heroes of Might and Magic III. It is made for [VCMI](https://vcmi.eu), the open-source engine, and can also read and export templates of HotA and HD.
 
@@ -18,7 +18,7 @@ Templates are normally edited as text files or tables. This tool shows them as a
 
 ## What you can do
 
-- **See changes right away:** click a zone on the map to edit it, and roll the dice for other random results.
+- **See changes right away:** click a zone on the map to edit it, and roll the dice for other random results. Portals, subterranean gates and guards are marked too. A menu above the map switches between the rules of VCMI 1.8 and 1.7.5.
 - **Change the content:** map size, players, towns, monsters, mines, treasure, links and guards. You can also ban heroes, artifacts, spells and skills.
 - **Compare the starts:** the tool lists the value of the treasure in each player's starting zone.
 - **Read templates from your computer:** choose the `Mods` folder of VCMI or the game folder of HotA or HD, and its templates are listed.
@@ -40,8 +40,9 @@ To work offline, download `dist/index.html` and open it in a browser.
 ## Before you start
 
 - The map is a simplified sketch and will not match the maps the game generates.
+- The tool is made for VCMI 1.8, which is still in development and may change. Only one template has been played in the 1.8 development version. See [VCMI versions and parameters](docs/parameters.md#tests-with-18).
 - Only a few templates have been tried in a game or map editor, so back up your own templates first. Results are in the [comparison of HD and HotA templates](docs/format-comparison.md) (in Chinese).
-- A yellow name with a warning sign marks a setting that VCMI does not use at present.
+- Settings marked "1.8" need VCMI 1.8 and are missing in 1.7.5. A yellow name with a warning sign marks a setting that VCMI does not use.
 - Export the templates that matter to you. Clearing your browsing data also deletes what is kept in the browser.
 
 This is a personal project made with reference to VCMI. It is not connected with the VCMI, HotA or HD Mod teams. The code, interface texts and documents were written with the help of AI (Claude).
@@ -67,7 +68,7 @@ This is a personal project made with reference to VCMI. It is not connected with
 
 ## Acknowledgements
 
-Thanks to the [vcmi/vcmi](https://github.com/vcmi/vcmi) project and everyone who contributes to it. The template format, the built-in templates and the game data lists come from that project, and the map sketch draws on how it generates maps.
+Thanks to the [vcmi/vcmi](https://github.com/vcmi/vcmi) project and everyone who contributes to it. The template format, the built-in templates and the game data lists come from that project, and the 1.8 rules of the map sketch are ported from its source.
 
 The Chinese names come from [vcmi-mods/tchinese-translation](https://github.com/vcmi-mods/tchinese-translation) (Traditional) and [vcmi-mods/chinese-translation](https://github.com/vcmi-mods/chinese-translation) (Simplified), and the Russian names from [vcmi-mods/mega-pack-rus](https://github.com/vcmi-mods/mega-pack-rus). Thanks to their translators. None of these projects states a license.
 

@@ -30,6 +30,7 @@ The screen, saving, reading templates from your computer, and using a template i
 
 - Custom has its own tabs for bans, frequency, objects that are always placed and so on. The number is how many entries are set.
 - Ban lists show one group at a time. Changed lists the entries you set, and a search looks through every group.
+- Parameters marked "1.8" need VCMI 1.8.
 - A yellow name with a warning sign means the engine does not support it; see [Parameters the engine does not support](parameters.md#parameters-the-engine-does-not-support).
 
 ## Saving and files
@@ -102,7 +103,7 @@ Select Choose folder in General → Basics. Choose a folder that holds template 
 | Red triangle | Guarded passage by land |
 | Orange circle | Underground passage |
 | Blue circle | Sea route |
-| Purple circle | Portal |
+| Purple swirl | Portal, one at each end |
 | Short white line | Wide passage without guards |
 | Diamond | Mine; the color shows the resource |
 | Small dot | Treasure; white, orange and yellow from low to high value. Large maps show only some of it |
@@ -113,7 +114,7 @@ The first visit follows the system language for Traditional and Simplified Chine
 
 ## Use a template in VCMI
 
-These steps follow the VCMI mod format and have not been tested in the game. Back up your own templates first.
+A mod with the same structure was loaded by the VCMI 1.8 development version and generated maps, but the steps in the launcher have not been tested. Back up your own templates first.
 
 With desktop Chrome or Edge:
 
@@ -152,9 +153,9 @@ Then enable the mod in the VCMI launcher.
 
 ## Limitations
 
-- The preview is a simplified simulation. Terrain, positions and object counts differ from the maps VCMI generates.
+- The preview is a simplified simulation. Terrain, positions and object counts differ from the maps VCMI generates. The two sets of map rules are compared in [Rules of the map sketch](parameters.md#rules-of-the-map-sketch).
 - The `.h3t` and `rmg.txt` exports match the headers and columns of existing files. One template was tried: the `.h3t` started a game in HotA 1.8.1 with HD Mod, and the original map editor generated a map from the `rmg.txt`. HotA does not list `rmg.txt` templates, and Shadow of Death with HD Mod has not been tested.
-- For VCMI, only the JSON has been checked: importing and exporting a template keeps its content, and the result matches the VCMI format, with the exceptions listed in [json-check.md](json-check.md). Five templates converted from HotA and HD were loaded in VCMI 1.7.5 and generated maps with the expected layout; guards, treasure and other details were not checked in the game.
+- For VCMI, only the JSON has been checked: importing and exporting a template keeps its content, and the result matches the VCMI format, with the exceptions listed in [json-check.md](json-check.md). Five templates converted from HotA and HD were loaded in VCMI 1.7.5 and generated maps with the expected layout; guards, treasure and other details were not checked in the game. Tests with the 1.8 development version are in [parameters.md](parameters.md#tests-with-18).
 - Custom objects are not drawn on the preview. Objects that are always placed are listed when you hover over a zone.
 - The `rewardable` format of Pandora boxes and seer huts, and the older list format of `bannedObjects`, can only be edited as JSON.
 - The object lists are built into the page, which does not read game files. Objects from mods are not in the lists. Type their ID.

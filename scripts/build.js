@@ -24,7 +24,7 @@ function build() {
 	const presets = Object.assign({}, ...PRESETS.map(f => parseLoose(read('templates', f + '.json'))));
 	const script = f => read('src', f).replace(/^if\(typeof module.*$/m, '');
 	return read('src', 'shell.html')
-		.replace('/*CORE*/', () => script('core.js'))
+		.replace('/*CORE*/', () => script('rules18.js') + script('core.js'))
 		.replace('/*LANG*/', () => script('lang.js') + script('names.js') + script('data.js') + script('export.js'))
 		.replace('/*OBJECTS*/', () => script('objects.js'))
 		.replace('/*PRESETS*/', () => JSON.stringify(presets).replace(/</g, '\\u003c'));

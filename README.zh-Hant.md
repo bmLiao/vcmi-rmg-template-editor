@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-`AI 協助開發` `VCMI 1.7.5` `GPL-2.0-or-later`
+`AI 協助開發` `VCMI 1.8 開發版` `GPL-2.0-or-later`
 
 在瀏覽器裡編輯《英雄無敵 3》隨機地圖模板的工具，主要給開源引擎 [VCMI](https://vcmi.eu) 使用，也能讀取和匯出 HotA、HD 版的模板。
 
@@ -18,7 +18,7 @@
 
 ## 可以做什麼
 
-- **邊改邊看：** 點地圖上的區域就能修改，按骰子可以看不同的隨機結果。
+- **邊改邊看：** 點地圖上的區域就能修改，按骰子可以看不同的隨機結果，傳送門、地下通道和守衛也會標出來。右上方可以選 VCMI 1.8 或 1.7.5 的地圖規則。
 - **調整內容：** 地圖大小、玩家數、城鎮、怪物、礦、寶物、路線和守衛，也能禁用英雄、寶物、魔法和技能。
 - **比較公平性：** 列出每位玩家起始區的寶物價值。
 - **讀取你電腦上的模板：** 選 VCMI 的 `Mods` 資料夾，或 HotA、HD 版的遊戲資料夾，就會列出裡面的模板。
@@ -40,8 +40,9 @@
 ## 使用前要知道
 
 - 示意地圖是簡化模擬，和遊戲實際產生的地圖不會一樣。
+- 工具以 VCMI 1.8 為主，但 1.8 還在開發，之後可能會變。1.8 開發版實際開局的測試只用過 1 個模板，結果看[支援的 VCMI 版本與參數](docs/parameters.zh-Hant.md#18-實測)。
 - 只有少數模板在遊戲或地圖編輯器裡試過，修改前請先備份自己的模板。測試結果看 [HD、HotA 模板轉換比對](docs/format-comparison.md)。
-- 名稱變黃並加上驚嘆號的設定，代表 VCMI 目前不會使用。
+- 名稱旁有「1.8」的設定，要用 VCMI 1.8，1.7.5 沒有。名稱變黃並加上驚嘆號的設定，VCMI 不會使用。
 - 重要的模板請匯出備份，清除瀏覽資料會把存在瀏覽器裡的內容一起刪掉。
 
 這是參考 VCMI 製作的個人作品，和 VCMI、HotA、HD 版團隊無關。程式碼、介面文字和文件都有使用 AI（Claude）協助完成。
@@ -67,7 +68,7 @@
 
 ## 致謝
 
-感謝 [vcmi/vcmi](https://github.com/vcmi/vcmi) 專案和所有貢獻者。這個工具的模板格式、內建模板和遊戲資料清單都來自這個專案，示意地圖也參考了它產生地圖的方式。
+感謝 [vcmi/vcmi](https://github.com/vcmi/vcmi) 專案和所有貢獻者。這個工具的模板格式、內建模板和遊戲資料清單都來自這個專案，示意地圖的 1.8 規則移植自它的原始碼。
 
 中文名稱來自 [vcmi-mods/tchinese-translation](https://github.com/vcmi-mods/tchinese-translation)（繁體）和 [vcmi-mods/chinese-translation](https://github.com/vcmi-mods/chinese-translation)（簡體），俄文名稱來自 [vcmi-mods/mega-pack-rus](https://github.com/vcmi-mods/mega-pack-rus)，感謝翻譯的貢獻者。這三個專案沒有標示授權。
 

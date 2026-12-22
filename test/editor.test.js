@@ -1,5 +1,5 @@
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path'), zlib = require('zlib');
-const { findTemplates, generate, parseLoose, parseSize, rootOf } = require('../src/core.js');
+const { findTemplates, generate, parseLoose, parseSize, rootOf } = require('../src/core.js'), { roads18 } = require('../src/rules18.js');
 const { toH3, fromH3, h3head } = require('../src/export.js'), { IDS } = require('../src/data.js'), { LANG } = require('../src/lang.js');
 const { build } = require('../scripts/build.js');
 
@@ -12,14 +12,30 @@ for (const file of files)
 		for (const [name, T] of Object.entries(parseLoose(fs.readFileSync(file, 'utf8')))) {
 			const min = parseSize(T.minSize), max = parseSize(T.maxSize);
 			assert.ok(min && max, `${name}: map size`);
-			for (const water of ['none', 'normal', 'islands']) {
-				const options = { seed: '7', size: Math.min(108, max.n), levels: max.l, water, mon: 'normal' };
+			for (const water of ['none', 'normal', 'islands']) for (const rules of ['1.8', '1.7.5']) {
+				const options = { seed: '7', size: Math.min(108, max.n), levels: max.l, water, mon: 'normal', rules };
 				const map = generate(T, options);
 				for (const z of map.Z) assert.ok(map.area[z.id], `${name}, water ${water}: zone ${z.id} is empty`);
 				assert.deepStrictEqual(generate(T, options).objs, map.objs, `${name}: same seed, same map`);
 			}
 		}
 	});
+
+// What VCMI 1.8 (5f7a0bced) does, checked against maps made with its map editor
+test('map rules of VCMI 1.8', () => {
+	const T = f => Object.values(parseLoose(fs.readFileSync(path.join(__dirname, '..', 'templates', f + '.json'), 'utf8')))[0];
+	const golems = T('golemsAplenty'), view = { seed: 3, size: 144, levels: 1, water: 'none', mon: 'normal' }, map = generate(golems, view), sum = map.Z.reduce((s, z) => s + z.size, 0);
+	for (const z of map.Z) assert.ok(Math.abs(map.area[z.id] / 144 ** 2 - z.size / sum) < .01, `zone ${z.id}: area in proportion to its size`);
+	assert.ok(generate(golems, { ...view, rules: '1.7.5' }).area[map.Z.reduce((a, z) => z.size > a.size ? z : a).id] > 144 ** 2 * .35, 'the older rules stay available');
+
+	const borders = scale => generate({ ...golems, penroseTileScale: scale }, view).levels[0].own;
+	assert.notDeepStrictEqual(borders(.25), borders(2), 'penroseTileScale changes the borders');
+
+	const zones = [1, 2, 3].map(id => ({ id: String(id), owner: id < 3 ? id : 0, pt: {}, nt: {} })), link = (a, b, more) => ({ a, b, ...more }), r = () => 0;
+	const links = [link('1', '2'), link('1', '2'), link('2', '3'), link('1', '3', { road: 'false' })];
+	assert.deepStrictEqual([...roads18(zones, links, r)].map(c => links.indexOf(c) < 2), [true], 'one random road between two towns, none to a zone without a town');
+	assert.strictEqual(roads18(zones, [link('2', '3', { road: 'true' }), link('1', '2', { type: 'wide' })], r).size, 1, 'chosen roads stay, open borders have none');
+});
 
 test('terrain follows the town faction unless the template says otherwise', () => {
 	const zone = extra => ({ type: 'playerStart', size: 10, owner: 1, playerTowns: { castles: 1 }, ...extra });

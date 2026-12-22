@@ -12,6 +12,12 @@ npm run build
 npm test
 ```
 
+Live preview at `http://localhost:8123`; changes in `src/` or `templates/` are built and shown right away:
+
+```bash
+npm run dev
+```
+
 To test with more of the official templates, set `VCMI_RMG` to their folder:
 
 ```bash
@@ -21,6 +27,7 @@ VCMI_RMG=/path/to/vcmi/Mods/vcmi/Content/config/rmg/heroes3 npm test
 | Path | Purpose |
 | --- | --- |
 | `src/core.js` | Reads templates and simulates the map |
+| `src/rules18.js` | Zone placement, border and road rules of VCMI 1.8, ported from the VCMI source |
 | `src/export.js` | Reads and writes HotA `.h3t` and `rmg.txt` |
 | `src/lang.js` | Interface languages |
 | `src/names.js` | Names of artifacts, spells, skills, creatures, heroes, map objects, dwellings and game settings |
@@ -31,6 +38,7 @@ VCMI_RMG=/path/to/vcmi/Mods/vcmi/Content/config/rmg/heroes3 npm test
 | `templates/` | Built-in templates, listed in `PRESETS` in `scripts/build.js` |
 | `index.html` | Entry page of the online version, leads to `dist/index.html` |
 | `scripts/build.js` | Combines everything into `dist/index.html` |
+| `scripts/dev.js` | Live preview |
 | `test/editor.test.js` | Tests for reading templates, the simulation and the build |
 | `docs/json-check.md` | Results of the JSON check (in Chinese) |
 | `docs/format-comparison.md` | Comparison of converted HD and HotA templates (in Chinese), checked with `scripts/compare-formats.js` |
@@ -46,4 +54,4 @@ Copy the `en` block in `src/lang.js` and `src/names.js`, change its code and `na
 
 The editor offers controls for every template parameter, also for those the engine does not support.
 
-Check the VCMI source, add the control anyway, wrap its name in `flag('unused', ...)` or `flag('newer', ...)` in `src/shell.html`, and add it to the table in [parameters.md](parameters.md) (both languages). `scripts/update-data.js` marks the settings by itself.
+Check the VCMI source, add the control anyway, wrap its name in `flag('unused', ...)` (a yellow warning) or `flag('newer', ...)` (a "1.8" mark, for parameters missing in 1.7.5) in `src/shell.html` if needed, and add it to the table in [parameters.md](parameters.md) (both languages). `scripts/update-data.js` marks the settings by itself.

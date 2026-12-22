@@ -9,6 +9,8 @@
 - 正式版已經有、可以拿掉標記的：0 項
 - 正式版已經開始使用、需要確認的：0 項
 
+編輯器以開發版為準。正式版沒有的參數標「1.8」，VCMI 不使用的參數標黃色驚嘆號。
+
 ## 新版本發布後
 
 1. 更新 VCMI 專案並取得新版本的標籤。
@@ -19,11 +21,11 @@
    ```
 
 3. 看「處理」欄。寫著「拿掉標記」的項目，到 `src/shell.html` 或 `src/objects.js` 移除對應的 `flag('newer', …)`。`settings` 的項目改用 `node scripts/update-data.js <VCMI 專案資料夾> <新版本>` 更新。
-4. 把 `src/lang.js` 的 `flag.newer`、`docs/parameters.md`、`docs/parameters.zh-Hant.md` 表格裡的舊版本號改成新版本，再執行 `npm run build` 和 `npm test`。
+4. 把 `src/lang.js` 的 `flag.newer`、`docs/parameters.md`、`docs/parameters.zh-Hant.md` 和 `src/shell.html` 裡 `flag()` 的版本號改成新版本，再執行 `npm run build` 和 `npm test`。
 
 這份表只檢查原始碼裡有沒有讀取這些參數，不代表已經在遊戲裡測過。拿掉標記的項目如果從程式移除，也要從 `scripts/check-support.js` 的清單移除。
 
-## 需要更新的版本（26 項）
+## 正式版沒有的參數（26 項）
 
 | 參數 | 編輯器裡的位置 | 1.7.5 | 開發版 | 處理 | VCMI 檔案 |
 | --- | --- | --- | --- | --- | --- |
