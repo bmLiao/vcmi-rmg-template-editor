@@ -1,6 +1,9 @@
 // Preview generator. Zones, borders, areas and roads follow the chosen map rules: VCMI 1.8 (rules18.js, ported from its source) or the
 // editor's original approximation of VCMI 1.7.5 (layout below). Objects and paths inside the zones are always simplified.
-const TERR={dirt:['dirt',[82,56,8],[57,40,8]],sand:['sand',[222,207,140],[165,158,107]],grass:['grass',[0,92,14],[0,58,6]],snow:['snow',[181,199,198],[140,158,156]],swamp:['swamp',[74,134,107],[33,89,66]],rough:['rough',[132,113,49],[99,81,33]],subterra:['subterra',[132,48,0],[90,8,0]],lava:['lava',[74,73,74],[41,40,41]]};
+const TERR={dirt:['dirt',[82,56,8],[57,40,8]],sand:['sand',[222,207,140],[165,158,107]],grass:['grass',[0,92,14],[0,58,6]],snow:['snow',[181,199,198],[140,158,156]],swamp:['swamp',[74,134,107],[33,89,66]],rough:['rough',[132,113,49],[99,81,33]],subterra:['subterra',[132,48,0],[90,8,0]],lava:['lava',[74,73,74],[41,40,41]],
+  // From mods, with the colors of their terrains.json. VCMI skips the ones whose mod is missing
+  'hota.highlandsterrain:highlands':['highlands',[84,121,26],[41,106,20]],'hota.wastelandterrain:wasteland':['wasteland',[180,105,39],[164,86,29]],'new-pavilion.dunes-terrain:dunes':['dunes',[228,194,93],[167,142,70]],'asphalt-terrain:asphalt':['asphalt',[63,76,54],[31,34,26]]};
+const MODLAND=Object.keys(TERR).filter(k=>k.includes(':')),landId=t=>MODLAND.find(k=>k.split(':')[1]===t.split(':').pop())||t;
 const RES={wood:['wood','#8a5a2b'],ore:['ore','#6f757b'],mercury:['mercury','#e3eef5'],sulfur:['sulfur','#f2d21b'],crystal:['crystal','#e2453c'],gems:['gems','#38c172'],gold:['gold','#ffb400']};
 // Factions and the terrain their towns stand on
 const NATIVE={castle:'grass',rampart:'grass',tower:'snow',inferno:'lava',necropolis:'dirt',dungeon:'subterra',stronghold:'rough',fortress:'swamp',conflux:'grass'},BELOW=['inferno','necropolis','dungeon'];
@@ -16,7 +19,9 @@ function rootOf(zs,id,like){const seen=new Set([String(id)]);let r=String(id);wh
 const plain=a=>(Array.isArray(a)?a:[]).map(x=>String(x).replace(/^core:/,''));
 function resolve(T){const zs=T.zones||{};return Object.keys(zs).map(id=>{const z=zs[id],of=like=>zs[rootOf(zs,id,like)],w=of('townsLikeZone'),t=of('terrainTypeLikeZone');return{id,type:z.type||'treasure',size:Math.max(1,+z.size||1),owner:/Start$/.test(z.type||'')?+z.owner||0:0,mon:z.monsters||'normal',
   pt:w.playerTowns||{},nt:w.neutralTowns||{},mines:of('minesLikeZone').mines||{},treasure:of('treasureLikeZone').treasure||[],
-  terr:plain(t.terrainTypes),ban:plain(t.bannedTerrains),match:w.matchTerrainToTown!==false,ta:plain(w.allowedTowns),tb:plain(w.bannedTowns),ma:plain(z.allowedMonsters),mb:plain(z.bannedMonsters),hint:(Array.isArray(w.townHints)&&w.townHints[0])||{},forced:z.forcedLevel||'automatic'}})}
+  terr:plain(t.terrainTypes).map(landId),ban:plain(t.bannedTerrains).map(landId),match:w.matchTerrainToTown!==false,ta:plain(w.allowedTowns),tb:plain(w.bannedTowns),ma:plain(z.allowedMonsters),mb:plain(z.bannedMonsters),hint:(Array.isArray(w.townHints)&&w.townHints[0])||{},forced:z.forcedLevel||'automatic'}})}
+// Whether any zone picks its terrain at random, so that terrains from mods can appear
+const drawsLand=T=>resolve(T).some(z=>z.forced!=='underground'&&!z.terr.some(t=>TERR[t])&&MODLAND.some(t=>!z.ban.includes(t))&&(!z.match||!(z.owner||+z.nt.castles||+z.nt.towns)));
 // What remains of a list of choices after an allowed and a banned list; an empty allowed list means all
 const choices=(all,a,b)=>(a.length?a:all).filter(x=>!b.includes(x));
 // Same formula as ObjectManager::chooseGuard. idx: 0 weakest .. 4 strongest
@@ -111,7 +116,7 @@ function generate(T,o){const Z=resolve(T),ids=new Set(Z.map(z=>z.id)),C=(T.conne
     if(h.relatedToZoneTerrain!=null&&(t=to(h.relatedToZoneTerrain))>=0){const g=ground(t,deep),l=f.filter(x=>NATIVE[x]===g);if(l.length)return facs[i]=one(i,l)}
     if(z.owner){const u=f.filter(x=>BELOW.includes(x)===low);return facs[i]=one(i,u.length?u:f)}
     return facs[i]=+z.nt.castles||+z.nt.towns||R1[i]()>=.25?one(i,f):'neutral'};
-  const ground=(i,seen=[])=>{if(terr[i])return terr[i];const z=Z[i],low=L[i]===1,f=fac(i,seen);let t;if(z.match&&f!=='neutral')t=NATIVE[f]||'dirt';else{let p=z.terr.filter(t=>TERR[t]);if(!p.length)p=(low?['subterra','lava']:facT).filter(t=>!z.ban.includes(t));t=p.length?one(i,p):'dirt'}
+  const ground=(i,seen=[])=>{if(terr[i])return terr[i];const z=Z[i],low=L[i]===1,f=fac(i,seen);let t;if(z.match&&f!=='neutral')t=NATIVE[f]||'dirt';else{let p=z.terr.filter(t=>TERR[t]);if(!p.length)p=(low?['subterra','lava']:o.mods?[...facT,...MODLAND]:facT).filter(t=>!z.ban.includes(t));t=p.length?one(i,p):'dirt'}
     return terr[i]=low?(['subterra','lava'].includes(t)?t:'subterra'):t==='subterra'?'dirt':t};
   out.terr=Z.map((_,i)=>ground(i));out.fac=facs;
   return out}
@@ -164,4 +169,4 @@ async function findTemplates(files,table){
 	if(table)for(const[p,f]of low)if(TABLE.test(p))try{const mod=p.endsWith('.h3t')?'HotA':'HD';for(const{name,T,lost,bad:wrong}of table(await textOf(f)))found.push({name,mod,id:'',path:undefined,T,lost,wrong,from:f.path})}catch{bad++}
 	return{found,bad};
 }
-if(typeof module!=='undefined'){var{place18,tiles18,roads18,PLACE18}=require('./rules18.js');module.exports={findTemplates,unzip,textOf,SIZES,generate,rootOf,choices,GROUP,NATIVE,parseLoose,parseSize,plain,resolve,guardPower,G}}
+if(typeof module!=='undefined'){var{place18,tiles18,roads18,PLACE18}=require('./rules18.js');module.exports={TERR,MODLAND,drawsLand,findTemplates,unzip,textOf,SIZES,generate,rootOf,choices,GROUP,NATIVE,parseLoose,parseSize,plain,resolve,guardPower,G}}

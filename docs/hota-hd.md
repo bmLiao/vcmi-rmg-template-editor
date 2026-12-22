@@ -45,10 +45,10 @@ Choose by the game: with HotA installed use `.h3t`, even if you also run HD Mod.
 | Monster joining | No | Yes, percentages as 25, 50, 75 or 100 and custom aggression as the closest level |
 | Zone on the surface or underground | No | Yes |
 | Roads on links, portals, links that only pull together | No | Yes |
-| Cove and Factory | No | Yes, in zones that name them |
+| Cove, Factory, and the Highlands and Wasteland terrains | No | Yes, in zones that name them |
 | Battle round limit | No | Yes |
 | Other game settings | No | No |
-| Custom objects, mod content | No | No |
+| Custom objects, other mod content | No | No |
 | Sealed zones | As treasure zones | As treasure zones |
 | One-way portals | As normal links | As two-way portals |
 | Links that push apart, town hints, zone layout and unguarded town options | No | No |

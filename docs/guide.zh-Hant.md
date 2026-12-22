@@ -187,6 +187,7 @@ VCMI 內建的隨機地圖畫面沒有模板清單，會從符合地圖大小和
 - VCMI 部分只驗證過 JSON：匯入再匯出的內容相同，也符合 VCMI 的格式定義，例外列在 [json-check.md](json-check.md)。另外有 5 個從 HotA 和 HD 轉換的模板在 VCMI 1.7.5 載入並產生地圖，大致配置符合模板；守衛、寶物等細節沒有在遊戲裡核對。所有遊戲測試的結果看[測試紀錄](testing.zh-Hant.md)。
 - 自訂物件不會畫在示意地圖上，「必定出現」的物件會列在區域的滑入資訊。
 - 潘朵拉的寶盒和預言家的小屋的 `rewardable` 進階格式，以及舊版清單格式的 `bannedObjects`，只能在「自訂」的 JSON 頁籤編輯。
+- 地形可以選模組的高地、荒地、沙丘、柏油，畫面上標「模組」。遊戲要先裝對應的模組，沒裝時 VCMI 會略過該地形。設「不限」時，示意地圖也會隨機抽到這些地形；關掉地圖版本旁的「模組」開關，就只畫原版地形。開關只影響畫面。
 - 物件清單在建置時寫進網頁，不會讀取遊戲檔案。模組的物件不在清單裡，要自行輸入 ID。
 - 繁體名稱取自 [vcmi-mods/tchinese-translation](https://github.com/vcmi-mods/tchinese-translation)，簡體名稱取自 [vcmi-mods/chinese-translation](https://github.com/vcmi-mods/chinese-translation)，俄文名稱取自 [vcmi-mods/mega-pack-rus](https://github.com/vcmi-mods/mega-pack-rus)。其他版本或翻譯模組的譯名可能不同。同名的項目另加括號區分，例如「獨角獸沼地（大）」。遊戲設定的說明和各種寶屋沒有對應的譯名，是自行翻譯。
 - 怪物只能限制種族，不能指定單一生物，這是 VCMI 模板格式的限制。

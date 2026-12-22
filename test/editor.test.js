@@ -1,5 +1,5 @@
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path'), zlib = require('zlib'), vm = require('vm');
-const { findTemplates, generate, parseLoose, parseSize, rootOf } = require('../src/core.js'), { roads18 } = require('../src/rules18.js');
+const { findTemplates, generate, drawsLand, parseLoose, parseSize, rootOf } = require('../src/core.js'), { roads18 } = require('../src/rules18.js');
 const { toH3, fromH3, h3head } = require('../src/export.js'), { IDS } = require('../src/data.js'), { LANG } = require('../src/lang.js');
 const { build } = require('../scripts/build.js');
 
@@ -143,6 +143,26 @@ test('templates export as tables for the original game', () => {
 			assert.ok(!lost.includes('bans') && lost.includes('pull') && lost.includes('oneway'));
 		} else assert.ok(['desc', 'bans', 'settings', 'level', 'mood', 'portal', 'onelink', 'road'].every(k => lost.includes(k)));
 	}
+});
+
+test('terrains from mods', () => {
+	const high = 'hota.highlandsterrain:highlands', dunes = 'new-pavilion.dunes-terrain:dunes';
+	const land = (extra, seed, mods) => generate({ zones: { 1: { type: 'treasure', size: 10, matchTerrainToTown: false, ...extra } }, connections: [] }, { seed, size: 72, levels: 1, water: 'none', mon: 'normal', mods }).terr[0];
+	assert.strictEqual(land({ terrainTypes: [dunes] }, 1), dunes);
+	assert.strictEqual(land({ terrainTypes: ['highlands'] }, 1), high); // VCMI also finds the name without its mod
+	for (let i = 0; i < 20; i++) assert.ok(!land({}, i).includes(':')); // not picked unless the template asks
+	const any = Array.from({ length: 80 }, (_, i) => land({ bannedTerrains: [dunes] }, i, true)); // the switch above the map
+	assert.ok(any.includes(high) && any.includes('grass') && !any.includes(dunes));
+	const T = { minSize: 's', maxSize: 's', players: '2', zones: { 1: { type: 'treasure', size: 10, matchTerrainToTown: false, terrainTypes: ['grass', high] } }, connections: [] };
+	const draws = extra => drawsLand({ zones: { 1: { type: 'treasure', ...extra } } });
+	assert.ok(draws({ matchTerrainToTown: false }) && draws({}));
+	assert.ok(!draws({ matchTerrainToTown: false, terrainTypes: ['sand'] }) && !draws({ neutralTowns: { towns: 1 } }) && !draws({ matchTerrainToTown: false, forcedLevel: 'underground' }));
+	const h3t = toH3(T, 'x', 'h3t', IDS);
+	assert.ok(![...h3t.lost].includes('mods'));
+	assert.deepStrictEqual(fromH3(h3t.text, IDS)[0].T.zones[1].terrainTypes, ['grass', high]);
+	assert.ok([...toH3(T, 'x', 'rmg', IDS).lost].includes('mods'));
+	T.zones[1].terrainTypes = [dunes];
+	assert.ok([...toH3(T, 'x', 'h3t', IDS).lost].includes('mods'));
 });
 
 test('tables of the original game are read', async () => {

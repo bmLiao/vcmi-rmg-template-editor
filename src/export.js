@@ -31,7 +31,7 @@ function toH3(T,title,kind,ids){const hota=kind==='h3t',lost=new Set(),{rows,at,
   if(has(T.customObjects))lost.add('objects');if(T.penroseTileScale!=null||T.townsIgnoreGuards)lost.add('layout');
   const water=T.allowedWaterContent;if(water&&['none','normal','islands'].some(w=>!plain(water).includes(w)))lost.add('water');
   const Z=resolve(T).sort((a,b)=>a.id-b.id||0),no=Object.fromEntries(Z.map((z,i)=>[z.id,i+1])),base=H3.towns.slice(0,9),known=hota?H3.towns:base;
-  const pick=(all,a,b)=>{for(const v of[...a,...b])if(!all.includes(bare(v)))lost.add('mods');return choices(all.filter(v=>!['cove','factory'].includes(v)||a.some(q=>bare(q)===v)),a.map(bare),b.map(bare))};
+  const pick=(all,a,b)=>{for(const v of[...a,...b])if(!all.includes(bare(v)))lost.add('mods');return choices(all.filter(v=>!['cove','factory','highlands','wasteland'].includes(v)||a.some(q=>bare(q)===v)),a.map(bare),b.map(bare))};
   const zones=Z.map(z=>{const r=Array(n).fill(''),raw=T.zones[z.id],put=(k,...v)=>v.forEach((q,i)=>r[at['Zone/'+k]+i]=q);
     put('Id',no[z.id]);if(!H3.types.includes(z.type))lost.add('type');put('Type',...H3.types.map(t=>x(t===(H3.types.includes(z.type)?z.type:'treasure'))));put('Base Size',z.size);put('Restrictions',...pos);
     const tw=o=>['towns','castles','townDensity','castleDensity'].map(k=>+o[k]||'');put('Player towns',z.owner||'',...tw(z.pt));put('Neutral towns',...tw(z.nt));
@@ -39,7 +39,7 @@ function toH3(T,title,kind,ids){const hota=kind==='h3t',lost=new Set(),{rows,at,
     const towns=[...tw(z.pt),...tw(z.nt)].some(Boolean);if(towns||z.ta.length||z.tb.length)put('Town types',...known.map(t=>x(T0.includes(t))));
     if((src.townHints||[]).some(has)||has(src.townTypesLikeZone))lost.add('hints');if(src.townsIgnoreGuards)lost.add('layout');
     put('Minimum mines',...H3.mines.map(m=>+z.mines[m]||''));
-    const terr=pick(H3.terrains,z.terr,z.ban);put('Terrain',x(z.match&&towns),...H3.terrains.map(t=>x((!(z.match&&towns)||z.terr.length||z.ban.length)&&terr.includes(t))));
+    const lands=hota?[...H3.terrains,'highlands','wasteland']:H3.terrains,terr=pick(lands,z.terr,z.ban);put('Terrain',x(z.match&&towns),...lands.map(t=>x((!(z.match&&towns)||z.terr.length||z.ban.length)&&terr.includes(t))));
     const who=pick(['neutral',...known],z.ma,z.mb);put('Monsters',H3.mon[z.mon]||'avg','',x(who.includes('neutral')),...known.map(t=>x(who.includes(t))));
     if(z.treasure.length>3)lost.add('treasure');put('Treasure',...z.treasure.slice(0,3).flatMap(t=>[+t.min||0,+t.max||0,+t.density||0]));
     const co=T.zones[rootOf(T.zones,z.id,'customObjectsLikeZone')].customObjects;if(has(co))lost.add('objects');
