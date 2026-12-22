@@ -179,14 +179,38 @@ Then enable the mod in the VCMI launcher.
 
 Export file can also write the table formats of the original game. Neither has been tried in the game yet, so please report what happens if you do.
 
-| Format | For | Where to put it |
+| | `rmg.txt` | `.h3t` |
 |---|---|---|
-| `.h3t` (HotA 1.7 layout) | Horn of the Abyss | `HotA_RMGTemplates/<template name>/<template name>.h3t` in the game folder |
-| `rmg.txt` | HD Mod | `_HD3_Data/Templates/<template name>/rmg.txt` in the game folder |
+| Game | Shadow of Death or Complete with HD Mod | Horn of the Abyss, with or without HD Mod |
+| Layout | Original, 85 columns | HotA 1.7, 138 columns |
+| Where to put it, in the game folder | `_HD3_Data/Templates/<template name>/rmg.txt` | `HotA_RMGTemplates/<template name>/<template name>.h3t` |
 
-- Before exporting, the page lists the settings of the open template that the format cannot hold. Custom objects, mod content and most game settings are never carried over. `rmg.txt` also leaves out ban lists, monster joining, road settings and surface or underground placement.
-- `.h3t` can hold everything `rmg.txt` can, plus ban lists, the battle round limit, monster joining, roads, portals and zone placement. The order of the four joining percentages is an assumption.
-- Water is chosen in the game. Cove and Factory are only switched on in zones that name them.
+Choose by the game: with HotA installed use `.h3t`, even if you also run HD Mod.
+
+### What each format holds
+
+| Setting | `rmg.txt` | `.h3t` |
+|---|---|---|
+| Player counts, zone types and sizes, towns, mines, terrain, up to 3 treasure tiers | Yes | Yes |
+| Monster strength and factions, link guards, wide links | Yes | Yes |
+| Largest map | XL with underground | G with underground |
+| Template description | No | Yes |
+| Bans and permissions for heroes, artifacts, spells and skills | No | Yes |
+| Monster joining | No | Yes, percentages as 25, 50, 75 or 100 and custom aggression as the closest level |
+| Zone on the surface or underground | No | Yes |
+| Roads on links, forced portals, fictive links | No | Yes |
+| Cove and Factory | No | Yes, in zones that name them |
+| Battle round limit | No | Yes |
+| Other game settings | No | No |
+| Custom objects, mod content | No | No |
+| Sealed zones | As treasure zones | As treasure zones |
+| One-way portals | As normal links | As two-way portals |
+| Repulsive links, town hints, zone layout and unguarded town options | No | No |
+| Allowed water types | No, choose water in the game | No, choose water in the game |
+| Names and descriptions in other scripts than Latin | No | No |
+
+- Before exporting, the page lists the settings of the open template that the chosen format cannot hold.
+- The order of the four joining percentages in `.h3t` is an assumption. Whether other HotA versions read the 1.7 layout has not been checked.
 - VCMI's templates leave out some values of the original ones, such as mine density, so exporting them does not restore the original file.
 - Ask the author before you publish a converted template that someone else made.
 

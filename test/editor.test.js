@@ -62,14 +62,14 @@ test('templates export as tables for the original game', () => {
 			2: { type: 'treasure', size: 20, minesLikeZone: 1, treasure: [{ min: 1, max: 2, density: 3 }, { min: 4, max: 5, density: 6 }, { min: 7, max: 8, density: 9 }, { min: 9, max: 9, density: 9 }] },
 			1: { type: 'playerStart', size: 10, owner: 1, monsters: 'strong', playerTowns: { castles: 1 }, allowedTowns: ['castle', 'conflux'], mines: { wood: 1, gold: 2 }, forcedLevel: 'surface', monsterJoining: { character: 'friendly', joiningPercentage: 100, joinOnlyForMoney: false } },
 		},
-		connections: [{ a: '1', b: '2', guard: 3000, road: 'false' }, { a: '1', b: '2', type: 'repulsive' }, { a: '2', b: '1', type: 'forcePortal' }],
+		connections: [{ a: '1', b: '2', guard: 3000, road: 'false' }, { a: '1', b: '2', type: 'repulsive' }, { a: '2', b: '1', type: 'forcePortal' }, { a: '1', b: '2', type: 'oneWay' }],
 	};
 	for (const [kind, width] of [['h3t', 138], ['rmg', 85]]) {
 		const { text, lost } = toH3(T, 'x', kind, IDS), { at, n } = h3head(kind === 'h3t');
 		assert.strictEqual(n, width);
 		// The quoted description is the only cell with a line break
 		const rows = text.replace('"Say ""hi""\nthere"', 'D').split('\r\n').slice(0, -1).map(r => r.split('\t'));
-		assert.ok(rows.length === 5 && rows.every(r => r.length === width));
+		assert.ok(rows.length === 6 && rows.every(r => r.length === width));
 		const [one, two] = rows.slice(3), get = (r, k, len = 1) => r.slice(at[k], at[k] + len).join();
 		assert.strictEqual(get(one, 'Map/Name', 3), 'Test,1,32');
 		assert.strictEqual(get(one, 'Zone/Restrictions', 4), '1,4,2,5');
@@ -87,8 +87,8 @@ test('templates export as tables for the original game', () => {
 			assert.strictEqual(one[107], 'ground');
 			assert.strictEqual(one.slice(115, 119).join(), '1,,3,');
 			assert.deepStrictEqual([one[130], two[131]], ['-', 'teleport']);
-			assert.ok(!lost.includes('bans') && lost.includes('pull'));
-		} else assert.ok(['bans', 'settings', 'level', 'mood', 'portal', 'road'].every(k => lost.includes(k)));
+			assert.ok(!lost.includes('bans') && lost.includes('pull') && lost.includes('oneway'));
+		} else assert.ok(['desc', 'bans', 'settings', 'level', 'mood', 'portal', 'onelink', 'road'].every(k => lost.includes(k)));
 	}
 });
 

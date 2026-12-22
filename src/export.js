@@ -26,7 +26,7 @@ function toH3(T,title,kind,ids){const hota=kind==='h3t',lost=new Set(),{rows,at,
   // Bans and permissions as "-3 +7", by the number of the hero, artifact, spell or skill
   const bans=(list,off,on)=>[[off,'-'],[on,'+']].flatMap(([k,s])=>plain(T[k]).map(i=>{const v=ids[list].indexOf(i);if(v<0)lost.add('mods');return v<0?'':s+v})).filter(Boolean).join(' ');
   const B={heroes:bans('heroes','bannedHeroes','enabledHeroes'),artifacts:bans('artifacts','bannedArtifacts','enabledArtifacts'),spells:bans('spells','bannedSpells','enabledSpells'),skills:bans('skills','bannedSkills','enabledSkills')};
-  if(!hota&&Object.values(B).some(Boolean))lost.add('bans');
+  if(!hota&&Object.values(B).some(Boolean))lost.add('bans');if(!hota&&T.description)lost.add('desc');
   const {combat,...rest}=T.settings||{},rounds=combat?.maxRounds;if(has(rest)||Object.keys(combat||{}).some(k=>k!=='maxRounds')||(!hota&&rounds))lost.add('settings');
   if(has(T.customObjects))lost.add('objects');if(T.penroseTileScale!=null||T.townsIgnoreGuards)lost.add('layout');
   const water=T.allowedWaterContent;if(water&&['none','normal','islands'].some(w=>!plain(water).includes(w)))lost.add('water');
@@ -49,7 +49,7 @@ function toH3(T,title,kind,ids){const hota=kind==='h3t',lost=new Set(),{rows,at,
     else{if(has(j))lost.add('mood');if(z.forced!=='automatic')lost.add('level')}
     return r});
   const conns=(T.connections||[]).filter(c=>no[c.a]&&no[c.b]).flatMap(c=>{const t=c.type||'guarded',r=Array(n).fill(''),o=at['Connections/Zones'];
-    if(t==='repulsive'||(!hota&&t==='fictive')){lost.add('pull');return[]}if(t==='oneWay')lost.add('oneway');if(!hota&&t==='forcePortal')lost.add('portal');if(!hota&&c.road!=null&&c.road!=='random')lost.add('road');
+    if(t==='repulsive'||(!hota&&t==='fictive')){lost.add('pull');return[]}if(t==='oneWay')lost.add(hota?'oneway':'onelink');if(!hota&&t==='forcePortal')lost.add('portal');if(!hota&&c.road!=null&&c.road!=='random')lost.add('road');
     [no[c.a],no[c.b],+c.guard||0,x(t==='wide'),''].forEach((v,i)=>r[o+i]=v);if(hota){r[o+5]={true:'+',false:'-'}[c.road]||'';r[o+6]=['forcePortal','oneWay'].includes(t)?'teleport':'';r[o+7]=x(t==='fictive')}
     pos.forEach((v,i)=>r[at['Connections/Restrictions']+i]=v);return[r]});
   const body=Array.from({length:Math.max(zones.length,conns.length,1)},(_,i)=>{const z=zones[i]||Array(n).fill(''),c=conns[i]||[],o=at['Connections/Zones'];return z.map((v,k)=>k>=o?c[k]??'':v)});
