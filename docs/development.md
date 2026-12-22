@@ -40,6 +40,8 @@ VCMI_RMG=/path/to/vcmi/Mods/vcmi/Content/config/rmg/heroes3 npm test
 | `scripts/build.js` | Combines everything into `dist/index.html` |
 | `scripts/dev.js` | Live preview |
 | `test/editor.test.js` | Tests for reading templates, the simulation and the build |
+| `scripts/compare-formats.js` | Checks converted HD and HotA templates |
+| `scripts/check-support.js` | Checks which parameters VCMI supports |
 | `docs/json-check.md` | Results of the JSON check (in Chinese) |
 | `docs/format-comparison.md` | Comparison of converted HD and HotA templates (in Chinese), checked with `scripts/compare-formats.js` |
 | `docs/engine-support.md` | Checklist of unsupported parameters (in Chinese), written by `scripts/check-support.js` |

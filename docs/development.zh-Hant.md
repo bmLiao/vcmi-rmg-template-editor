@@ -40,6 +40,8 @@ VCMI_RMG=/path/to/vcmi/Mods/vcmi/Content/config/rmg/heroes3 npm test
 | `scripts/build.js` | 合併成單一檔案 `dist/index.html` |
 | `scripts/dev.js` | 即時預覽 |
 | `test/editor.test.js` | 測試模板解析、地圖模擬和建置結果 |
+| `scripts/compare-formats.js` | 檢查 HD、HotA 模板的轉換 |
+| `scripts/check-support.js` | 檢查哪些參數 VCMI 有支援 |
 | `docs/json-check.md` | 匯出 JSON 的比對結果 |
 | `docs/format-comparison.md` | HD、HotA 模板的轉換比對，由 `scripts/compare-formats.js` 檢查 |
 | `docs/engine-support.md` | 引擎不支援項目的對照表，由 `scripts/check-support.js` 產生 |
@@ -57,7 +59,7 @@ VCMI_RMG=/path/to/vcmi/Mods/vcmi/Content/config/rmg/heroes3 npm test
 模板裡有的參數，編輯器都會提供介面，引擎不支援的也一樣：
 
 1. 先在 VCMI 原始碼確認產生地圖時有沒有使用這個參數，以及 1.7.5 有沒有。以 1.8 開發版為準。
-2. 每個參數都要做介面。需要標示的，名稱用 `src/shell.html` 的 `flag()` 包起來：VCMI 不使用的傳 `'unused'`（黃色警告），1.8 才有的傳 `'newer'`（「1.8」提示）。
+2. 每個參數都要做介面。需要標示的，名稱用 `src/shell.html` 的 `flag()` 包起來：VCMI 不使用的傳 `'unused'`（黃色警告），1.8 才有的傳 `'newer'`（橘色「1.8」標示）。
 3. 把參數加進 [parameters.zh-Hant.md](parameters.zh-Hant.md)（中英文）的表格和 `scripts/check-support.js` 的清單，再重新產生對照表。
 
 `settings` 的標示由 `scripts/update-data.js` 自動產生。

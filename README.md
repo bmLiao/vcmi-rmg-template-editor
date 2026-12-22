@@ -33,7 +33,7 @@ Files are only handled in your browser and never uploaded.
 2. The first visit offers to read templates from your computer. To try the editor first, select Use built-in templates.
 3. Choose a template at the top left, click a zone on the map and change its settings on the right.
 4. Select Save in General → Basics.
-5. To play it, select Save to VCMI and enable the mod in the VCMI launcher. The steps are in [Use a template in VCMI](docs/guide.md#use-a-template-in-vcmi).
+5. To play it, select Save to VCMI and enable the mod in the VCMI launcher. To pick a certain template in the game, also install the official mod VCMI extras. The steps are in [Use a template in VCMI](docs/guide.md#use-a-template-in-vcmi).
 
 To work offline, download `dist/index.html` and open it in a browser.
 
@@ -60,7 +60,7 @@ This is a personal project made with reference to VCMI. It is not connected with
 
 | Document | Content |
 | --- | --- |
-| [VCMI versions and parameters](docs/parameters.md) | Supported versions, and parameters the engine does not support |
+| [VCMI versions and parameters](docs/parameters.md) | Supported versions, how the map rules differ, tests with 1.8, and parameters the engine does not support |
 | [Development](docs/development.md) | Building, testing, what each file does, adding languages and parameters |
 | [Engine support checklist](docs/engine-support.md) (in Chinese) | Item by item, with the steps for a new VCMI release |
 | [Comparison of HD and HotA templates](docs/format-comparison.md) (in Chinese) | Conversion results and tests in the games |
@@ -76,6 +76,6 @@ The Chinese names come from [vcmi-mods/tchinese-translation](https://github.com/
 
 GPL-2.0-or-later. See [LICENSE](LICENSE).
 
-The five templates in `templates/` are unmodified copies from `Mods/vcmi/Content/config/rmg/` in [VCMI](https://github.com/vcmi/vcmi). Copyright belongs to the VCMI contributors.
+The five templates in `templates/` are unmodified copies from `Mods/vcmi/Content/config/rmg/` in [VCMI](https://github.com/vcmi/vcmi). The map rules in `src/rules18.js` are adapted from `lib/rmg/` in VCMI. Copyright of both belongs to the VCMI contributors.
 
 The tool contains no graphics, music or code from the game. The game title and item names belong to their respective owners and are not covered by the GPL license.

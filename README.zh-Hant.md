@@ -33,7 +33,7 @@
 2. 第一次會問要不要讀取電腦上的模板，想先試用就選「先用內建模板」。
 3. 從左上角選一個模板，點地圖上的區域，在右邊修改。
 4. 到「全局」→「基本」按「儲存」。
-5. 想在遊戲裡玩，按「存到 VCMI」，再到 VCMI 啟動器啟用。詳細步驟看[放進 VCMI](docs/guide.zh-Hant.md#放進-vcmi)。
+5. 想在遊戲裡玩，按「存到 VCMI」，再到 VCMI 啟動器啟用。要指定用哪個模板，還要安裝官方模組「VCMI extras」。詳細步驟看[放進 VCMI](docs/guide.zh-Hant.md#放進-vcmi)。
 
 想離線使用，下載 `dist/index.html`，用瀏覽器打開就可以。
 
@@ -60,7 +60,7 @@
 
 | 文件 | 內容 |
 | --- | --- |
-| [支援的 VCMI 版本與參數](docs/parameters.zh-Hant.md) | 對應的版本，以及引擎不支援的參數 |
+| [支援的 VCMI 版本與參數](docs/parameters.zh-Hant.md) | 對應的版本、地圖規則的差別、1.8 實測，以及引擎不支援的參數 |
 | [開發說明](docs/development.zh-Hant.md) | 建置、測試、檔案用途、新增語言和參數 |
 | [引擎支援對照表](docs/engine-support.md) | 逐項對照和 VCMI 出新版時的更新步驟 |
 | [HD、HotA 模板轉換比對](docs/format-comparison.md) | 轉換結果和遊戲實測 |
@@ -76,6 +76,6 @@
 
 GPL-2.0-or-later，全文見 [LICENSE](LICENSE)。
 
-`templates/` 裡的 5 個模板取自 [VCMI](https://github.com/vcmi/vcmi) 的 `Mods/vcmi/Content/config/rmg/`，內容未修改，著作權屬於 VCMI 的貢獻者。
+`templates/` 裡的 5 個模板取自 [VCMI](https://github.com/vcmi/vcmi) 的 `Mods/vcmi/Content/config/rmg/`，內容未修改。`src/rules18.js` 的地圖規則改寫自 VCMI 的 `lib/rmg/`。兩者的著作權屬於 VCMI 的貢獻者。
 
 工具不含遊戲的圖片、音樂或程式。遊戲名稱和譯名的權利屬於原權利人，不在 GPL 授權範圍內。

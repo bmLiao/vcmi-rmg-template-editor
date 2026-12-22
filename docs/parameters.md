@@ -48,15 +48,15 @@ One template (size M, 2 players, 4 zones) was tested with development version `f
 
 | | Result |
 | --- | --- |
-| Forced portal and one-way link | Present in all 3 maps, with the right object at each end |
+| Links of type Portal and One-way portal | Present in all 3 maps, with the right object at each end |
 | Monsters joining | General and zone settings were both written to the guards |
 | Required objects, seer huts and boxes with set content | At least the set number in all 3 maps |
 | Custom boxes among random treasure | Value and limit work. They rarely appear when treasure piles are worth up to 6,000, and appear reliably at up to 9,000 |
 | Computer against computer | Ended with a winner on day 45, without a crash |
 | Playing | The map loaded, and once the guard had left, a hero walked through the portal to the other end |
 
-- The game loaded a map made by the map editor. The built-in random map screen of 1.8 has no template menu; the game draws one of the templates that fit.
-- Spell scrolls, close objects, `penroseTileScale` and `townsIgnoreGuards` were in the template too. They loaded without errors, but their effects were not checked one by one.
+- The game loaded a map made by the map editor. Picking a template in the game needs a mod, see [Pick a template in the game](guide.md#pick-a-template-in-the-game). That has not been tried with 1.8.
+- Spell scrolls, objects near the center, `penroseTileScale` and `townsIgnoreGuards` were in the template too. They loaded without errors, but their effects were not checked one by one.
 
 ## Parameters the engine does not support
 

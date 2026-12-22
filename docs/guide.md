@@ -9,6 +9,8 @@ The screen, saving, reading templates from your computer, and using a template i
 | Place | Use |
 | --- | --- |
 | Menus at the top left | Template, map size, water and monster strength. The last three start as Random: each roll picks values the template allows. A value you choose stays fixed |
+| Exclamation mark next to the title | Short help. Problems found in the template are listed here too |
+| Menu at the top right | Map rules, 1.8 or 1.7.5. They only change the sketch; see [Rules of the map sketch](parameters.md#rules-of-the-map-sketch) |
 | Minimap | Hover for details of a zone or guard, click a zone to edit it. On a touch screen, tap a zone to edit it and see its details, or long-press to see them only; zoom with the buttons. Top right switches between surface and underground, bottom left is the dice, bottom right zooms; drag to move a zoomed map |
 | Buttons below the minimap | Show or hide IDs, guards, mines and treasure |
 | Starting zone treasure | Compares the treasure in the starting zones. The figures update live with the map and are not part of the template. Scroll down when there are many players |
@@ -150,6 +152,16 @@ Mods/
 ```
 
 Then enable the mod in the VCMI launcher.
+
+### Pick a template in the game
+
+The built-in random map screen of VCMI has no list of templates. It draws one of those that fit the map size and number of players. To pick one yourself:
+
+1. Install and enable the official mod VCMI extras in the VCMI launcher, together with its part Extended lobby options.
+2. In the game, select New Game → Single Player → Random Map, and set a map size and number of players that the template allows.
+3. Open the list of templates, search for yours and select it.
+
+This was tried with VCMI 1.7.5, but not yet with 1.8.
 
 ## Limitations
 
