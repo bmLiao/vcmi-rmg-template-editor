@@ -10,7 +10,10 @@ Edit random map templates for Heroes of Might and Magic III on a map instead of 
 
 - **See changes right away:** click a zone, change a setting, and the map follows.
 - **Read and convert:** open the templates on your computer and convert the formats of VCMI, HotA and HD. Only a few converted templates have been tried; see the [test record](docs/testing.md).
+- **Terrains from mods:** pick Highlands, Wasteland, Dunes and Asphalt, and see which mod each one needs.
 - **Four languages:** English, Traditional Chinese, Simplified Chinese and Russian.
+
+![The Mods switch is on: the map shows Highlands, Wasteland, Dunes and Asphalt, and the note under the switch lists the mod each terrain needs](docs/images/mods-en.png)
 
 The map is a simplified sketch and will not match the maps the game generates.
 
