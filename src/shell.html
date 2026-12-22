@@ -362,7 +362,7 @@ function mapUI(){const T=S.T,so={};for(const k in SN){so[k]=SN[k];so[k+'+u']=SN[
   <div class="hd"><h2>${flag('newer',L('zone.spread'))}</h2></div><label class="ck"><input type="checkbox" id="m-spread" data-k="m-spread"${T.townsIgnoreGuards?' checked':''}>${L('zone.spreadlab')}</label>
   <div class="hd"><h2>${flag('newer',L('map.edge'))}</h2></div>${sli('m-edge',L('map.edgelab'),T.penroseTileScale??1,.25,2,.05)}`,
   ban:()=>Object.keys(KIND).map(banUI).join(''),set:gsUI,
-  obj:()=>`<div class="unsup"><b>${flag('newer',L('co.titleall'))}</b></div>${coUI('T')}`}[subOf()]()}
+  obj:()=>`<div class="unsup"><b>${flag('newer',L('flag.newer'))}</b></div>${coUI('T')}`}[subOf()]()}
 function balance(){if(!M)return'';const R=M.Z.filter(z=>z.owner).map(z=>{const A=M.area[z.id]||0;return{z,A,v:z.treasure.reduce((s,t)=>s+Math.floor(A*(+t.density||0)/400)*((+t.min||0)+(+t.max||0))/2,0)}}),mx=Math.max(1,...R.map(r=>r.v));const basis=esc(L('map.basis'));return(R.length?`<h2>${L('fair.title')}<small>${L('fair.live')}</small></h2>`:'')+R.map(r=>{const o=+r.z.owner,v=Math.round(r.v/1000);return`<div data-p="${o}" data-w="${r.v/mx*100}" data-v="${v}" data-tip="${esc(zn(r.z.id))}\n${L('map.about',{value:v})}\n${basis}"><span>${hue(L('word.playern',{n:o}),HC.player[(o-1)%8])}<span class="full">・${esc(zn(r.z.id))}</span></span><i style="--w:${r.v/mx*100}%;--c:${PC[(o-1)%8]}"></i><b><span class="full">${L('map.about',{value:v})}</span><span class="brief">${v}k</span></b></div>`}).join('')}
 const out=()=>JSON.stringify({[S.name]:S.T,...S.others},null,'\t');
 const pick=(id,t,tip='')=>`<button data-a="pick" data-for="${id}" ${tip}>${t}</button><input type="file" id="${id}" accept=".json" hidden>`;
