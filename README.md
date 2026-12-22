@@ -8,7 +8,7 @@ A browser tool for editing random map templates for Heroes of Might and Magic II
 
 **[Use it online](https://bmliao.github.io/vcmi-rmg-template-editor/)**, with nothing to download or install.
 
-[![The editor: map preview on the left, zone settings on the right](docs/images/editor-en.png)](https://bmliao.github.io/vcmi-rmg-template-editor/)
+[![The editor: the pointer rests on a zone of the map and shows its terrain, monsters, towns, mines and treasure, with the settings of that zone on the right](docs/images/editor-en.png)](https://bmliao.github.io/vcmi-rmg-template-editor/)
 
 ## What is a template?
 
@@ -40,8 +40,8 @@ To work offline, download `dist/index.html` and open it in a browser.
 ## Before you start
 
 - The map is a simplified sketch and will not match the maps the game generates.
-- The tool is made for VCMI 1.8, which is still in development and may change. Only one template has been played in the 1.8 development version. See [VCMI versions and parameters](docs/parameters.md#tests-with-18).
-- Only a few templates have been tried in a game or map editor, so back up your own templates first. Results are in the [comparison of HD and HotA templates](docs/format-comparison.md) (in Chinese).
+- The tool is made for VCMI 1.8, which is still in development and may change. Only one template has been played in the 1.8 development version.
+- Only a few templates have been tried in a game or map editor, so back up your own templates first. What was tried is in the [test record](docs/testing.md).
 - Settings marked "1.8" need VCMI 1.8 and are missing in 1.7.5. A yellow name with a warning sign marks a setting that VCMI does not use.
 - Export the templates that matter to you. Clearing your browsing data also deletes what is kept in the browser.
 
@@ -55,12 +55,13 @@ This is a personal project made with reference to VCMI. It is not connected with
 | --- | --- |
 | [User guide](docs/guide.md) | The screen, buttons, saving, reading folders, using a template in VCMI, limitations |
 | [Templates of HotA and HD](docs/hota-hd.md) | Reading and exporting `.h3t` and `rmg.txt`, and which settings are left out |
+| [Test record](docs/testing.md) | The game versions tried, the results, and what is not tested yet |
 
 **Technical**
 
 | Document | Content |
 | --- | --- |
-| [VCMI versions and parameters](docs/parameters.md) | Supported versions, how the map rules differ, tests with 1.8, and parameters the engine does not support |
+| [VCMI versions and parameters](docs/parameters.md) | Supported versions, how the map rules differ, and parameters the engine does not support |
 | [Development](docs/development.md) | Building, testing, what each file does, adding languages and parameters |
 | [Engine support checklist](docs/engine-support.md) (in Chinese) | Item by item, with the steps for a new VCMI release |
 | [Comparison of HD and HotA templates](docs/format-comparison.md) (in Chinese) | Conversion results and tests in the games |

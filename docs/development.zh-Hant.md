@@ -42,6 +42,7 @@ VCMI_RMG=/path/to/vcmi/Mods/vcmi/Content/config/rmg/heroes3 npm test
 | `test/editor.test.js` | 測試模板解析、地圖模擬和建置結果 |
 | `scripts/compare-formats.js` | 檢查 HD、HotA 模板的轉換 |
 | `scripts/check-support.js` | 檢查哪些參數 VCMI 有支援 |
+| `docs/testing.zh-Hant.md` | 遊戲裡的測試紀錄（中英文） |
 | `docs/json-check.md` | 匯出 JSON 的比對結果 |
 | `docs/format-comparison.md` | HD、HotA 模板的轉換比對，由 `scripts/compare-formats.js` 檢查 |
 | `docs/engine-support.md` | 引擎不支援項目的對照表，由 `scripts/check-support.js` 產生 |

@@ -8,7 +8,7 @@
 
 **[線上使用](https://bmliao.github.io/vcmi-rmg-template-editor/)**，不用下載或安裝。
 
-[![編輯器畫面：左邊是示意地圖，右邊是區域參數](docs/images/editor-zh-Hant.png)](https://bmliao.github.io/vcmi-rmg-template-editor/)
+[![編輯器畫面（英文介面）：滑鼠停在示意地圖的區域上，顯示地形、怪物、城鎮、礦和寶物，右邊是這個區域的參數](docs/images/editor-en.png)](https://bmliao.github.io/vcmi-rmg-template-editor/)
 
 ## 什麼是模板？
 
@@ -40,8 +40,8 @@
 ## 使用前要知道
 
 - 示意地圖是簡化模擬，和遊戲實際產生的地圖不會一樣。
-- 工具以 VCMI 1.8 為主，但 1.8 還在開發，之後可能會變。1.8 開發版實際開局的測試只用過 1 個模板，結果看[支援的 VCMI 版本與參數](docs/parameters.zh-Hant.md#18-實測)。
-- 只有少數模板在遊戲或地圖編輯器裡試過，修改前請先備份自己的模板。測試結果看 [HD、HotA 模板轉換比對](docs/format-comparison.md)。
+- 工具以 VCMI 1.8 為主，但 1.8 還在開發，之後可能會變。1.8 開發版實際開局的測試只用過 1 個模板。
+- 只有少數模板在遊戲或地圖編輯器裡試過，修改前請先備份自己的模板。試過哪些看[測試紀錄](docs/testing.zh-Hant.md)。
 - 名稱旁有「1.8」的設定，要用 VCMI 1.8，1.7.5 沒有。名稱變黃並加上驚嘆號的設定，VCMI 不會使用。
 - 重要的模板請匯出備份，清除瀏覽資料會把存在瀏覽器裡的內容一起刪掉。
 
@@ -55,12 +55,13 @@
 | --- | --- |
 | [使用說明](docs/guide.zh-Hant.md) | 畫面、按鈕、儲存、讀取資料夾、放進 VCMI、限制 |
 | [HotA 與 HD 版模板](docs/hota-hd.zh-Hant.md) | 讀取和匯出 `.h3t`、`rmg.txt`，哪些設定會略過 |
+| [測試紀錄](docs/testing.zh-Hant.md) | 在哪些遊戲版本試過、結果如何、還沒測過什麼 |
 
 **技術**
 
 | 文件 | 內容 |
 | --- | --- |
-| [支援的 VCMI 版本與參數](docs/parameters.zh-Hant.md) | 對應的版本、地圖規則的差別、1.8 實測，以及引擎不支援的參數 |
+| [支援的 VCMI 版本與參數](docs/parameters.zh-Hant.md) | 對應的版本、地圖規則的差別，以及引擎不支援的參數 |
 | [開發說明](docs/development.zh-Hant.md) | 建置、測試、檔案用途、新增語言和參數 |
 | [引擎支援對照表](docs/engine-support.md) | 逐項對照和 VCMI 出新版時的更新步驟 |
 | [HD、HotA 模板轉換比對](docs/format-comparison.md) | 轉換結果和遊戲實測 |

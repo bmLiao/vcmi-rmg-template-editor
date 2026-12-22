@@ -7,7 +7,7 @@
 Made for **VCMI 1.8**, which is in development (`5f7a0bced`, 20 December 2026), and compatible with release 1.7.5.
 
 - **Parameters** follow the template format of 1.8. Those missing in 1.7.5 have a "1.8" mark; see [Parameters that need VCMI 1.8](#parameters-that-need-vcmi-18).
-- **Testing:** templates have been tried in the game with 1.7.5 and the 1.8 development version. See the [results for 1.8](#tests-with-18).
+- **Testing:** templates have been tried in the game with 1.7.5 and the 1.8 development version. See the [test record](testing.md).
 - **1.8 may still change** before its release, both in parameters and in map rules.
 - **For a newer version**, follow the steps in [engine-support.md](engine-support.md) (in Chinese).
 
@@ -41,22 +41,6 @@ Maps of 30 official templates (one each, without water), generated with the map 
 Water, terrain and the positions of towns, mines and treasure inside the zones were not compared.
 
 `f6f3cd2` is 2 days older than `5f7a0bced`; the map generator is the same in both.
-
-## Tests with 1.8
-
-One template (size M, 2 players, 4 zones) was tested with development version `f6f3cd2`, using only fields that the editor writes. Three maps were generated with different seeds, and one of them was played.
-
-| | Result |
-| --- | --- |
-| Links of type Portal and One-way portal | Present in all 3 maps, with the right object at each end |
-| Monsters joining | General and zone settings were both written to the guards |
-| Required objects, seer huts and boxes with set content | At least the set number in all 3 maps |
-| Custom boxes among random treasure | Value and limit work. They rarely appear when treasure piles are worth up to 6,000, and appear reliably at up to 9,000 |
-| Computer against computer | Ended with a winner on day 45, without a crash |
-| Playing | The map loaded, and once the guard had left, a hero walked through the portal to the other end |
-
-- The game loaded a map made by the map editor. Picking a template in the game needs a mod, see [Pick a template in the game](guide.md#pick-a-template-in-the-game). That has not been tried with 1.8.
-- Spell scrolls, objects near the center, `penroseTileScale` and `townsIgnoreGuards` were in the template too. They loaded without errors, but their effects were not checked one by one.
 
 ## Parameters the engine does not support
 
