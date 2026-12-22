@@ -14,6 +14,18 @@ What was tried in the games and map editors on December 22 and 23, 2026, on Wind
 
 Details for HotA, HD and 1.7.5 are in the [comparison of converted templates](format-comparison.md#實測) (in Chinese).
 
+## Converted templates
+
+| Direction | Result |
+| --- | --- |
+| HotA → VCMI | 4 templates started a game in VCMI 1.7.5 |
+| HD → VCMI | 1 template started a game in VCMI 1.7.5 |
+| VCMI → HotA (`.h3t`) | 1 template started a game in HotA with HD Mod |
+| VCMI → HD (`rmg.txt`) | 1 template generated a map in the original Shadow of Death map editor; not tried in HD |
+| HotA ↔ HD | Not tried |
+
+Only loading, map generation and the rough layout were checked, not each guard, treasure or number of towns.
+
 ## VCMI 1.8 development version
 
 One template (size M, 2 players, 4 zones) was tested with development version `f6f3cd2`, using only fields that the editor writes. Three maps were generated with different seeds, and one of them was played.
@@ -33,6 +45,8 @@ One template (size M, 2 players, 4 zones) was tested with development version `f
 ## Not tested yet
 
 - Shadow of Death with HD Mod
+- Converting between HotA and HD templates
+- Playing converted templates in VCMI 1.8
 - Enabling the mod in the VCMI launcher
 - Picking a template with VCMI extras in 1.8
 - VCMI on macOS, Linux and phones

@@ -9,7 +9,7 @@ Edit random map templates for Heroes of Might and Magic III on a map instead of 
 [![The editor: the pointer rests on a zone of the map and shows its terrain, monsters, towns, mines and treasure, with the settings of that zone on the right](docs/images/editor-en.png)](https://bmliao.github.io/vcmi-rmg-template-editor/)
 
 - **See changes right away:** click a zone, change a setting, and the map follows.
-- **Read and convert:** open the templates on your computer and convert between the formats of VCMI, HotA and HD.
+- **Read and convert:** open the templates on your computer and convert the formats of VCMI, HotA and HD. Only a few converted templates have been tried; see the [test record](docs/testing.md).
 - **Four languages:** English, Traditional Chinese, Simplified Chinese and Russian.
 
 The map is a simplified sketch and will not match the maps the game generates.
