@@ -12,7 +12,7 @@ A web tool for editing random map templates for [VCMI](https://vcmi.eu), the ope
 
 This is a personal project made with reference to VCMI, to make editing templates more intuitive. The code, interface texts and documents were written with the help of AI (Claude).
 
-> Only the exported JSON has been checked so far. Nothing has been tested in VCMI itself. The method and results are in [docs/json-check.md](docs/json-check.md) (in Chinese).
+> Only the exported files have been checked so far. Nothing has been tested in VCMI, HotA or HD itself. The method and results are in [docs/json-check.md](docs/json-check.md) (in Chinese).
 
 ## VCMI version
 
@@ -25,7 +25,7 @@ Based on release **1.7.5** and the 1.8.0 development version (`5f7a0bced`, 20 De
 ## Quick start
 
 1. Open the [online version](https://bmliao.github.io/vcmi-rmg-template-editor/), preferably in desktop Chrome or Edge. To work offline, download `dist/index.html` and open it in a browser.
-2. The interface is in English. For Traditional Chinese, Simplified Chinese or Russian, use Language at the top of General → Basics; the choice is remembered.
+2. The first visit follows the system language for Traditional and Simplified Chinese; all other systems start in English. To change it, use Language at the top of General → Basics; the choice is remembered.
 3. The first visit offers to read templates from your computer. To try the editor first, select Use built-in templates.
 4. Choose a template at the top left, and roll the dice at the bottom left of the map for other random results.
 5. Click a zone on the map and change its settings on the right. The map updates at once.
@@ -76,7 +76,7 @@ These buttons are in General → Basics. Point at one to see what it does.
 | Restore original | Drops the changes kept in the browser and goes back to the original |
 | Delete template | Deletes it from My templates for good |
 | Import file | Opens a `.json` file. It stays in the list only after you save it |
-| Export file | Downloads the current content as `.json`, including unsaved changes |
+| Export file | Downloads the current content, including unsaved changes, as VCMI `.json`, HotA `.h3t` or HD `rmg.txt` |
 | Save to VCMI | Writes a separate mod into the folder you choose |
 | Clear saved data | Deletes everything kept in the browser, including My templates and the language. Files in your folders do not change |
 
@@ -175,6 +175,23 @@ Mods/
 
 Then enable the mod in the VCMI launcher.
 
+## Use a template in HotA or HD (in testing)
+
+Export file can also write the table formats of the original game. Neither has been tried in the game yet, so please report what happens if you do.
+
+| Format | For | Where to put it |
+|---|---|---|
+| `.h3t` (HotA 1.7 layout) | Horn of the Abyss | `HotA_RMGTemplates/<template name>/<template name>.h3t` in the game folder |
+| `rmg.txt` | HD Mod | `_HD3_Data/Templates/<template name>/rmg.txt` in the game folder |
+
+- Before exporting, the page lists the settings of the open template that the format cannot hold. Custom objects, mod content and most game settings are never carried over. `rmg.txt` also leaves out ban lists, monster joining, road settings and surface or underground placement.
+- `.h3t` can hold everything `rmg.txt` can, plus ban lists, the battle round limit, monster joining, roads, portals and zone placement. The order of the four joining percentages is an assumption.
+- Water is chosen in the game. Cove and Factory are only switched on in zones that name them.
+- VCMI's templates leave out some values of the original ones, such as mine density, so exporting them does not restore the original file.
+- Ask the author before you publish a converted template that someone else made.
+
+This tool is unofficial and is not connected with the HotA or HD Mod teams.
+
 ## Development
 
 Requires Node.js 20 or later. There are no other dependencies.
@@ -196,6 +213,7 @@ VCMI_RMG=/path/to/vcmi/Mods/vcmi/Content/config/rmg/heroes3 npm test
 | Path | Purpose |
 | --- | --- |
 | `src/core.js` | Reads templates and simulates the map |
+| `src/export.js` | Writes HotA `.h3t` and `rmg.txt` |
 | `src/lang.js` | Interface languages |
 | `src/names.js` | Names of artifacts, spells, skills, creatures, heroes, map objects, dwellings and game settings |
 | `src/data.js` | Lists of those items and the game settings, written by the next script |
@@ -236,7 +254,8 @@ Treat new parameters the same way: check the VCMI source, add the control anyway
 ## Limitations
 
 - The preview is a simplified simulation. Terrain, positions and object counts differ from the maps VCMI generates.
-- Only the JSON has been checked: importing and exporting a template keeps its content, and the result matches the VCMI format, with the exceptions listed in [docs/json-check.md](docs/json-check.md). Loading in VCMI and the maps it generates have not been tested.
+- The `.h3t` and `rmg.txt` exports have only been compared with existing files: headers and columns match, but no game has loaded them yet.
+- For VCMI, only the JSON has been checked: importing and exporting a template keeps its content, and the result matches the VCMI format, with the exceptions listed in [docs/json-check.md](docs/json-check.md). Loading in VCMI and the maps it generates have not been tested.
 - Custom objects are not drawn on the preview. Objects that are always placed are listed when you hover over a zone.
 - The `rewardable` format of Pandora boxes and seer huts, and the older list format of `bannedObjects`, can only be edited as JSON.
 - The object lists are built into the page, which does not read game files. Objects from mods are not in the lists. Type their ID.

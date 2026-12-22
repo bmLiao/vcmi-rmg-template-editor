@@ -25,7 +25,7 @@ function build() {
 	const script = f => read('src', f).replace(/^if\(typeof module.*$/m, '');
 	return read('src', 'shell.html')
 		.replace('/*CORE*/', () => script('core.js'))
-		.replace('/*LANG*/', () => script('lang.js') + script('names.js') + script('data.js'))
+		.replace('/*LANG*/', () => script('lang.js') + script('names.js') + script('data.js') + script('export.js'))
 		.replace('/*OBJECTS*/', () => script('objects.js'))
 		.replace('/*PRESETS*/', () => JSON.stringify(presets).replace(/</g, '\\u003c'));
 }

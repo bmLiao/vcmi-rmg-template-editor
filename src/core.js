@@ -121,4 +121,4 @@ async function findTemplates(files){
 	for(const[p,f]of low)if(/^[^/]+\/[^/]+\.json$/.test(p)&&!(f.size>1e6)&&!inMod(p))try{add(await read(f),'','',f.path)}catch{}
 	return{found,bad};
 }
-if(typeof module!=='undefined')module.exports={findTemplates,generate,rootOf,choices,GROUP,NATIVE,parseLoose,parseSize,resolve,guardPower,G};
+if(typeof module!=='undefined')module.exports={findTemplates,generate,rootOf,choices,GROUP,NATIVE,parseLoose,parseSize,plain,resolve,guardPower,G};

@@ -20,6 +20,13 @@ for (const f of ['adventure', 'offensive', 'other', 'timed'])
 		if (s.index < 70) spells[s.index < 10 ? 'adventure' : 'combat'].push(id + (s.flags?.special ? '!' : ''));
 const skills = { all: Object.keys(read('skills.json')) };
 
+// The numbers that the original game uses: the position in each list
+const ids = {}, number = (name, all) => { const l = ids[name] = []; for (const [id, o] of all) if (o.index >= 0 && !(name === 'spells' && o.index >= 70)) l[o.index] = id; for (let i = 0; i < l.length; i++) l[i] ??= ''; };
+number('heroes', fs.readdirSync(path.join(vcmi, 'config', 'heroes')).flatMap(f => Object.entries(read(`heroes/${f}`))));
+number('artifacts', Object.entries(read('artifacts.json')));
+number('spells', ['adventure', 'offensive', 'other', 'timed'].flatMap(f => Object.entries(read(`spells/${f}.json`))));
+number('skills', Object.entries(read('skills.json')));
+
 // Objects the generator can place, by group: [id or type/subtype, default value, default rarity]
 const objects = {}, dir = path.join(vcmi, 'config', 'objects');
 const GROUP_OF = { bank: ['creatureBanks'], bonus: ['rewardableBonusing', 'lighthouse', 'magicSpring', 'magicWell'], visit: ['rewardableOncePerHero', 'rewardableOncePerWeek', 'rewardableOnceVisitable', 'scholar', 'shrine', 'witchHut', 'pyramid'], pickup: ['rewardablePickable'] };
@@ -53,5 +60,6 @@ const SETTINGS=${JSON.stringify(settings)};
 const OBJECTS=${JSON.stringify(objects)};
 const CREATURES=${JSON.stringify(creatures)};
 const DWELLINGS=${JSON.stringify(dwellings)};
-if(typeof module!=='undefined')module.exports={LISTS,SETTINGS,OBJECTS,CREATURES,DWELLINGS};
+const IDS=${JSON.stringify(ids)};
+if(typeof module!=='undefined')module.exports={LISTS,SETTINGS,OBJECTS,CREATURES,DWELLINGS,IDS};
 `);

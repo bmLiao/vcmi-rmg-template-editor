@@ -1,5 +1,6 @@
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path');
 const { findTemplates, generate, parseLoose, parseSize, rootOf } = require('../src/core.js');
+const { toH3, h3head } = require('../src/export.js'), { IDS } = require('../src/data.js'), { LANG } = require('../src/lang.js');
 const { build } = require('../scripts/build.js');
 
 // VCMI_RMG can point at more templates, e.g. <vcmi>/Mods/vcmi/Content/config/rmg/heroes3
@@ -51,6 +52,44 @@ test('templates are found through mod.json, or in JSON files directly in the fol
 	assert.deepStrictEqual((await findTemplates(mixed)).found.map(f => f.path), ['M/a/Content/t.json', 'M/x.json']);
 	assert.deepStrictEqual((await findTemplates([file('a/mod.json', '{"name":"M"}'), file('a/x.json', T)])).found.map(f => f.path), ['a/x.json']);
 	assert.deepStrictEqual((await findTemplates([file('a/b/x.json', T), ...mods.map(f => ({ ...f, path: 'VCMI/' + f.path }))])).found, [], 'subfolders are not searched');
+});
+
+test('templates export as tables for the original game', () => {
+	const T = {
+		name: 'Test', description: 'Say "hi"\nthere', minSize: 's', maxSize: 'xl+u', players: '2-4', humans: '1', bannedHeroes: ['orrin'], enabledArtifacts: ['core:grail'], allowedWaterContent: ['none'],
+		settings: { combat: { maxRounds: 50 } },
+		zones: {
+			2: { type: 'treasure', size: 20, minesLikeZone: 1, treasure: [{ min: 1, max: 2, density: 3 }, { min: 4, max: 5, density: 6 }, { min: 7, max: 8, density: 9 }, { min: 9, max: 9, density: 9 }] },
+			1: { type: 'playerStart', size: 10, owner: 1, monsters: 'strong', playerTowns: { castles: 1 }, allowedTowns: ['castle', 'conflux'], mines: { wood: 1, gold: 2 }, forcedLevel: 'surface', monsterJoining: { character: 'friendly', joiningPercentage: 100, joinOnlyForMoney: false } },
+		},
+		connections: [{ a: '1', b: '2', guard: 3000, road: 'false' }, { a: '1', b: '2', type: 'repulsive' }, { a: '2', b: '1', type: 'forcePortal' }],
+	};
+	for (const [kind, width] of [['h3t', 138], ['rmg', 85]]) {
+		const { text, lost } = toH3(T, 'x', kind, IDS), { at, n } = h3head(kind === 'h3t');
+		assert.strictEqual(n, width);
+		// The quoted description is the only cell with a line break
+		const rows = text.replace('"Say ""hi""\nthere"', 'D').split('\r\n').slice(0, -1).map(r => r.split('\t'));
+		assert.ok(rows.length === 5 && rows.every(r => r.length === width));
+		const [one, two] = rows.slice(3), get = (r, k, len = 1) => r.slice(at[k], at[k] + len).join();
+		assert.strictEqual(get(one, 'Map/Name', 3), 'Test,1,32');
+		assert.strictEqual(get(one, 'Zone/Restrictions', 4), '1,4,2,5');
+		assert.strictEqual(get(one, 'Zone/Player towns', 5), '1,,1,,');
+		assert.strictEqual(get(one, 'Zone/Town types', 9), 'x,,,,,,,,x');
+		assert.strictEqual(get(two, 'Zone/Minimum mines', 7), '1,,,,,,2');
+		assert.strictEqual(get(one, 'Zone/Monsters'), 'strong');
+		assert.strictEqual(get(two, 'Zone/Treasure', 9), '1,2,3,4,5,6,7,8,9');
+		assert.strictEqual(get(one, 'Connections/Zones', 3), '1,2,3000');
+		for (const key of ['treasure', 'water']) assert.ok(lost.includes(key), key);
+		for (const key of lost) for (const code in LANG) assert.ok(LANG[code].strings['conv.' + key], `${code} conv.${key}`);
+		if (kind === 'h3t') {
+			assert.strictEqual(one.slice(0, 14).join(), '11,10,4,8,10,18,4,Test,D,,-0,,,50');
+			assert.strictEqual(one[at['Map/Name'] + 3], '+2');
+			assert.strictEqual(one[107], 'ground');
+			assert.strictEqual(one.slice(115, 119).join(), '1,,3,');
+			assert.deepStrictEqual([one[130], two[131]], ['-', 'teleport']);
+			assert.ok(!lost.includes('bans') && lost.includes('pull'));
+		} else assert.ok(['bans', 'settings', 'level', 'mood', 'portal', 'road'].every(k => lost.includes(k)));
+	}
 });
 
 test('dist/index.html is up to date', () => {
