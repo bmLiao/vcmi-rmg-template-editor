@@ -23,7 +23,7 @@ const NEWER = [
 	['區域的 `townsIgnoreGuards`', page('tab.zone', 'sub.town', 'zone.spread'), TPL, inPart(Z, /"townsIgnoreGuards"/)],
 	['整個模板的 `townsIgnoreGuards`', page('tab.map', 'sub.base', 'zone.spread'), TPL, inPart(M, /"townsIgnoreGuards"/)],
 	['`penroseTileScale`', page('tab.map', 'sub.base', 'map.edge'), TPL, inPart(M, /"penroseTileScale"/)],
-	['`oneWay` 連線', page('tab.conn', 'conn.type'), TPL, inPart(C, /"oneWay"/)],
+	['`oneWay` 路線', page('tab.conn', 'conn.type'), TPL, inPart(C, /"oneWay"/)],
 	['整個模板的 `customObjects`', page('tab.map', 'sub.obj'), TPL, inPart(M, /"customObjects"/)],
 	['`customObjects.closeObjects`', both('part.close'), OBJ, inObj(/"closeObjects"/)],
 	['`customObjects.spellScrolls`', both('part.scrolls'), OBJ, inObj(/"spellScrolls"/)],

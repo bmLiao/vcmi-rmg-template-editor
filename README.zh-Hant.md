@@ -43,7 +43,7 @@
 | 小地圖 | 滑入看區域或守衛的資訊，點區域開始編輯。右上角切換地表和地下，左下角是骰子，右下角縮放，放大後可以拖曳 |
 | 小地圖下方按鈕 | 顯示或隱藏編號、守衛、礦、寶物 |
 | 起始區寶物評估 | 比較各玩家起始區的寶物價值。數字隨地圖動態更新，不會寫進模板。玩家多時往下捲 |
-| 右邊 | 全局、區域、連線三個頁籤 |
+| 右邊 | 全局、區域、路線三個頁籤 |
 
 ### 頁籤
 
@@ -57,7 +57,7 @@
 | 區域 → 城鎮 | 城鎮數量和種族 |
 | 區域 → 資源 | 礦和寶物 |
 | 區域 → 自訂 | 只套用到這個區域的物件設定 |
-| 連線 | 區域之間的通道、守衛強度、道路 |
+| 路線 | 區域之間的通道、守衛強度、道路 |
 
 - 「自訂」裡再分成禁用與允許、頻率與價值、必定出現等頁籤，數字是已設定的項目數。
 - 禁用清單一次顯示一個分類。選「已設定」只看改過的項目，搜尋會找全部分類。
@@ -226,7 +226,7 @@ VCMI_RMG=/path/to/vcmi/Mods/vcmi/Content/config/rmg/heroes3 npm test
 | `townDensity`、`castleDensity` | VCMI 產生地圖時不使用 |
 | `townTypesLikeZone`、`townTypesNotLikeZone`、`townTypesRelatedToZoneTerrain` | VCMI 產生地圖時不使用，請改用 `townHints` |
 | `visiblePositionX`、`visiblePositionY`、`visibleSize` | 只用於 VCMI 地圖編輯器的畫面 |
-| `monsterJoining`、`townsIgnoreGuards`、`penroseTileScale`、`oneWay` 連線 | VCMI 1.7.5 沒有，需要更新的版本 |
+| `monsterJoining`、`townsIgnoreGuards`、`penroseTileScale`、`oneWay` 路線 | VCMI 1.7.5 沒有，需要更新的版本 |
 | 整個模板的 `customObjects`（區域的 1.7.5 就有） | VCMI 1.7.5 沒有，需要更新的版本 |
 | `customObjects` 裡的 `closeObjects`、`spellScrolls`、`pandoraBoxes`、`seerHuts`，以及 `requiredObjects` 裡的隨機巢穴、法術卷軸、潘朵拉的寶盒、預言家的小屋內容 | VCMI 1.7.5 沒有，需要更新的版本 |
 | `settings` 裡的 `heroes.hireDefeated`、`heroes.maximalPrimarySkills`、`heroes.movementPointsAir`、`heroes.specialtySpellScaling`、`combat.luckyStrikeAffectsAllTargets`、`combat.surrenderCostDivisor`、`combat.maxRounds`、`creatures.stackExperienceLimit`、`creatures.stackExperiencePerBattle`、`creatures.stackExperienceAfterUpgrade`、`mapObjects.roadsAboveSpecialGround`、`pathfinder.blockDisembarkOnHole` | VCMI 1.7.5 沒有，需要更新的版本 |

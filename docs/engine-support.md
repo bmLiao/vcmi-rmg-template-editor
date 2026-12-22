@@ -32,7 +32,7 @@
 | 區域的 `townsIgnoreGuards` | 區域 → 城鎮 → 城鎮擺放 | 沒有 | 有 | 保留 | `lib/rmg/CRmgTemplate.cpp` |
 | 整個模板的 `townsIgnoreGuards` | 全局 → 基本 → 城鎮擺放 | 沒有 | 有 | 保留 | `lib/rmg/CRmgTemplate.cpp` |
 | `penroseTileScale` | 全局 → 基本 → 區域邊界 | 沒有 | 有 | 保留 | `lib/rmg/CRmgTemplate.cpp` |
-| `oneWay` 連線 | 連線 → 連線方式 | 沒有 | 有 | 保留 | `lib/rmg/CRmgTemplate.cpp` |
+| `oneWay` 路線 | 路線 → 路線類型 | 沒有 | 有 | 保留 | `lib/rmg/CRmgTemplate.cpp` |
 | 整個模板的 `customObjects` | 全局 → 自訂 | 沒有 | 有 | 保留 | `lib/rmg/CRmgTemplate.cpp` |
 | `customObjects.closeObjects` | 區域、全局 → 自訂 → 靠近中心 | 沒有 | 有 | 保留 | `lib/rmg/ObjectConfig.cpp` |
 | `customObjects.spellScrolls` | 區域、全局 → 自訂 → 法術卷軸 | 沒有 | 有 | 保留 | `lib/rmg/ObjectConfig.cpp` |

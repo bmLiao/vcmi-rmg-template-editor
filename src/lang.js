@@ -110,11 +110,11 @@ ru:{name:'Русский (AI)',strings:{
 'link.guarded':'有守衛','link.wide':'敞開（無守衛）','link.forcePortal':'傳送門','link.oneWay':'單向傳送門','link.fictive':'只拉近，不相通','link.repulsive':'互相推開',
 'way.pass':'陸路通道','way.sea':'海路','way.wide':'敞開通道','way.stairs':'地下通道','way.portal':'傳送門','way.oneway':'單向傳送門',
 'word.zone':'區域 {id}','word.random':'隨機','word.none':'無','word.sep':'、','word.delete':'刪除','word.guard':'守衛','word.mines':'礦','word.loot':'寶物','word.terrain':'地形','word.towns':'城鎮','word.playern':'玩家{n}','word.player':'玩家',
-'json.import':'匯入檔案','json.export':'匯出檔案','msg.saved':'已匯出 {name}','msg.declined':'已取消，沒有儲存檔案','msg.wait':'剛才的儲存還沒處理完，請稍後再試','msg.nosave':'這裡無法儲存檔案，請改用電腦的瀏覽器開啟','msg.nozones':'這個檔案裡找不到 zones（區域）','tab.zone':'區域','tab.conn':'連線','tab.map':'全局',
+'json.import':'匯入檔案','json.export':'匯出檔案','msg.saved':'已匯出 {name}','msg.declined':'已取消，沒有儲存檔案','msg.wait':'剛才的儲存還沒處理完，請稍後再試','msg.nosave':'這裡無法儲存檔案，請改用電腦的瀏覽器開啟','msg.nozones':'這個檔案裡找不到 zones（區域）','tab.zone':'區域','tab.conn':'路線','tab.map':'全局',
 'zone.edit':'正在編輯','zone.dup':'複製','zone.add':'新增','zone.size':'相對大小','zone.type':'用途','zone.unset':'未指定','zone.monsters':'怪物強度','zone.level':'放在哪一層','zone.towns':'城鎮（小鎮沒有城堡）',
 'zone.pc':'玩家城堡','zone.pt':'玩家小鎮','zone.nc':'中立城堡','zone.nt':'中立小鎮','zone.min':'最低價值','zone.max':'最高價值','zone.density':'密度（堆數）','zone.tier':'第 {n} 組寶物，{field}','zone.deltier':'刪除第 {n} 組寶物','zone.addtier':'新增一組寶物',
 'zone.est':'約佔 {tiles} 格，最多嘗試放 {n} 堆寶物，總價值約 {value}k','step.less':'{what}減一','step.more':'{what}加一',
-'conn.show':'顯示哪一區的連線','conn.note':'守衛數值越高越強，實際強弱還會受「怪物強度」影響。','conn.from':'從','conn.to':'到','conn.type':'連線方式','conn.road':'道路','conn.yes':'一定有','conn.no':'沒有','conn.actual':'示意圖中是{way}','conn.empty':'這一區還沒有連線。','conn.add':'新增連線',
+'conn.show':'顯示哪一區的路線','conn.note':'守衛數值越高越強，實際強弱還會受「怪物強度」影響。','conn.from':'從','conn.to':'到','conn.type':'路線類型','conn.road':'道路','conn.yes':'一定有','conn.no':'沒有','conn.actual':'示意圖中是{way}','conn.empty':'這一區還沒有路線。','conn.add':'新增路線',
 'map.name':'模板名稱','map.desc':'說明（遊戲內對模板按右鍵會看到）','map.min':'最小地圖','map.max':'最大地圖','map.players':'玩家總數','map.egplayers':'例如 2-4','map.humans':'真人數','map.eghumans':'可留空','map.water':'允許的水域','map.about':'寶物約 {value}k','fair.title':'起始區寶物評估','fair.live':'隨地圖動態更新','map.basis':'依目前示意圖的面積估算。','map.untitled':'未命名模板',
 
 'help.title':'說明','help.check':'這個模板需要檢查','help.hover':'滑入地圖看區域和守衛的資訊','help.click':'點區域，在右邊修改參數','help.dice':'按骰子換一張隨機結果，選「隨機」的項目會重抽，模板參數不變','help.sim':'地圖是簡化模擬，與 VCMI 實際產生的不同','warn.size':'最小或最大地圖的大小看不懂','warn.order':'最小地圖比最大地圖還大','warn.range':'你選的地圖大小超出這個模板的允許範圍，遊戲裡用這個大小時選不到它','warn.water':'模板不允許目前預覽的水域','warn.owner':'{zone} 是起始區，但沒有指定玩家','warn.same':'{a} 和{b} 是同一位玩家','warn.alone':'{zone} 沒有連到任何區域','warn.minmax':'{zone} 有寶物的最低價值高於最高價值',
