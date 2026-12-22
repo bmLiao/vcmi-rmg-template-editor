@@ -243,7 +243,7 @@ Treat new parameters the same way: check the VCMI source, add the control anyway
 - Traditional Chinese item names come from [vcmi-mods/tchinese-translation](https://github.com/vcmi-mods/tchinese-translation), Simplified Chinese ones from [vcmi-mods/chinese-translation](https://github.com/vcmi-mods/chinese-translation), Russian ones from [vcmi-mods/mega-pack-rus](https://github.com/vcmi-mods/mega-pack-rus). Other releases or translation mods may use different names. Items that share a name get a note in brackets. The game settings labels are our own translations.
 - Monsters can be limited by faction, not by single creature. This is a limit of the VCMI template format.
 - Comments in an imported file are not kept.
-- The Russian interface was translated by AI. Its main terms follow the Russian version of the official VCMI map editor. No native speaker has reviewed it yet.
+- The Russian interface was translated by AI and is marked "(AI)" in the language list. Its main terms follow the Russian version of the official VCMI map editor. No native speaker has reviewed it yet.
 - Fonts load from Google Fonts. Offline, the page uses system fonts.
 
 ## Acknowledgements

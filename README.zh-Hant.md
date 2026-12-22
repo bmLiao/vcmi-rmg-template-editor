@@ -250,7 +250,7 @@ VCMI_RMG=/path/to/vcmi/Mods/vcmi/Content/config/rmg/heroes3 npm test
 - 物件清單在建置時寫進網頁，不會讀取遊戲檔案。模組的物件不在清單裡，要自行輸入 ID。
 - 繁體名稱取自 [vcmi-mods/tchinese-translation](https://github.com/vcmi-mods/tchinese-translation)，簡體名稱取自 [vcmi-mods/chinese-translation](https://github.com/vcmi-mods/chinese-translation)，俄文名稱取自 [vcmi-mods/mega-pack-rus](https://github.com/vcmi-mods/mega-pack-rus)。其他版本或翻譯模組的譯名可能不同。同名的項目另加括號區分，例如「獨角獸沼地（大）」。遊戲設定的說明和各種寶屋沒有對應的譯名，是自行翻譯。
 - 怪物只能限制種族，不能指定單一生物，這是 VCMI 模板格式的限制。
-- 俄文介面由 AI 翻譯，主要用詞參考 VCMI 官方地圖編輯器的俄文版，尚未經母語者校對。
+- 俄文介面由 AI 翻譯，語言選單裡標有「(AI)」，主要用詞參考 VCMI 官方地圖編輯器的俄文版，尚未經母語者校對。
 - 匯入時，檔案裡的註解不會保留。
 - 字型從 Google Fonts 載入，離線時改用系統字型。
 
