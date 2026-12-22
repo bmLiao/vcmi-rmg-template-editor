@@ -8,6 +8,8 @@
 
 **[線上使用](https://bmliao.github.io/vcmi-rmg-template-editor/)**，不用下載或安裝。
 
+[![編輯器畫面：左邊是示意地圖，右邊是區域參數](docs/images/editor-zh-Hant.png)](https://bmliao.github.io/vcmi-rmg-template-editor/)
+
 這是參考 VCMI 製作的個人作品，希望讓編輯模板更直覺。程式碼、介面文字和文件都有使用 AI（Claude）協助完成。
 
 > 目前只驗證過匯出的 JSON，還沒有在 VCMI 裡實測。比對方式和結果在 [docs/json-check.md](docs/json-check.md)。

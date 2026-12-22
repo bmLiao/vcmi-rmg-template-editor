@@ -8,6 +8,8 @@ A web tool for editing random map templates for [VCMI](https://vcmi.eu), the ope
 
 **[Use it online](https://bmliao.github.io/vcmi-rmg-template-editor/)**, with nothing to download or install.
 
+[![The editor: map preview on the left, zone settings on the right](docs/images/editor-en.png)](https://bmliao.github.io/vcmi-rmg-template-editor/)
+
 This is a personal project made with reference to VCMI, to make editing templates more intuitive. The code, interface texts and documents were written with the help of AI (Claude).
 
 > Only the exported JSON has been checked so far. Nothing has been tested in VCMI itself. The method and results are in [docs/json-check.md](docs/json-check.md) (in Chinese).
