@@ -1,4 +1,4 @@
-const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path'), zlib = require('zlib');
+const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path'), zlib = require('zlib'), vm = require('vm');
 const { findTemplates, generate, parseLoose, parseSize, rootOf } = require('../src/core.js'), { roads18 } = require('../src/rules18.js');
 const { toH3, fromH3, h3head } = require('../src/export.js'), { IDS } = require('../src/data.js'), { LANG } = require('../src/lang.js');
 const { build } = require('../scripts/build.js');
@@ -180,4 +180,10 @@ test('tables of the original game are read', async () => {
 
 test('dist/index.html is up to date', () => {
 	assert.ok(fs.readFileSync(path.join(__dirname, '..', 'dist', 'index.html'), 'utf8') === build(), 'run npm run build');
+});
+
+test('scripts in the page have no syntax errors', () => {
+	const scripts = [...build().matchAll(/<script>([\s\S]*?)<\/script>/g)];
+	assert.ok(scripts.length);
+	for (const [, code] of scripts) new vm.Script(code);
 });

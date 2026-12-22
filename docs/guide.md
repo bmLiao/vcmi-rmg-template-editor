@@ -11,9 +11,9 @@ The screen, saving, reading templates from your computer, and using a template i
 | Menus at the top left | Template, map size, water and monster strength. The last three start as Random: each roll picks values the template allows. A value you choose stays fixed |
 | Exclamation mark next to the title | Short help. Problems found in the template are listed here too |
 | Menu at the top right | Map rules, 1.8 or 1.7.5. They only change the sketch; see [Rules of the map sketch](parameters.md#rules-of-the-map-sketch) |
-| Minimap | Hover for details of a zone or guard, click a zone to edit it. On a touch screen, tap a zone to edit it and see its details, or long-press to see them only; zoom with the buttons. Top right switches between surface and underground, bottom left is the dice, bottom right zooms; drag to move a zoomed map |
-| Buttons below the minimap | Show or hide IDs, guards, mines and treasure |
-| Starting zone treasure | Compares the treasure in the starting zones. The figures update live with the map and are not part of the template. Scroll down when there are many players |
+| Minimap | Hover for details of a zone, guard or gate, click a zone to edit it. On a touch screen, tap a zone to edit it and see its details, or long-press to see them only; zoom with the buttons. Top right switches between surface and underground, bottom left is the dice, bottom right zooms; drag to move a zoomed map |
+| Buttons below the minimap | Show or hide IDs, towns, roads, guards, gates, mines and treasure. Guards are the guarded passages by land and the guard strengths; gates are portals, underground passages, sea routes and wide passages |
+| Starting zone treasure | Compares the treasure in the starting zones. The bars and figures update live with the map and are not part of the template. Hover over a row, or tap it on a phone, for all details of the zone. Scroll down when there are many players |
 | Right side | The General, Zones and Links tabs |
 
 ## Tabs
@@ -101,7 +101,7 @@ Select Choose folder in General → Basics. Choose a folder that holds template 
 | Symbol | Meaning |
 | --- | --- |
 | Number in a dark blue circle | Zone ID; yellow marks the zone you are editing |
-| Light red number | Guard strength, for example 7k is 7,000 |
+| Light red number | Guard strength, for example 7k is 7,000. Hidden when Guards is off |
 | Red triangle | Guarded passage by land |
 | Orange circle | Underground passage |
 | Blue circle | Sea route |
