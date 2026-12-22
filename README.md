@@ -23,7 +23,7 @@ Templates are normally edited as text files or tables. This tool shows them as a
 - **Compare the starts:** the tool lists the value of the treasure in each player's starting zone.
 - **Read templates from your computer:** choose the `Mods` folder of VCMI or the game folder of HotA or HD, and its templates are listed.
 - **Convert formats:** turn HotA's `.h3t` and HD's `rmg.txt` into VCMI's format, or export the other way. The tool tells you when settings cannot be carried over, and where a file has mistakes.
-- **Choose a language:** English, Traditional Chinese, Simplified Chinese or Russian.
+- **Choose a language:** English, Traditional Chinese, Simplified Chinese or Russian. On the first visit, the online version picks Traditional Chinese, Simplified Chinese or English from the language of your browser, usually the same as your system. Once you choose one yourself, that choice is kept in the browser and used from then on.
 
 Files are only handled in your browser and never uploaded.
 

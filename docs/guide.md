@@ -112,7 +112,7 @@ Select Choose folder in General → Basics. Choose a folder that holds template 
 
 ## Interface language
 
-The first visit follows the system language for Traditional and Simplified Chinese; all other systems start in English. To change it, use Language at the top of General → Basics; the choice is remembered. Russian is also available.
+The first visit follows the language of your browser, usually the same as your system, for Traditional and Simplified Chinese; all others start in English. To change it, use Language at the top of General → Basics, where Russian is also available. The choice is kept in the browser and used from then on; Clear saved data forgets it and the language is detected again.
 
 ## Use a template in VCMI
 
