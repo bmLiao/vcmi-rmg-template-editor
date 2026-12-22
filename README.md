@@ -198,14 +198,14 @@ Choose by the game: with HotA installed use `.h3t`, even if you also run HD Mod.
 | Bans and permissions for heroes, artifacts, spells and skills | No | Yes |
 | Monster joining | No | Yes, percentages as 25, 50, 75 or 100 and custom aggression as the closest level |
 | Zone on the surface or underground | No | Yes |
-| Roads on links, forced portals, fictive links | No | Yes |
+| Roads on links, portals, links that only pull together | No | Yes |
 | Cove and Factory | No | Yes, in zones that name them |
 | Battle round limit | No | Yes |
 | Other game settings | No | No |
 | Custom objects, mod content | No | No |
 | Sealed zones | As treasure zones | As treasure zones |
 | One-way portals | As normal links | As two-way portals |
-| Repulsive links, town hints, zone layout and unguarded town options | No | No |
+| Links that push apart, town hints, zone layout and unguarded town options | No | No |
 | Allowed water types | No, choose water in the game | No, choose water in the game |
 | Names and descriptions in other scripts than Latin | No | No |
 
