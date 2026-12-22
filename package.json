@@ -1,0 +1,19 @@
+{
+  "name": "rmg-template-editor",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Visual editor with live preview for VCMI random map templates",
+  "keywords": [
+    "vcmi",
+    "heroes3",
+    "random-map",
+    "template-editor",
+    "ai-assisted"
+  ],
+  "license": "GPL-2.0-or-later",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "test": "node --test test/editor.test.js"
+  },
+  "engines": { "node": ">=20" }
+}
