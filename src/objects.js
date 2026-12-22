@@ -59,14 +59,15 @@ function bansUI(sc){const o=coOf(sc),cats=plain(o.bannedCategories),B=o.bannedOb
 const banCount=sc=>{const o=coOf(sc),B=o.bannedObjects;return plain(o.bannedCategories).length+(Array.isArray(B)?B.length:Object.values(B||{}).reduce((n,v)=>n+(typeof v==='object'&&v?Object.keys(v).length:1),0))};
 function coUI(sc){const o=coOf(sc),key=k=>`co-${sc}-${k}`,len=k=>o[k]?.length||0,box=(name,i,head,body)=>`<div class="box"><div class="bh"><b>#${i+1}</b><span>${esc(head)}</span>${cdel(sc,[name,i])}</div>${body}</div>`;
   const gifts=name=>(o[name]||[]).map((e,i)=>box(name,i,giftText(e),fold(key(name+i),L('gift.title'),'',()=>giftUI(sc,[name,i],e)))).join('')+cadd(sc,[name],L(name==='seerHuts'?'co.addhut':'co.addbox'),{experience:5000});
-  const P={bans:[L('co.bans'),banCount(sc),()=>bansUI(sc)],
-    common:[L('part.common'),len('commonObjects'),()=>(o.commonObjects||[]).map((e,i)=>{const p=['commonObjects',i],id=plain([e.type])[0]+(e.subtype?'/'+e.subtype:''),d=DEF[id]||[];return box('commonObjects',i,placeName(id),`<div class="f">${pickPlace(sc,p,id,['obj','dwell','lvl'])}${e.type==='randomDwellingLvl'?facUI(sc,p,e.faction):''}${rmgUI(sc,p,e.rmg,d)}</div>`)}).join('')+cadd(sc,['commonObjects'],L('co.addobj'),{type:'dragonUtopia',rmg:{zoneLimit:1}})],
-    required:[L('part.required'),rowsOf(o.requiredObjects).length,()=>setUI(sc,'requiredObjects')],
+  const all=sc==='T'?newer18:t=>t; // VCMI 1.7.5 reads none of the whole-template settings
+  const P={bans:[all(L('co.bans')),banCount(sc),()=>bansUI(sc)],
+    common:[all(L('part.common')),len('commonObjects'),()=>(o.commonObjects||[]).map((e,i)=>{const p=['commonObjects',i],id=plain([e.type])[0]+(e.subtype?'/'+e.subtype:''),d=DEF[id]||[];return box('commonObjects',i,placeName(id),`<div class="f">${pickPlace(sc,p,id,['obj','dwell','lvl'])}${e.type==='randomDwellingLvl'?facUI(sc,p,e.faction):''}${rmgUI(sc,p,e.rmg,d)}</div>`)}).join('')+cadd(sc,['commonObjects'],L('co.addobj'),{type:'dragonUtopia',rmg:{zoneLimit:1}})],
+    required:[all(L('part.required')),rowsOf(o.requiredObjects).length,()=>setUI(sc,'requiredObjects')],
     close:[newer18(L('part.close')),rowsOf(o.closeObjects).length,()=>setUI(sc,'closeObjects')],
     scrolls:[newer18(L('part.scrolls')),len('spellScrolls'),()=>(o.spellScrolls||[]).map((e,i)=>box('spellScrolls',i,text('spell.',plain([e.spell])[0]),`<div class="f"><label>${L('co.spell')}<select id="${cid(sc,['spellScrolls',i,'spell'])}" data-c="${J(sc,['spellScrolls',i,'spell'],'s')}">${grouped(POOL.spells()[0],plain([e.spell])[0],POOL.spells()[1])}</select></label>${rmgUI(sc,['spellScrolls',i],e.rmg,[0,30])}</div>`)).join('')+cadd(sc,['spellScrolls'],L('co.addscroll'),{spell:'townPortal'})],
     boxes:[newer18(L('part.boxes')),len('pandoraBoxes'),()=>gifts('pandoraBoxes')],
     huts:[newer18(L('part.huts')),len('seerHuts'),()=>gifts('seerHuts')],
-    raw:[L('part.raw'),0,()=>`<textarea id="${cid(sc,['raw'])}" data-c="${J(sc,[],'json')}" spellcheck="false" aria-label="${L('co.raw')}">${esc(JSON.stringify(o,null,2))}</textarea>`]};
+    raw:[all(L('part.raw')),0,()=>`<textarea id="${cid(sc,['raw'])}" data-c="${J(sc,[],'json')}" spellcheck="false" aria-label="${L('co.raw')}">${esc(JSON.stringify(o,null,2))}</textarea>`]};
   const on=P[S.part]?S.part:'bans';
   return `<div class="t3" role="tablist">${Object.entries(P).map(([k,[t,n]])=>`<button role="tab" id="part-${k}" data-part="${k}" aria-selected="${k===on}">${t}${n?`<small>${n}</small>`:''}</button>`).join('')}</div>${P[on][2]()}`}
 
