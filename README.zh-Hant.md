@@ -2,20 +2,20 @@
 
 [English](README.md)
 
-看著地圖編輯《英雄無敵 3》的隨機地圖模板，不用再改文字檔。主要給 [VCMI](https://vcmi.eu) 使用，也支援 HotA 和 HD 版。
+《英雄無敵 3》隨機地圖模板的視覺化編輯器，點選地圖上的區域就能修改設定，不用再編輯文字檔。主要給 [VCMI](https://vcmi.eu) 使用，也支援 HotA 和 HD 版。
 
 **[線上使用](https://bmliao.github.io/vcmi-rmg-template-editor/)**，不用安裝，檔案不會上傳。
 
 [![編輯器畫面（英文介面）：滑鼠停在示意地圖的區域上，顯示地形、怪物、城鎮、礦和寶物，右邊是這個區域的參數](docs/images/editor-en.png)](https://bmliao.github.io/vcmi-rmg-template-editor/)
 
-- **邊改邊看：** 點區域、改設定，地圖馬上跟著變。
-- **讀取和轉換：** 直接打開電腦上的模板，也能轉換 VCMI、HotA、HD 版的格式。轉換只實測過少數模板，結果看[測試紀錄](docs/testing.zh-Hant.md)。
-- **模組地形：** 可以選高地、荒地、沙丘、柏油，也會列出各需要哪個模組。
+- **邊改邊看：** 修改設定後，地圖會立即更新。
+- **讀取和轉換：** 可以打開電腦上的模板，並在 VCMI、HotA、HD 版的格式之間轉換。轉換後的模板只實測過少數幾個，詳見[測試紀錄](docs/testing.zh-Hant.md)。
+- **模組地形：** 可以選用高地、荒地、沙丘和柏油，並標明各自需要的模組。
 - **四種語言：** 繁體中文、簡體中文、英文和俄文。
 
 ![編輯器畫面（英文介面）：「模組」開關打開，示意地圖上有高地、荒地、沙丘和柏油，提示列出各需要哪個模組](docs/images/mods-en.png)
 
-地圖是簡化的示意圖，和遊戲實際產生的不會一樣。
+工具裡的地圖是簡化的示意圖，和遊戲實際產生的地圖會有出入。
 
 ## 文件
 
@@ -31,11 +31,11 @@
 
 ## 宣告
 
-這是參考 VCMI 製作的個人作品，和 VCMI、HotA、HD 版團隊無關。程式碼、介面文字和文件都有使用 AI（Claude）協助完成。
+這是衍生自 VCMI 的非官方個人作品，與 VCMI、HotA、HD 版團隊無關。程式碼、介面文字和文件都有使用 AI（Claude）協助完成。
 
 ## 致謝
 
-感謝 [vcmi/vcmi](https://github.com/vcmi/vcmi) 專案和所有貢獻者。這個工具的模板格式、內建模板和遊戲資料清單都來自這個專案，示意地圖的 1.8 規則移植自它的原始碼。
+感謝 [vcmi/vcmi](https://github.com/vcmi/vcmi) 專案和所有貢獻者。這個工具的模板格式、內建模板、遊戲資料清單和地圖規則（1.8、1.7.5）都取自或參考這個專案。
 
 中文名稱來自 [vcmi-mods/tchinese-translation](https://github.com/vcmi-mods/tchinese-translation)（繁體）和 [vcmi-mods/chinese-translation](https://github.com/vcmi-mods/chinese-translation)（簡體），俄文名稱來自 [vcmi-mods/mega-pack-rus](https://github.com/vcmi-mods/mega-pack-rus)，感謝翻譯的貢獻者。這三個專案沒有標示授權。
 
@@ -43,6 +43,6 @@
 
 GPL-2.0-or-later，全文見 [LICENSE](LICENSE)。
 
-`templates/` 裡的 5 個模板取自 [VCMI](https://github.com/vcmi/vcmi) 的 `Mods/vcmi/Content/config/rmg/`，內容未修改。`src/rules18.js` 的地圖規則改寫自 VCMI 的 `lib/rmg/`。兩者的著作權屬於 VCMI 的貢獻者。
+`templates/` 裡的 5 個模板取自 [VCMI](https://github.com/vcmi/vcmi) 的 `Mods/vcmi/Content/config/rmg/`，內容未修改。`src/rules18.js` 的地圖規則改寫自 VCMI 的 `lib/rmg/`，`src/core.js` 的守衛強度公式取自 VCMI 的 `ObjectManager`，`src/data.js` 的遊戲資料清單從 VCMI 的設定檔產生。以上內容的著作權屬於 VCMI 的貢獻者。
 
 工具不含遊戲的圖片、音樂或程式。遊戲名稱和譯名的權利屬於原權利人，不在 GPL 授權範圍內。
