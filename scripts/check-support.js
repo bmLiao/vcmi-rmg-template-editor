@@ -18,14 +18,14 @@ const name = k => { if (!T[k]) throw Error(`no text for ${k}`); return T[k]; };
 const page = (...k) => k.map(name).join(' → '), both = k => `${name('tab.zone')}、${page('tab.map', 'sub.obj', k)}`;
 // [parameter, where it is in the editor, VCMI file, test]
 const NEWER = [
-	['區域的 `monsterJoining`', page('tab.zone', 'sub.base', 'join.title'), TPL, inPart(Z, /monsterJoining/i)],
+	['區域的 `monsterJoining`', page('tab.zone', 'sub.mon', 'join.title'), TPL, inPart(Z, /monsterJoining/i)],
 	['整個模板的 `monsterJoining`', page('tab.map', 'sub.base', 'join.title'), TPL, inPart(M, /monsterJoining/i)],
 	['區域的 `townsIgnoreGuards`', page('tab.zone', 'sub.town', 'zone.spread'), TPL, inPart(Z, /"townsIgnoreGuards"/)],
 	['整個模板的 `townsIgnoreGuards`', page('tab.map', 'sub.base', 'zone.spread'), TPL, inPart(M, /"townsIgnoreGuards"/)],
 	['`penroseTileScale`', page('tab.map', 'sub.base', 'map.edge'), TPL, inPart(M, /"penroseTileScale"/)],
 	['`oneWay` 路線', page('tab.conn', 'conn.type'), TPL, inPart(C, /"oneWay"/)],
 	['整個模板的 `customObjects`', page('tab.map', 'sub.obj'), TPL, inPart(M, /"customObjects"/)],
-	['`customObjects.closeObjects`', both('part.close'), OBJ, inObj(/"closeObjects"/)],
+	['`customObjects.closeObjects`', both('part.required') + '、寶盒、小屋', OBJ, inObj(/"closeObjects"/)],
 	['`customObjects.spellScrolls`', both('part.scrolls'), OBJ, inObj(/"spellScrolls"/)],
 	['`customObjects.pandoraBoxes`', both('part.boxes'), OBJ, inObj(/"pandoraBoxes"/)],
 	['`customObjects.seerHuts`', both('part.huts'), OBJ, inObj(/"seerHuts"/)],
@@ -38,12 +38,12 @@ const NEWER = [
 const UNUSED = [
 	['`townDensity`', 'TownDensity'], ['`castleDensity`', 'CastleDensity'], ['`townTypesLikeZone`', 'TownTypesLikeZone'], ['`townTypesNotLikeZone`', 'TownTypesNotLikeZone'], ['`townTypesRelatedToZoneTerrain`', 'TownTypesRelatedToZoneTerrain'],
 	['`visiblePositionX`、`visiblePositionY`', '(get|set)VisiblePosition\\b'], ['`visibleSize`', '(get|set)VisibleSize\\b'],
-].map(([n, re], i) => [n, page('tab.zone', ...(i < 2 ? ['sub.town', 'dens.title'] : i < 5 ? ['sub.town', 'old.title'] : ['sub.base', 'pos.title'])), re]);
+].map(([n, re], i) => [n, page('tab.zone', ...(i < 2 ? ['sub.town', 'dens.title'] : i < 5 ? ['sub.town', 'old.title'] : ['sub.base', 'pos.title'])) + (i < 5 ? '' : '（有值才顯示）'), re, i < 5 ? '保留' : '保留，唯讀']);
 const uses = (ref, re) => { const r = spawnSync('git', ['-C', vcmi, 'grep', '-liE', re, ref, '--', 'lib', 'server', ':!lib/rmg/CRmgTemplate.*'], { encoding: 'utf8' }); if (r.status > 1) throw Error(r.stderr); return r.stdout.trim().split('\n').filter(Boolean).map(l => l.slice(l.indexOf(':') + 1)); };
 
 const id = git('rev-parse', '--short=9', dev).trim(), day = git('log', '-1', '--format=%cs', dev).trim(), yes = b => b ? '有' : '沒有';
 const newer = NEWER.map(([n, where, f, has]) => { const a = has(tag), b = has(dev); return { n, where, f, a, b, todo: a ? '**拿掉標記**' : b ? '保留' : '**兩邊都找不到，要人工確認**' }; });
-const unused = UNUSED.map(([n, where, re]) => { const a = uses(tag, re), b = uses(dev, re); return { n, where, a, b, todo: a.length ? `**確認後拿掉標記**：${a.join('、')}` : '保留' }; });
+const unused = UNUSED.map(([n, where, re, keep]) => { const a = uses(tag, re), b = uses(dev, re); return { n, where, a, b, todo: a.length ? `**確認後拿掉標記**：${a.join('、')}` : keep }; });
 const release = newer.filter(x => x.a).length, use = unused.filter(x => x.a.length).length;
 fs.writeFileSync(path.join(__dirname, '..', 'docs', 'engine-support.md'), `# 引擎不支援項目對照表
 

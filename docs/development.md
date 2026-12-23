@@ -18,6 +18,12 @@ Live preview at `http://localhost:8123`; changes in `src/` or `templates/` are b
 npm run dev
 ```
 
+To look at the page on a phone in the same Wi-Fi, open `http://<IP of your computer>:8124`. Other devices in that network can open it too, but see nothing except the editor page.
+
+```bash
+npm run phone
+```
+
 To test with more of the official templates, set `VCMI_RMG` to their folder:
 
 ```bash

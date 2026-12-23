@@ -18,6 +18,12 @@ npm test
 npm run dev
 ```
 
+用同一個 Wi-Fi 的手機查看：打開 `http://<電腦的 IP>:8124`。同網路的其他裝置也打得開，只會看到編輯器這一頁。
+
+```bash
+npm run phone
+```
+
 想用更多官方模板測試，用 `VCMI_RMG` 指定資料夾：
 
 ```bash
