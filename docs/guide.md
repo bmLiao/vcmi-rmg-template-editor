@@ -39,7 +39,7 @@ To work offline, download `dist/index.html` and open it in a browser.
 | General → Bans | Heroes, artifacts, spells and skills that do not appear |
 | General → Other | Game settings, such as hero limits and combat rules |
 | General → Objects | Object settings for every zone |
-| Zones → Basics | Type, size, player, terrain |
+| Zones → Basics | Type, size, player, terrain. Set the relative size with the slider (1 to 60), or turn on “Type” to enter a larger number |
 | Zones → Towns | Number and factions of towns |
 | Zones → Monsters | Monster strength, factions, joining |
 | Zones → Resources | Mines and treasure |
@@ -60,7 +60,7 @@ These buttons are in General → Basics. Point at one to see what it does.
 | Save | Replaces the open template; the next table shows where |
 | Undo | Takes back the last parameter change, repeatedly if needed. It does not affect the dice |
 | Copy | Makes a copy in My templates; the original stays |
-| Discard changes | Goes back to the last save |
+| Discard changes | Goes back to the last save. Disabled when nothing has changed |
 | Restore original | Drops the changes kept in the browser and goes back to the original |
 | Delete template | Deletes it from My templates for good |
 | Import file | Opens a `.json`, `.h3t` or `rmg.txt` file. It stays in the list only after you save it |
