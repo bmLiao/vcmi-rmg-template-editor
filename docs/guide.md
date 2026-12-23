@@ -48,6 +48,7 @@ To work offline, download `dist/index.html` and open it in a browser.
 
 - Objects has its own tabs for bans, frequency, objects that are always placed and so on. The number is how many entries are set.
 - Ban lists show one group at a time. Changed lists the entries you set, and a search looks through every group.
+- Least and most come in pairs (map size, players, treasure value). When one passes the other, the other follows.
 - Parameters marked "1.8" need VCMI 1.8.
 - A yellow name with a warning sign means the engine does not support it; see [Parameters the engine does not support](parameters.md#parameters-the-engine-does-not-support).
 
