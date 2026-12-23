@@ -88,8 +88,8 @@ function coUI(sc){const o=coOf(sc),key=k=>`co-${sc}-${k}`,len=k=>o[k]?.length||0
     scrolls:[newer18(L('part.scrolls')),len('spellScrolls'),()=>(o.spellScrolls||[]).map((e,i)=>box('spellScrolls',i,text('spell.',plain([e.spell])[0]),`<div class="f"><label>${L('co.spell')}<select id="${cid(sc,['spellScrolls',i,'spell'])}" data-c="${J(sc,['spellScrolls',i,'spell'],'s')}">${grouped(POOL.spells()[0],plain([e.spell])[0],POOL.spells()[1])}</select></label>${rmgUI(sc,['spellScrolls',i],e.rmg,[0,30])}</div>`)).join('')+cadd(sc,['spellScrolls'],L('co.addscroll'),{spell:'townPortal'})],
     boxes:[newer18(L('part.boxes')),len('pandoraBoxes')+placed(o,'box').length,()=>giftsUI(sc,'pandoraBoxes')],
     huts:[newer18(L('part.huts')),len('seerHuts')+placed(o,'seerHut').length,()=>giftsUI(sc,'seerHuts')]};
-  const on=P[S.part]?S.part:S.part==='close'?'required':'bans';
-  return `<div class="t3" role="tablist">${Object.entries(P).map(([k,[t,n]])=>`<button role="tab" id="part-${k}" data-part="${k}"${k==='scrolls'?' '+tipOf(L('part.scrolltip')):''} aria-selected="${k===on}">${t}${n?`<small>${n}</small>`:''}</button>`).join('')}</div>${P[on][2]()}`}
+  const TIP={bans:'co.banstip',scrolls:'part.scrolltip'},on=P[S.part]?S.part:S.part==='close'?'required':'bans';
+  return `<div class="t3" role="tablist">${Object.entries(P).map(([k,[t,n]])=>`<button role="tab" id="part-${k}" data-part="${k}"${TIP[k]?' '+tipOf(L(TIP[k])):''} aria-selected="${k===on}">${t}${n?`<small>${n}</small>`:''}</button>`).join('')}</div>${P[on][2]()}`}
 
 // Moves or changes a row of requiredObjects / closeObjects or an entry of commonObjects to another object
 function replace(o,p,id){const[t,...r]=id.split('/'),s=r.join('/');if(p[0]==='commonObjects'){const e=getAt(o,p),was=DEF[plain([e.type])[0]+(e.subtype?'/'+e.subtype:'')]||[],now=DEF[id]||[];
