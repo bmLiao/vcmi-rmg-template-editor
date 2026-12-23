@@ -1,6 +1,6 @@
-// Live preview: serves the page on this computer, rebuilds it when src/ or templates/ change and reloads the open page.
+// Live preview: serves the page on this computer (HOST=0.0.0.0: also to other devices in the network, see npm run phone), rebuilds it when src/ or templates/ change and reloads the open page.
 const http = require('http'), fs = require('fs'), path = require('path');
-const root = path.join(__dirname, '..'), port = +process.env.PORT || 8123, open = new Set();
+const root = path.join(__dirname, '..'), port = +process.env.PORT || 8123, host = process.env.HOST || '127.0.0.1', open = new Set();
 // Added to the served page only, never to dist/index.html
 const LIVE = `<script>{let up;const s=new EventSource('/live');s.onmessage=()=>location.reload();s.onopen=()=>{if(up)location.reload();up=1}}</script>`;
 
@@ -31,4 +31,4 @@ http.createServer((q, r) => {
 		r.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
 		r.end(page + LIVE);
 	} else { r.writeHead(404); r.end(); }
-}).listen(port, '127.0.0.1', () => console.log(`http://localhost:${port}`));
+}).listen(port, host, () => console.log(`http://localhost:${port}`));

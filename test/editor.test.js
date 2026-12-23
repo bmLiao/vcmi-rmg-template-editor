@@ -1,6 +1,6 @@
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path'), zlib = require('zlib'), vm = require('vm');
-const { findTemplates, generate, drawsLand, parseLoose, parseSize, rootOf } = require('../src/core.js'), { roads18 } = require('../src/rules18.js');
-const { toH3, fromH3, h3head } = require('../src/export.js'), { IDS } = require('../src/data.js'), { LANG } = require('../src/lang.js');
+const { findTemplates, generate, drawsLand, faults, goodSetting, WET, parseLoose, parseSize, rootOf } = require('../src/core.js'), { roads18 } = require('../src/rules18.js');
+const { toH3, fromH3, h3head } = require('../src/export.js'), { IDS, SETTINGS, SPELL_LEVELS, OBJECTS } = require('../src/data.js'), { LANG } = require('../src/lang.js');
 const { build } = require('../scripts/build.js');
 
 // VCMI_RMG can point at more templates, e.g. <vcmi>/Mods/vcmi/Content/config/rmg/heroes3
@@ -213,9 +213,9 @@ test('object settings write to the template', () => {
 	const T = { zones: { 1: {} } };
 	const page = vm.createContext({ S: { T, sel: '1' }, zs: () => T.zones, rootOf, clone: v => JSON.parse(JSON.stringify(v)), plain: l => [l ?? []].flat(), own() {}, say() {}, all() {}, panel() {},
 		PLACE: { obj: ['obelisk', 'mine', 'mine/a', 'mine/b', 'mine/c'], dwell: [] }, WHOLE: new Set(['mine']), DEF: {},
-		esc: String, $: () => null, open: new Set(), L: k => k });
+		esc: String, $: () => null, open: new Set(), L: k => k, WET });
 	const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'objects.js'), 'utf8');
-	const code = ['const J=', 'const PRUNE=', 'const tidy=', 'const SETNAMES=', 'const giftKey=', 'function movePlace(', 'function coChange(', 'const kindOf=', 'let askId=', 'const askKey=', 'function rowsOf(', 'function replace(', 'const coOf=', 'const getAt=', 'function setAt(', 'function editCo(', 'function dropRow(', 'const CATS=', 'function flipCategory(', 'function flipObject(', 'function coClick('].map(s => {
+	const code = ['const J=', 'const PRUNE=', 'const tidy=', 'const SETNAMES=', 'const giftKey=', 'function movePlace(', 'const barred=', 'const CAP=', 'function coChange(', 'const kindOf=', 'let askId=', 'const askKey=', 'function rowsOf(', 'function replace(', 'const coOf=', 'const getAt=', 'function setAt(', 'function editCo(', 'function dropRow(', 'const CATS=', 'function flipCategory(', 'function flipObject(', 'function coClick('].map(s => {
 		const from = src.indexOf('\n' + s) + 1, next = src.slice(from).search(/\n(?=const |function |\/\/|\n)/);
 		assert.ok(from > 0, s);
 		return next < 0 ? src.slice(from) : src.slice(from, from + next);
@@ -251,8 +251,8 @@ test('object settings write to the template', () => {
 		change(['closeObjects', ...at], 'place', list); assert.deepStrictEqual(now(), { [list]: [{ experience: 400 }] });
 		click({ ca: ['Z', [list, 0], 'del'] }); assert.strictEqual(now(), null);
 	}
-	click({ ca: ['Z', ['requiredObjects', 'mine', 'a'], 'add', 2] }); change(['requiredObjects', 'mine', 'a'], 'near', true); assert.deepStrictEqual(now(), { closeObjects: { mine: { a: 2 } } });
-	click({ ca: ['Z', ['requiredObjects', 'mine', 'a'], 'add', 1] }); change(['requiredObjects', 'mine', 'a'], 'near', true); assert.deepStrictEqual(now(), { closeObjects: { mine: { a: 2 } }, requiredObjects: { mine: { a: 1 } } });
+	click({ ca: ['Z', ['requiredObjects', 'mine', 'a'], 'add', 2] }); change(['requiredObjects', 'mine', 'a'], 'place', 'closeObjects'); assert.deepStrictEqual(now(), { closeObjects: { mine: { a: 2 } } });
+	click({ ca: ['Z', ['requiredObjects', 'mine', 'a'], 'add', 1] }); change(['requiredObjects', 'mine', 'a'], 'place', 'closeObjects'); assert.deepStrictEqual(now(), { closeObjects: { mine: { a: 2 } }, requiredObjects: { mine: { a: 1 } } });
 	click({ ca: ['Z', ['requiredObjects', 'mine', 'a'], 'del'] }); click({ ca: ['Z', ['closeObjects', 'mine', 'a'], 'del'] }); assert.strictEqual(now(), null);
 	// Choosing a mod object changes nothing until an ID is entered
 	const at = ['requiredObjects', 'obelisk'], first = { requiredObjects: { obelisk: 2 } };
@@ -260,8 +260,31 @@ test('object settings write to the template', () => {
 	change(at, 'kind', 'mod'); assert.deepStrictEqual(now(), first);
 	change(at, 'item', ' '); assert.deepStrictEqual(now(), first);
 	change(at, 'kind', 'obj'); assert.deepStrictEqual(now(), first);
-	change(at, 'kind', 'mod'); change(at, 'item', 'my:thing/big'); assert.deepStrictEqual(now(), { requiredObjects: { 'my:thing': { big: 2 } } });
+	change(at, 'kind', 'mod'); change(at, 'item', '亂填'); change(at, 'item', 'thing'); assert.deepStrictEqual(now(), first); change(at, 'item', 'my:thing/big'); assert.deepStrictEqual(now(), { requiredObjects: { 'my:thing': { big: 2 } } });
+	// Emptied or impossible numbers that VCMI needs keep their value, and too large ones are cut
+	change(['requiredObjects', 'my:thing', 'big'], 'count', ''); change(['requiredObjects', 'my:thing', 'big'], 'count', '-3'); assert.deepStrictEqual(now(), { requiredObjects: { 'my:thing': { big: 2 } } });
+	change(['requiredObjects', 'my:thing', 'big'], 'count', '70000'); assert.deepStrictEqual(now(), { requiredObjects: { 'my:thing': { big: 99 } } });
 	click({ ca: ['Z', ['requiredObjects', 'my:thing', 'big'], 'del'] }); assert.strictEqual(now(), null);
 	click({ ca: ['Z', ['commonObjects'], 'add', { type: 'dragonUtopia' }] }); assert.deepStrictEqual(now(), { commonObjects: [{ type: 'dragonUtopia' }] });
 	click({ ca: ['Z', ['commonObjects', 0], 'del'] }); assert.strictEqual(now(), null);
+});
+
+test('mistakes that VCMI cannot handle are found', () => {
+	const D = { SETTINGS, SPELL_LEVELS }, keys = T => faults(T, D).map(([k]) => k), start = i => ({ type: 'playerStart', owner: i });
+	for (const file of files) for (const [name, T] of Object.entries(parseLoose(fs.readFileSync(file, 'utf8')))) assert.deepStrictEqual(faults(T, D), [], name);
+	const good = () => ({ players: '2', zones: { 1: start(1), 2: start(2) }, connections: [{ a: '1', b: '2' }] }), bad = f => { const T = good(); f(T); return keys(T); };
+	assert.deepStrictEqual(keys(good()), []);
+	assert.deepStrictEqual(bad(T => T.connections.push({ a: '1', b: '9' })), ['fault.conn']);
+	assert.deepStrictEqual(bad(T => T.zones[1].minesLikeZone = 9), ['fault.link']);
+	assert.deepStrictEqual(bad(T => T.zones[1].townHints = [{ notLikeZone: [2, 9] }]), ['fault.link']);
+	assert.deepStrictEqual(bad(T => T.zones[1].treasure = [{ min: 5, max: 1, density: 1 }]), ['warn.minmax']);
+	assert.deepStrictEqual(bad(T => T.players = '2-3'), ['fault.start']);
+	assert.deepStrictEqual(bad(T => T.zones[1].customObjects = { requiredObjects: { buoy: 1 } }), ['fault.water']);
+	assert.deepStrictEqual(bad(T => T.bannedSpells = SPELL_LEVELS[5]), ['fault.spells']);
+	assert.deepStrictEqual(bad(T => { T.bannedSpells = SPELL_LEVELS[5]; T.customObjects = { bannedCategories: ['spellScroll'] }; }), []);
+	assert.deepStrictEqual(bad(T => T.settings = { combat: { luckDiceSize: 0 } }), ['fault.set']);
+	assert.deepStrictEqual(bad(T => T.settings = { heroes: { movementPointsLand: [] } }), ['fault.set']);
+	for (const g in SETTINGS) for (const [k, [d]] of Object.entries(SETTINGS[g])) assert.ok(goodSetting(k, d, d), k);
+	const known = Object.values(OBJECTS).flat().map(x => x[0]); for (const w of WET) assert.ok(known.includes(w), w);
+	assert.deepStrictEqual(Object.keys(SPELL_LEVELS), ['1', '2', '3', '4', '5']);
 });

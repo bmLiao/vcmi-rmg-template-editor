@@ -122,6 +122,26 @@ function generate(T,o){const Z=resolve(T),ids=new Set(Z.map(z=>z.id)),C=(T.conne
   return out}
 function parseLoose(s){let o='',i=0;while(i<s.length){const c=s[i];if(c==='"'){let j=i+1;while(j<s.length&&s[j]!=='"')j+=s[j]==='\\'?2:1;o+=s.slice(i,j+1);i=j+1}else if(c==='/'&&s[i+1]==='/'){while(i<s.length&&s[i]!=='\n')i++}else if(c==='/'&&s[i+1]==='*'){i=s.indexOf('*/',i);i=i<0?s.length:i+2}else if(c===','){let j=i+1;for(;;){while(/\s/.test(s[j]||''))j++;if(s[j]==='/'&&s[j+1]==='/'){while(j<s.length&&s[j]!=='\n')j++}else if(s[j]==='/'&&s[j+1]==='*'){const e=s.indexOf('*/',j);j=e<0?s.length:e+2}else break}if(s[j]!=='}'&&s[j]!==']')o+=',';i++}else{o+=c;i++}}return JSON.parse(o)}
 function parseSize(s){if(!s)return null;s=String(s).toLowerCase();let m=s.match(/^(\w+?)(\+u)?$/);if(m&&SIZES[m[1]])return{n:SIZES[m[1]],l:m[2]?2:1};m=s.match(/^(\d+)x(\d+)(?:x(\d+))?$/);return m?{n:Math.round(Math.sqrt(m[1]*m[2])),l:m[3]?Math.max(1,+m[3]):1}:null}
+// Objects that only fit on water. As a required object in a land zone they end the placing of every required object after them
+const WET=new Set(['sirens','shipwreck','derelictShip','buoy','mermaids','flotsam','seaChest','shipwreckSurvivor']);
+// Settings that VCMI reads by position, so a short list is an error
+const FULL=/^(minimal|maximal)PrimarySkills$|^spellResearch(PerDay|Cost)/;
+// Whether VCMI can use the value of a game setting. d: the default value, which has the right type
+function goodSetting(k,v,d){if(d===undefined)return true;if(typeof d==='boolean')return typeof v==='boolean';const num=n=>typeof n==='number'&&Number.isFinite(n);
+  if(Array.isArray(d))return Array.isArray(v)&&v.every(num)&&(!FULL.test(k)||v.length>=d.length)&&(!/^movementPoints/.test(k)||v.length>0);return num(v)&&(!/DiceSize$/.test(k)||v>=1)}
+// Mistakes that make VCMI refuse the template, fail to make a map, or leave out objects: [text key, values]. zone: names a zone
+function faults(T,{SETTINGS,SPELL_LEVELS},zone=i=>i){const w=[],Z=T.zones||{},has=i=>i==null||String(i)in Z,own=new Set();
+  for(const id in Z){const z=Z[id];if(/Start$/.test(z.type)&&z.owner)own.add(+z.owner);
+    if(Object.keys(GROUP).some(l=>!has(z[l]))||(Array.isArray(z.townHints)?z.townHints:[]).some(h=>[h?.likeZone,h?.relatedToZoneTerrain,...[h?.notLikeZone].flat()].some(i=>!has(i))))w.push(['fault.link',{zone:zone(id)}]);
+    if((Array.isArray(z.treasure)?z.treasure:[]).some(t=>+t.min>+t.max))w.push(['warn.minmax',{zone:zone(id)}])}
+  if((T.connections||[]).some(c=>c.a==null||c.b==null||!has(c.a)||!has(c.b)))w.push(['fault.conn',{}]);
+  const most=Math.max(0,...(String(T.players??'').match(/\d+/g)||[]).map(Number)),none=Array.from({length:Math.min(8,most)},(_,i)=>i+1).filter(n=>!own.has(n));if(none.length)w.push(['fault.start',{n:none.join(', ')}]);
+  const wet=new Set([T,...Object.values(Z)].flatMap(o=>['requiredObjects','closeObjects'].flatMap(k=>Object.keys(o.customObjects?.[k]||{}))).map(k=>k.replace(/^core:/,'')).filter(k=>WET.has(k)));for(const k of wet)w.push(['fault.water',{object:k}]);
+  // Every zone may draw a random scroll of each level
+  const noScroll=o=>{const l=plain(o?.bannedCategories);return l.includes('all')||l.includes('spellScroll')},ban=plain(T.bannedSpells),allow=plain(T.enabledSpells);
+  if(!noScroll(T.customObjects)&&Object.keys(Z).some(i=>!noScroll(Z[rootOf(Z,i,'customObjectsLikeZone')].customObjects)))for(const l in SPELL_LEVELS)if(SPELL_LEVELS[l].every(s=>ban.includes(s)&&!allow.includes(s)))w.push(['fault.spells',{n:l}]);
+  for(const g in T.settings||{})for(const k in SETTINGS[g]||{}){const o=T.settings[g];if(!o||typeof o!=='object'||(o[k]!==undefined&&!goodSetting(k,o[k],SETTINGS[g][k][0]))){w.push(['fault.set',{group:g,key:k}]);if(!o||typeof o!=='object')break}}
+  return w}
 // Lists the files of a zip archive: lower-case name -> {text()}. Only the parts that are needed are read from the disk.
 async function unzip(blob){
 	const view=async(from,to)=>new DataView(await blob.slice(from,to).arrayBuffer());
@@ -169,4 +189,4 @@ async function findTemplates(files,table){
 	if(table)for(const[p,f]of low)if(TABLE.test(p))try{const mod=p.endsWith('.h3t')?'HotA':'HD';for(const{name,T,lost,bad:wrong}of table(await textOf(f)))found.push({name,mod,id:'',path:undefined,T,lost,wrong,from:f.path})}catch{bad++}
 	return{found,bad};
 }
-if(typeof module!=='undefined'){var{place18,tiles18,roads18,PLACE18}=require('./rules18.js');module.exports={TERR,MODLAND,drawsLand,findTemplates,unzip,textOf,SIZES,generate,rootOf,choices,GROUP,NATIVE,parseLoose,parseSize,plain,resolve,guardPower,G}}
+if(typeof module!=='undefined'){var{place18,tiles18,roads18,PLACE18}=require('./rules18.js');module.exports={WET,goodSetting,faults,TERR,MODLAND,drawsLand,findTemplates,unzip,textOf,SIZES,generate,rootOf,choices,GROUP,NATIVE,parseLoose,parseSize,plain,resolve,guardPower,G}}

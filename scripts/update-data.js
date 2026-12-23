@@ -18,6 +18,11 @@ const spells = { adventure: [], combat: [] };
 for (const f of ['adventure', 'offensive', 'other', 'timed'])
 	for (const [id, s] of Object.entries(read(`spells/${f}.json`)))
 		if (s.index < 70) spells[s.index < 10 ? 'adventure' : 'combat'].push(id + (s.flags?.special ? '!' : ''));
+// The spells a map can use by default, by level. VCMI takes the levels from the game's own files, so they are listed here by spell number
+const LEVELS = '1221215454233231225433442341342113315143511122124342311445443323245555', levels = {};
+for (const f of ['adventure', 'offensive', 'other', 'timed'])
+	for (const [id, s] of Object.entries(read(`spells/${f}.json`)))
+		if (s.index < 70 && !s.flags?.special) (levels[LEVELS[s.index]] ??= []).push(id);
 const skills = { all: Object.keys(read('skills.json')) };
 
 // The numbers that the original game uses: the position in each list
@@ -61,5 +66,6 @@ const OBJECTS=${JSON.stringify(objects)};
 const CREATURES=${JSON.stringify(creatures)};
 const DWELLINGS=${JSON.stringify(dwellings)};
 const IDS=${JSON.stringify(ids)};
-if(typeof module!=='undefined')module.exports={LISTS,SETTINGS,OBJECTS,CREATURES,DWELLINGS,IDS};
+const SPELL_LEVELS=${JSON.stringify(levels)};
+if(typeof module!=='undefined')module.exports={LISTS,SETTINGS,OBJECTS,CREATURES,DWELLINGS,IDS,SPELL_LEVELS};
 `);
