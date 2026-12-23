@@ -50,8 +50,21 @@ function giftUI(sc,p,e){if(e.rewardable)return `<p class="dim">${L('gift.advance
 function rowsOf(set){const R=[],row=(p,v)=>R.push([p,typeof v==='object'&&v?v:{count:v}]);for(const[t,v]of Object.entries(set||{}))if(typeof v!=='object'||!v||'count'in v||'config'in v)row([t],v);else for(const[s,w]of Object.entries(v))row([t,s],w);return R}
 const isGift=(p,v)=>!!v.config,rowName=(p,v)=>isGift(p,v)?`${L(p[0]==='seerHut'?'co.hut':'co.box')} (${giftText(v.config)})`:placeName(p.join('/'));
 const newer18=v=>flag('newer',v);
-function setUI(sc,name){const rows=rowsOf(coOf(sc)[name]),used=rows.map(r=>r[0].join('/')),first=PLACE.obj.find(x=>!used.includes(x)&&!WHOLE.has(x));let n=1;while(used.some(u=>u==='box'+n||u==='seerHut/hut'+n))n++;
-  return rows.map(([q,v],i)=>{const p=[name,...q],id=q.join('/'),g=isGift(q,v),c=cnum(sc,p,L('co.count'),v.count,'','count')+cnum(sc,p,L('word.guard'),v.guard,L('co.byvalue'),'guard');return `<div class="box"><div class="bh"><b>#${i+1}</b><span>${g?newer18(L(q[0]==='seerHut'?'co.hut':'co.box')):['lvl','scroll'].includes(kindOf(id))?newer18(esc(placeName(id))):esc(placeName(id))}</span>${cdel(sc,p)}</div><div class="f">${g?'':pickPlace(sc,p,id,['obj','dwell','lvl','art','scroll'])}${c}${/^randomDwellingLvl\//.test(id)?`<label>${L('co.faction')}<select id="${cid(sc,[...p,'fac'])}" data-c="${J(sc,p,'faction')}">${opt({'':L('co.zonefac'),...FN},plain([v.faction||''])[0])}</select></label>`:''}</div>${g?fold(`co-${sc}-${name}-${id}`,L('gift.title'),'',()=>giftUI(sc,[...p,'config'],v.config)):''}</div>`}).join('')+`<div class="row">${cadd(sc,[name,...first.split('/')],L('co.addobj'),1)}${cadd(sc,[name,'box'+n],L('co.addbox'),{count:1,config:{experience:5000}})}${cadd(sc,[name,'seerHut','hut'+n],L('co.addhut'),{count:1,config:{experience:5000}})}</div>`}
+// Objects that are always placed: requiredObjects anywhere in the zone, closeObjects near its center. Boxes and huts have tabs of their own
+const SETNAMES=['requiredObjects','closeObjects'],placed=(o,gift)=>SETNAMES.flatMap(name=>rowsOf(o[name]).filter(([q,v])=>gift?isGift(q,v)&&(q[0]==='seerHut')===(gift==='seerHut'):!isGift(q,v)).map(([q,v])=>[[name,...q],v]));
+const amountUI=(sc,p,v)=>cnum(sc,p,L('co.count'),v.count,'','count')+cnum(sc,p,L('word.guard'),v.guard,L('co.byvalue'),'guard');
+function setUI(sc){const rows=placed(coOf(sc)),used=rows.map(r=>r[0].slice(1).join('/')),first=PLACE.obj.find(x=>!used.includes(x)&&!WHOLE.has(x));
+  return rows.map(([p,v],i)=>{const id=p.slice(1).join('/'),name=esc(placeName(id));return `<div class="box"><div class="bh"><b>#${i+1}</b><span>${['lvl','scroll'].includes(kindOf(id))?newer18(name):name}</span>${cdel(sc,p)}</div><div class="f">${pickPlace(sc,p,id,['obj','dwell','lvl','art','scroll'])}${amountUI(sc,p,v)}${/^randomDwellingLvl\//.test(id)?`<label>${L('co.faction')}<select id="${cid(sc,[...p,'fac'])}" data-c="${J(sc,p,'faction')}">${opt({'':L('co.zonefac'),...FN},plain([v.faction||''])[0])}</select></label>`:''}</div><label class="ck"><input type="checkbox" id="${cid(sc,[...p,'near'])}" data-c="${J(sc,p,'near')}"${p[0]==='closeObjects'?' checked':''}>${newer18(L('part.close'))}</label></div>`}).join('')+`<div class="row">${cadd(sc,['requiredObjects',...first.split('/')],L('co.addobj'),1)}</div>`}
+// Boxes or huts: those of the random treasure (list), then the ones that are always placed. A menu moves one between the three
+const giftKey=(sc,p)=>`co-${sc}-${p.join('/')}`;
+function giftsUI(sc,list){const o=coOf(sc),hut=list==='seerHuts',rows=[...(o[list]||[]).map((e,i)=>[[list,i],null,e]),...placed(o,hut?'seerHut':'box').map(([p,v])=>[p,v,v.config])];
+  return rows.map(([p,v,e],i)=>`<div class="box"><div class="bh"><b>#${i+1}</b><span>${L(hut?'co.hut':'co.box')}</span>${cdel(sc,p)}</div><div class="f pl"><label>${L('gift.place')}<select id="${cid(sc,[...p,'place'])}" data-c="${J(sc,p,'place')}">${opt({[list]:L('gift.random'),requiredObjects:L('part.required'),closeObjects:L('gift.near')},p[0])}</select></label></div>${v?`<div class="f">${amountUI(sc,p,v)}</div>`:''}${fold(giftKey(sc,p),L('gift.title'),'',()=>giftUI(sc,v?[...p,'config']:p,e))}</div>`).join('')+cadd(sc,[list],L(hut?'co.addhut':'co.addbox'),{experience:5000})}
+// Moves an always placed object to the other set, or a box or hut to another of its three places. Returns the new path, or null when it is taken
+function movePlace(o,p,to){const v=getAt(o,p);if(to===p[0])return p;
+  if(!Array.isArray(o[p[0]])&&!v?.config){const t=p[1],cur=o[to]?.[t],q=[to,...p.slice(1)];if(cur!==undefined&&(p.length===2||typeof cur!=='object'||'count'in cur||p[2]in cur))return null;dropRow(o,p);setAt(o,q,v);return q}
+  const pool=Array.isArray(o[p[0]]),hut=p[0]==='seerHuts'||p[1]==='seerHut',e=pool?v:v.config;if(pool)o[p[0]].splice(p[1],1);else dropRow(o,p);
+  if(!SETNAMES.includes(to)){o[to]=[...(o[to]||[]),e];return[to,o[to].length-1]}
+  const at=hut?[to,'seerHut']:[to];let n=1;while(getAt(o,[...at,(hut?'hut':'box')+n])!==undefined)n++;const q=[...at,(hut?'hut':'box')+n];setAt(o,q,pool?{count:1,config:e}:v);return q}
 
 function bansUI(sc){const o=coOf(sc),cats=plain(o.bannedCategories),B=o.bannedObjects||{},old=Array.isArray(B),st=i=>{const[t,s]=i.split('/'),v=B[t];return typeof v==='boolean'?v:s?v?.[s]:undefined};
   const known=new Set([...PLACE.obj,...PLACE.dwell]),extra=old?[]:Object.entries(B).flatMap(([t,v])=>typeof v==='object'&&v?Object.keys(v).map(s=>t+'/'+s):[t]).filter(x=>!known.has(x)),key='co-'+sc;
@@ -61,17 +74,15 @@ function bansUI(sc){const o=coOf(sc),cats=plain(o.bannedCategories),B=o.bannedOb
   ${old?`<p class="dim">${L('co.oldbans')}</p>`:popUI('obj-'+sc,L('co.objects'),L('co.objects'),n[0]||n[1]?L('co.count2',{b:n[0],e:n[1]}):'',()=>`<p class="dim">${L('co.cycle')}</p>${finder(key,[...groupsOf('obj').map(g=>[...g,L('co.k.obj')]),...groupsOf('dwell').map(g=>[...g,L('co.k.dwell')]),...(extra.length?[[L('ban.g.other'),extra,L('ban.g.other')]]:[])],i=>st(i)!==undefined&&!(i.includes('/')&&typeof B[i.split('/')[0]]==='boolean'),chip,`data-ca="${J(sc,['bannedObjects'],'del')}"`)}`,L('ban.nothing'))}`}
 const banCount=sc=>{const o=coOf(sc),B=o.bannedObjects;return plain(o.bannedCategories).length+(Array.isArray(B)?B.length:Object.values(B||{}).reduce((n,v)=>n+(typeof v==='object'&&v?Object.keys(v).length:1),0))};
 function coUI(sc){const o=coOf(sc),key=k=>`co-${sc}-${k}`,len=k=>o[k]?.length||0,box=(name,i,head,body)=>`<div class="box"><div class="bh"><b>#${i+1}</b><span>${esc(head)}</span>${cdel(sc,[name,i])}</div>${body}</div>`;
-  const gifts=name=>(o[name]||[]).map((e,i)=>box(name,i,L(name==='seerHuts'?'co.hut':'co.box'),fold(key(name+i),L('gift.title'),'',()=>giftUI(sc,[name,i],e)))).join('')+cadd(sc,[name],L(name==='seerHuts'?'co.addhut':'co.addbox'),{experience:5000});
   const all=sc==='T'?newer18:t=>t; // VCMI 1.7.5 reads none of the whole-template settings
   const P={bans:[all(L('co.bans')),banCount(sc),()=>bansUI(sc)],
     common:[all(L('part.common')),len('commonObjects'),()=>(o.commonObjects||[]).map((e,i)=>{const p=['commonObjects',i],id=plain([e.type])[0]+(e.subtype?'/'+e.subtype:''),d=DEF[id]||[];return box('commonObjects',i,placeName(id),`<div class="f">${pickPlace(sc,p,id,['obj','dwell','lvl'])}${e.type==='randomDwellingLvl'?facUI(sc,p,e.faction):''}${rmgUI(sc,p,e.rmg,d,e.type!=='randomDwellingLvl')}</div>`)}).join('')+cadd(sc,['commonObjects'],L('co.addobj'),{type:'dragonUtopia',rmg:{value:DEF.dragonUtopia[0],rarity:DEF.dragonUtopia[1],zoneLimit:1}})],
-    required:[all(L('part.required')),rowsOf(o.requiredObjects).length,()=>setUI(sc,'requiredObjects')],
-    close:[newer18(L('part.close')),rowsOf(o.closeObjects).length,()=>setUI(sc,'closeObjects')],
+    required:[all(L('part.required')),placed(o).length,()=>setUI(sc)],
     scrolls:[newer18(L('part.scrolls')),len('spellScrolls'),()=>(o.spellScrolls||[]).map((e,i)=>box('spellScrolls',i,text('spell.',plain([e.spell])[0]),`<div class="f"><label>${L('co.spell')}<select id="${cid(sc,['spellScrolls',i,'spell'])}" data-c="${J(sc,['spellScrolls',i,'spell'],'s')}">${grouped(POOL.spells()[0],plain([e.spell])[0],POOL.spells()[1])}</select></label>${rmgUI(sc,['spellScrolls',i],e.rmg,[0,30])}</div>`)).join('')+cadd(sc,['spellScrolls'],L('co.addscroll'),{spell:'townPortal'})],
-    boxes:[newer18(L('part.boxes')),len('pandoraBoxes'),()=>gifts('pandoraBoxes')],
-    huts:[newer18(L('part.huts')),len('seerHuts'),()=>gifts('seerHuts')]};
-  const on=P[S.part]?S.part:'bans',TIPS={required:'part.requiredtip',close:'part.closetip',boxes:'part.pooltip',huts:'part.pooltip'};
-  return `<div class="t3" role="tablist">${Object.entries(P).map(([k,[t,n]])=>`<button role="tab" id="part-${k}" data-part="${k}"${TIPS[k]?' '+tipOf(L(TIPS[k])):''} aria-selected="${k===on}">${t}${n?`<small>${n}</small>`:''}</button>`).join('')}</div>${P[on][2]()}`}
+    boxes:[newer18(L('part.boxes')),len('pandoraBoxes')+placed(o,'box').length,()=>giftsUI(sc,'pandoraBoxes')],
+    huts:[newer18(L('part.huts')),len('seerHuts')+placed(o,'seerHut').length,()=>giftsUI(sc,'seerHuts')]};
+  const on=P[S.part]?S.part:S.part==='close'?'required':'bans';
+  return `<div class="t3" role="tablist">${Object.entries(P).map(([k,[t,n]])=>`<button role="tab" id="part-${k}" data-part="${k}"${k==='scrolls'?' '+tipOf(L('part.scrolltip')):''} aria-selected="${k===on}">${t}${n?`<small>${n}</small>`:''}</button>`).join('')}</div>${P[on][2]()}`}
 
 // Moves or changes a row of requiredObjects / closeObjects or an entry of commonObjects to another object
 function replace(o,p,id){const[t,...r]=id.split('/'),s=r.join('/');if(p[0]==='commonObjects'){const e=getAt(o,p),was=DEF[plain([e.type])[0]+(e.subtype?'/'+e.subtype:'')]||[],now=DEF[id]||[];
@@ -82,6 +93,7 @@ function replace(o,p,id){const[t,...r]=id.split('/'),s=r.join('/');if(p[0]==='co
 const tidy=v=>typeof v==='object'&&v&&Object.keys(v).join()==='count'?v.count:v;
 function dropRow(o,p){setAt(o,p);if(p.length===3&&!Object.keys(getAt(o,p.slice(0,-1))||{}).length)setAt(o,p.slice(0,-1))}
 function coChange(e){const t=e.target;if(!t.dataset?.c)return false;const[sc,p,ty]=JSON.parse(t.dataset.c),v=t.value;let bad='';
+  if(ty==='place'||ty==='near'){let q;editCo(sc,o=>{q=movePlace(o,p,ty==='near'?(t.checked?'closeObjects':'requiredObjects'):v);if(q&&open.delete(giftKey(sc,p)))open.add(giftKey(sc,q));return !!q});if(q)$(cid(sc,[...q,ty]))?.focus();else{panel();say(L('co.exists'))}return true}
   editCo(sc,o=>{const n=v.trim()===''||!Number.isFinite(+v)?undefined:Math.round(+v);
     if(ty==='n')setAt(o,p,n===undefined?undefined:Math.max(0,n));else if(ty==='i')setAt(o,p,n||undefined);else if(ty==='s')setAt(o,p,v||undefined);
     else if(ty==='pos'){setAt(o,p,n||undefined);if(!n)setAt(o,[...p.slice(0,-1),'kind'])}

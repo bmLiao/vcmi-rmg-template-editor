@@ -37,7 +37,7 @@
 | `penroseTileScale` | 全局 → 基本 → 區域邊界 | 沒有 | 有 | 保留 | `lib/rmg/CRmgTemplate.cpp` |
 | `oneWay` 路線 | 路線 → 路線類型 | 沒有 | 有 | 保留 | `lib/rmg/CRmgTemplate.cpp` |
 | 整個模板的 `customObjects` | 全局 → 物件 | 沒有 | 有 | 保留 | `lib/rmg/CRmgTemplate.cpp` |
-| `customObjects.closeObjects` | 區域、全局 → 物件 → 靠近中心 | 沒有 | 有 | 保留 | `lib/rmg/ObjectConfig.cpp` |
+| `customObjects.closeObjects` | 區域、全局 → 物件 → 必定出現、寶盒、小屋 | 沒有 | 有 | 保留 | `lib/rmg/ObjectConfig.cpp` |
 | `customObjects.spellScrolls` | 區域、全局 → 物件 → 法術卷軸 | 沒有 | 有 | 保留 | `lib/rmg/ObjectConfig.cpp` |
 | `customObjects.pandoraBoxes` | 區域、全局 → 物件 → 潘朵拉的寶盒 | 沒有 | 有 | 保留 | `lib/rmg/ObjectConfig.cpp` |
 | `customObjects.seerHuts` | 區域、全局 → 物件 → 預言家的小屋 | 沒有 | 有 | 保留 | `lib/rmg/ObjectConfig.cpp` |

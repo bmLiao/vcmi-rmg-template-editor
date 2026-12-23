@@ -50,6 +50,7 @@ To work offline, download `dist/index.html` and open it in a browser.
 - Settings with many choices (terrain, factions, bans) show the current choice on a button and open in a window. Every click applies at once; close it with Done, Esc or a click beside it.
 - With an empty value or rarity under frequency, VCMI 1.8 uses the default of the object and VCMI 1.7.5 uses 0. A new entry starts with the defaults filled in.
 - An entry for all changes the entries it covers as well. Click one of them afterwards and the others stay as they are.
+- Objects that are always placed can be set to Near center. Boxes and huts have a menu in their own tabs: with Random treasure they may not appear, the other two are always placed unless the zone is too crowded.
 - Ban lists show one group at a time. Changed lists the entries you set, and a search looks through every group.
 - Add in the zone tab copies the zone you are editing, with the same connections. A start zone gets the next free player. When the zone is empty (no connections, towns, mines or treasure), a default treasure zone is added instead.
 - Least and most come in pairs (map size, players, treasure value). When one passes the other, the other follows. The most players and the most extra AI add up to 8 at most, so more players leave room for fewer extra AI.

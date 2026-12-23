@@ -212,9 +212,10 @@ test('scripts in the page have no syntax errors', () => {
 test('object settings write to the template', () => {
 	const T = { zones: { 1: {} } };
 	const page = vm.createContext({ S: { T, sel: '1' }, zs: () => T.zones, rootOf, clone: v => JSON.parse(JSON.stringify(v)), plain: l => [l ?? []].flat(), own() {}, say() {}, all() {}, panel() {},
-		PLACE: { obj: ['obelisk', 'mine', 'mine/a', 'mine/b', 'mine/c'], dwell: [] }, WHOLE: new Set(['mine']) });
+		PLACE: { obj: ['obelisk', 'mine', 'mine/a', 'mine/b', 'mine/c'], dwell: [] }, WHOLE: new Set(['mine']),
+		esc: String, $: () => null, open: new Set(), L: k => k });
 	const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'objects.js'), 'utf8');
-	const code = ['const coOf=', 'const getAt=', 'function setAt(', 'function editCo(', 'function dropRow(', 'const CATS=', 'function flipCategory(', 'function flipObject(', 'function coClick('].map(s => {
+	const code = ['const J=', 'const PRUNE=', 'const tidy=', 'const SETNAMES=', 'const giftKey=', 'function movePlace(', 'function coChange(', 'const coOf=', 'const getAt=', 'function setAt(', 'function editCo(', 'function dropRow(', 'const CATS=', 'function flipCategory(', 'function flipObject(', 'function coClick('].map(s => {
 		const from = src.indexOf('\n' + s) + 1, next = src.slice(from).search(/\n(?=const |function |\/\/|\n)/);
 		assert.ok(from > 0, s);
 		return next < 0 ? src.slice(from) : src.slice(from, from + next);
@@ -239,6 +240,20 @@ test('object settings write to the template', () => {
 	mine(); mine(); assert.strictEqual(now(), null);
 	mine('a'); mine(); assert.deepStrictEqual(now(), { bannedObjects: { mine: true } });
 	mine(); mine();
+	// A box keeps its content while it moves between random, always and near the center; an object keeps its amount
+	const change = (p, type, v) => page.coChange({ target: { dataset: { c: JSON.stringify(['Z', p, type]) }, value: v, checked: v } });
+	for (const [list, at] of [['pandoraBoxes', ['box1']], ['seerHuts', ['seerHut', 'hut1']]]) {
+		const put = v => at.reduceRight((o, k) => ({ [k]: o }), v);
+		click({ ca: ['Z', [list], 'add', { experience: 400 }] });
+		change([list, 0], 'place', 'requiredObjects'); assert.deepStrictEqual(now(), { requiredObjects: put({ count: 1, config: { experience: 400 } }) });
+		change(['requiredObjects', ...at], 'guard', '5000'); change(['requiredObjects', ...at], 'place', 'closeObjects');
+		assert.deepStrictEqual(now(), { closeObjects: put({ count: 1, config: { experience: 400 }, guard: 5000 }) });
+		change(['closeObjects', ...at], 'place', list); assert.deepStrictEqual(now(), { [list]: [{ experience: 400 }] });
+		click({ ca: ['Z', [list, 0], 'del'] }); assert.strictEqual(now(), null);
+	}
+	click({ ca: ['Z', ['requiredObjects', 'mine', 'a'], 'add', 2] }); change(['requiredObjects', 'mine', 'a'], 'near', true); assert.deepStrictEqual(now(), { closeObjects: { mine: { a: 2 } } });
+	click({ ca: ['Z', ['requiredObjects', 'mine', 'a'], 'add', 1] }); change(['requiredObjects', 'mine', 'a'], 'near', true); assert.deepStrictEqual(now(), { closeObjects: { mine: { a: 2 } }, requiredObjects: { mine: { a: 1 } } });
+	click({ ca: ['Z', ['requiredObjects', 'mine', 'a'], 'del'] }); click({ ca: ['Z', ['closeObjects', 'mine', 'a'], 'del'] }); assert.strictEqual(now(), null);
 	click({ ca: ['Z', ['commonObjects'], 'add', { type: 'dragonUtopia' }] }); assert.deepStrictEqual(now(), { commonObjects: [{ type: 'dragonUtopia' }] });
 	click({ ca: ['Z', ['commonObjects', 0], 'del'] }); assert.strictEqual(now(), null);
 });
