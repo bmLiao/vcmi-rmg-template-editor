@@ -73,6 +73,14 @@
 
 GPL-2.0-or-later，全文見 [LICENSE](LICENSE)。
 
-`templates/` 裡的 5 個模板取自 [VCMI](https://github.com/vcmi/vcmi) 的 `Mods/vcmi/Content/config/rmg/`，內容未修改。`src/rules18.js` 的地圖規則改寫自 VCMI 的 `lib/rmg/`，`src/core.js` 的守衛強度公式取自 VCMI 的 `ObjectManager`，`src/data.js` 的遊戲資料清單從 VCMI 的設定檔產生。以上內容的著作權屬於 VCMI 的貢獻者。
+以下內容來自 [VCMI](https://github.com/vcmi/vcmi)，著作權屬於 VCMI 的貢獻者：
 
-工具不含遊戲的圖片、音樂或程式。遊戲名稱和譯名的權利屬於原權利人，不在 GPL 授權範圍內。
+- `templates/`：5 個模板取自 `Mods/vcmi/Content/config/rmg/`，內容未修改。
+- `src/rules18.js`：地圖規則改寫自 `lib/rmg/`。
+- `src/core.js`：守衛強度公式取自 `ObjectManager`。
+- `src/data.js`：遊戲資料清單從 VCMI 的設定檔產生。
+
+關於遊戲：
+
+- 遊戲名稱和譯名的權利屬於原權利人，不在 GPL 授權範圍內。
+- 工具不含遊戲的圖片、音樂或程式。

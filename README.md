@@ -73,6 +73,14 @@ The Chinese names come from [vcmi-mods/tchinese-translation](https://github.com/
 
 GPL-2.0-or-later. See [LICENSE](LICENSE).
 
-The five templates in `templates/` are unmodified copies from `Mods/vcmi/Content/config/rmg/` in [VCMI](https://github.com/vcmi/vcmi). The map rules in `src/rules18.js` are adapted from `lib/rmg/` in VCMI, the guard strength formula in `src/core.js` comes from its `ObjectManager`, and the game data lists in `src/data.js` are generated from its configuration files. Copyright of these parts belongs to the VCMI contributors.
+These parts come from [VCMI](https://github.com/vcmi/vcmi). Their copyright belongs to the VCMI contributors:
 
-The tool contains no graphics, music or code from the game. The game title and item names belong to their respective owners and are not covered by the GPL license.
+- `templates/`: five unmodified templates from `Mods/vcmi/Content/config/rmg/`.
+- `src/rules18.js`: map rules adapted from `lib/rmg/`.
+- `src/core.js`: the guard strength formula from `ObjectManager`.
+- `src/data.js`: game data lists generated from the VCMI configuration files.
+
+About the game:
+
+- The game title and item names belong to their respective owners and are not covered by the GPL license.
+- The tool contains no graphics, music or code from the game.
