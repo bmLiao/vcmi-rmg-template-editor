@@ -26,9 +26,9 @@ To work offline, download `dist/index.html` and open it in a browser.
 | Exclamation mark next to the title | Short help. Problems found in the template are listed here too |
 | Menu at the top right | Map rules, 1.8 or 1.7.5. They only change the sketch; see [Rules of the map sketch](parameters.md#rules-of-the-map-sketch) |
 | Minimap | Hover for details of a zone, guard or gate, click a zone to edit it. On a touch screen, tap a zone to edit it and see its details, or long-press to see them only; zoom with the buttons. Top right switches between surface and underground, bottom left is the dice, bottom right zooms (100%, 150%, 200%). After a click on the map the mouse wheel zooms too, until you click elsewhere; drag to move a zoomed map |
-| Floating minimap | On narrow screens the map becomes a small window once more than half of it has scrolled away. Drag it to move it, tap a zone to edit it, or select × to close it. Scroll back up and the map returns to its place |
-| Buttons below the minimap | Show or hide IDs, towns, roads, guards, gates, mines and treasure. Guards are the guarded passages by land and the guard strengths; gates are portals, underground passages, sea routes and wide passages |
-| Starting zone treasure | Compares the treasure in the starting zones. The bars and figures update live with the map and are not part of the template. Hover over a row, or tap it on a phone, for all details of the zone. Scroll down when there are many players |
+| Floating minimap | On narrow screens the map becomes a small window once more than half of it has scrolled away. Drag it to move it, tap a zone to edit it. Scroll back up and the map returns to its place |
+| Show menu | Tick what the minimap draws: IDs, towns, roads, guards, gates, mines and treasure. Guards are the guarded passages by land and the guard strengths; gates are portals, underground passages, sea routes and wide passages |
+| Pie at the top left of the minimap | Estimated treasure of the zone being edited. The slice is its share of all treasure on the map, in the player color, or yellow for zones without a player. It updates live with the map and is not part of the template. Hover over it, or tap it on a phone, for all details of the zone |
 | Right side | The General, Zones and Links tabs |
 
 ## Tabs
