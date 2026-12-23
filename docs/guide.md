@@ -14,7 +14,7 @@ A template is the plan for a random map. It sets how many zones the map has, whe
 2. The first visit offers to read templates from your computer. To try the editor first, select Use built-in templates. It then asks once for your VCMI version and whether to use terrains from mods; both can be changed at the top left later.
 3. Choose a template at the top left, click a zone on the map and change its settings on the right.
 4. Select Save in General → Basics.
-5. To play it, select Save to VCMI and enable the mod in the VCMI launcher. To pick a certain template in the game, also install the official mod VCMI extras. The steps are in [Use a template in VCMI](#use-a-template-in-vcmi).
+5. To play it, select Export template → Save to VCMI and enable the mod in the VCMI launcher. To pick a certain template in the game, also install the official mod VCMI extras. The steps are in [Use a template in VCMI](#use-a-template-in-vcmi).
 
 To work offline, download `dist/index.html` and open it in a browser.
 
@@ -68,10 +68,10 @@ These buttons are in General → Basics. Point at one to see what it does.
 | Save | Replaces the open template; the next table shows where |
 | Discard changes | Goes back to the last save. Disabled when nothing has changed. Asks first, because the changes cannot be brought back |
 | Restore original | Drops the changes kept in the browser and goes back to the original |
-| Copy | Makes a copy in My templates and opens it; the original stays. With unsaved changes it first asks: save them, or drop them and copy the last save |
-| Import file | Opens a `.json`, `.h3t` or `rmg.txt` file. It stays in the list only after you save it |
-| Export file | Downloads the current content, including unsaved changes, as VCMI `.json`, HotA `.h3t` or HD `rmg.txt` |
-| Save to VCMI | Writes a separate mod into the folder you choose |
+| Add template → Copy this template | Makes a copy in My templates and opens it; the original stays. With unsaved changes it first asks: save them, or drop them and copy the last save |
+| Add template → Import file | Opens a `.json`, `.h3t` or `rmg.txt` file. It stays in the list only after you save it |
+| Export template → a file format | Downloads the current content, including unsaved changes, as VCMI `.json`, HotA `.h3t` or HD `rmg.txt` |
+| Export template → Save to VCMI | Writes a separate mod into the folder you choose |
 | Delete template | Deletes it from My templates for good |
 | Clear saved data | Deletes everything kept in the browser, including My templates and the language. Files in your folders do not change |
 
@@ -100,8 +100,8 @@ Select Choose folder in General → Basics. Choose a folder that holds template 
 - The browser may refuse system folders such as `Program Files` and `~/Library`. Cancel, then select Choose another way: the page can read the folder but not write to it.
 - The list shows only the folder chosen last, plus My templates. A folder without templates leaves it empty. To go back, select Change folder → Use built-in templates.
 - Choosing `Mods` reads every mod in it, including mods inside mods and mods packed as `Content.zip`. Only the templates listed in `mod.json` are read, whether or not the mod is enabled. Other subfolders are not searched.
-- For HotA or HD, choose the game folder, `HotA_RMGTemplates` or `_HD3_Data/Templates`. Import file also opens a single `.h3t` or `rmg.txt`. See [Read templates of HotA or HD](hota-hd.md#read-templates-of-hota-or-hd).
-- A template from `Content.zip` cannot be saved over the original: its changes stay in the browser. Use Save to VCMI to play it.
+- For HotA or HD, choose the game folder, `HotA_RMGTemplates` or `_HD3_Data/Templates`. Add template → Import file also opens a single `.h3t` or `rmg.txt`. See [Read templates of HotA or HD](hota-hd.md#read-templates-of-hota-or-hd).
+- A template from `Content.zip` cannot be saved over the original: its changes stay in the browser. Use Export template → Save to VCMI to play it.
 - Templates with the same name show where they come from.
 - Some browsers do not report a completely empty folder; select Clear the list as well.
 - Files are only read in the browser, never uploaded. Phones and tablets cannot read folders.
@@ -143,13 +143,13 @@ A mod with the same structure was loaded by the VCMI 1.8 development version and
 
 With desktop Chrome or Edge:
 
-1. Select Save to VCMI in General → Basics and choose the VCMI `Mods` folder.
+1. Select Export template → Save to VCMI in General → Basics and choose the VCMI `Mods` folder.
 2. The template goes into its own mod, `rmg-editor-templates/`. No file of the game or of another mod changes. Saving the same name again replaces it.
 3. Enable that mod in the VCMI launcher.
 
 If you choose a folder other than `Mods`, move `rmg-editor-templates/` into the VCMI `Mods` folder yourself.
 
-Where the page cannot write to the folder, select Export file and create this inside `Mods`:
+Where the page cannot write to the folder, select Export template → VCMI .json and create this inside `Mods`:
 
 ```text
 Mods/

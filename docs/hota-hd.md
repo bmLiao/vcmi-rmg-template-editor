@@ -4,7 +4,7 @@
 
 ## Read templates of HotA or HD
 
-The editor converts `.h3t` and `rmg.txt` to VCMI's format. The original files do not change; use Save to VCMI to play a converted template there. Results on real templates are in [format-comparison.md](format-comparison.md) (in Chinese).
+The editor converts `.h3t` and `rmg.txt` to VCMI's format. The original files do not change; use Export template → Save to VCMI to play a converted template there. Results on real templates are in [format-comparison.md](format-comparison.md) (in Chinese).
 
 These settings have no match in VCMI or are not converted yet, and are left out:
 
@@ -19,11 +19,11 @@ When a file has mistakes:
 
 - An empty file, or one without the header rows of a template table, is not opened.
 - With invalid numbers, links to a zone that does not exist or repeated zone numbers, the template still opens. A list shows the row, the column and what was done. Rows are counted as in a spreadsheet.
-- Reading a whole folder only tells how many templates have mistakes. Open the file with Import file to see them.
+- Reading a whole folder only tells how many templates have mistakes. Open the file with Add template → Import file to see them.
 
 ## Use a template in HotA or HD (in testing)
 
-Export file can also write the table formats of the original game. Only one template has been tried in each format, and both generated a map. `rmg.txt` is for Shadow of Death; HotA does not list it. Shadow of Death with HD Mod has not been tested, so please report what happens if you try it.
+Export template can also write the table formats of the original game. Only one template has been tried in each format, and both generated a map. `rmg.txt` is for Shadow of Death; HotA does not list it. Shadow of Death with HD Mod has not been tested, so please report what happens if you try it.
 
 | | `rmg.txt` | `.h3t` |
 |---|---|---|
