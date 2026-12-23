@@ -48,7 +48,7 @@ The editor offers controls for every template parameter. When VCMI does not use 
 
 | Parameter | Reason |
 | --- | --- |
-| `townDensity`, `castleDensity` | Not used when VCMI generates a map |
+| `townDensity`, `castleDensity` | Not used when VCMI generates a map. Written to `.h3t` and `rmg.txt` exports, where larger zones get more towns |
 | `townTypesLikeZone`, `townTypesNotLikeZone`, `townTypesRelatedToZoneTerrain` | Not used when VCMI generates a map; use `townHints` |
 | `visiblePositionX`, `visiblePositionY`, `visibleSize` | Position and scale of the zone card in the VCMI map editor. Not used when a map is generated. The VCMI map editor writes them; here they are shown only when the template has them, and cannot be changed |
 

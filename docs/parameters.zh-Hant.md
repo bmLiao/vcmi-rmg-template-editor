@@ -48,7 +48,7 @@
 
 | 參數 | 原因 |
 | --- | --- |
-| `townDensity`、`castleDensity` | VCMI 產生地圖時不使用 |
+| `townDensity`、`castleDensity` | VCMI 產生地圖時不使用。匯出 `.h3t` 和 `rmg.txt` 時會寫入，區域越大城鎮越多 |
 | `townTypesLikeZone`、`townTypesNotLikeZone`、`townTypesRelatedToZoneTerrain` | VCMI 產生地圖時不使用，請改用 `townHints` |
 | `visiblePositionX`、`visiblePositionY`、`visibleSize` | 區域方塊在 VCMI 地圖編輯器裡的座標和縮放，產生地圖時不使用。由 VCMI 地圖編輯器寫入，這裡有值才顯示，不能修改 |
 

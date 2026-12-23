@@ -38,7 +38,7 @@ const NEWER = [
 const UNUSED = [
 	['`townDensity`', 'TownDensity'], ['`castleDensity`', 'CastleDensity'], ['`townTypesLikeZone`', 'TownTypesLikeZone'], ['`townTypesNotLikeZone`', 'TownTypesNotLikeZone'], ['`townTypesRelatedToZoneTerrain`', 'TownTypesRelatedToZoneTerrain'],
 	['`visiblePositionX`、`visiblePositionY`', '(get|set)VisiblePosition\\b'], ['`visibleSize`', '(get|set)VisibleSize\\b'],
-].map(([n, re], i) => [n, page('tab.zone', ...(i < 5 ? ['sub.town', 'old.title'] : ['sub.base', 'pos.title'])), re]);
+].map(([n, re], i) => [n, page('tab.zone', ...(i < 2 ? ['sub.town', 'dens.title'] : i < 5 ? ['sub.town', 'old.title'] : ['sub.base', 'pos.title'])), re]);
 const uses = (ref, re) => { const r = spawnSync('git', ['-C', vcmi, 'grep', '-liE', re, ref, '--', 'lib', 'server', ':!lib/rmg/CRmgTemplate.*'], { encoding: 'utf8' }); if (r.status > 1) throw Error(r.stderr); return r.stdout.trim().split('\n').filter(Boolean).map(l => l.slice(l.indexOf(':') + 1)); };
 
 const id = git('rev-parse', '--short=9', dev).trim(), day = git('log', '-1', '--format=%cs', dev).trim(), yes = b => b ? '有' : '沒有';

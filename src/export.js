@@ -37,7 +37,7 @@ function toH3(T,title,kind,ids){const hota=kind==='h3t',lost=new Set(),{rows,at,
     const tw=o=>['towns','castles','townDensity','castleDensity'].map(k=>+o[k]||'');put('Player towns',z.owner||'',...tw(z.pt));put('Neutral towns',...tw(z.nt));
     const src=T.zones[rootOf(T.zones,z.id,'townsLikeZone')],T0=pick(known,z.ta,z.tb);put('Towns are of same type',x(raw.townsAreSameType));// Without towns, an empty list lets the terrain decide the zone's faction, as in the original templates
     const towns=[...tw(z.pt),...tw(z.nt)].some(Boolean);if(towns||z.ta.length||z.tb.length)put('Town types',...known.map(t=>x(T0.includes(t))));
-    if((src.townHints||[]).some(has)||has(src.townTypesLikeZone))lost.add('hints');if(src.townsIgnoreGuards)lost.add('layout');
+    if((src.townHints||[]).some(has)||[src.playerTowns,src.neutralTowns].some(o=>['townTypesLikeZone','townTypesNotLikeZone','townTypesRelatedToZoneTerrain'].some(k=>o?.[k]!=null)))lost.add('hints');if(src.townsIgnoreGuards)lost.add('layout');
     put('Minimum mines',...H3.mines.map(m=>+z.mines[m]||''));
     const lands=hota?[...H3.terrains,'highlands','wasteland']:H3.terrains,terr=pick(lands,z.terr,z.ban);put('Terrain',x(z.match&&towns),...lands.map(t=>x((!(z.match&&towns)||z.terr.length||z.ban.length)&&terr.includes(t))));
     const who=pick(['neutral',...known],z.ma,z.mb);put('Monsters',H3.mon[z.mon]||'avg','',x(who.includes('neutral')),...known.map(t=>x(who.includes(t))));
