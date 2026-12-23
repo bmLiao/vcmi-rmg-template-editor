@@ -18,7 +18,7 @@ h2{font-size:16px;margin:12px 0 4px}h2:first-child{margin-top:0}p{margin:0 0 6px
 button,select,input,textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:6px;background:var(--bg);min-height:44px;padding:4px 10px}
 @media(pointer:fine){button,select,input{min-height:34px!important}input[type=range]{min-height:26px!important}input[type=checkbox]{min-height:20px!important}label.ck{min-height:34px!important}.step{grid-template-columns:1fr 28px 24px 28px!important}}
 button{cursor:pointer;font-weight:500}button:disabled{opacity:.45;cursor:default}
-input,textarea,select{width:100%}select{text-align:center;text-align-last:center}textarea{min-height:260px;font:14px/1.5 ui-monospace,Menlo,monospace}
+input,textarea,select{width:100%}select{text-align:center;text-align-last:center}input:not([type=search]){text-align:center}input[type=number]{appearance:textfield;padding-inline:4px}input[type=number]::-webkit-inner-spin-button{appearance:none;margin:0}textarea{min-height:260px;font:14px/1.5 ui-monospace,Menlo,monospace}
 #stage button,#stage select,#stage input{background:var(--sea2);border-color:#3d7196;color:#fff}
 :focus-visible{outline:3px solid #ffb400;outline-offset:2px}
 [aria-pressed=true]{background:var(--on)!important;color:var(--onink)!important;border-color:var(--on)!important}
