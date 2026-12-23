@@ -35,7 +35,7 @@ const facUI=(sc,p,f)=>`<label>${L('co.faction')}<select id="${cid(sc,[...p,'fact
 // What a Pandora box or a seer hut gives
 const needsRmg=e=>{const c=Object.keys(e).filter(k=>k!=='rmg'),g=c.length===1&&(c[0]==='experience'||(c[0]==='resources'&&Object.keys(e.resources).join()==='gold'));return !g&&!e.rmg?.nativeCreatures&&(e.rmg?.value==null||e.rmg?.rarity==null)};
 function giftText(e){if(e.rmg?.nativeCreatures)return L('gift.native');const s=L('word.sep'),l=[];if(e.experience)l.push(L('gift.experience')+' '+e.experience);for(const k in e.resources||{})l.push((RN[k]||k)+' '+e.resources[k]);for(const[k]of[['creatures'],['artifacts'],['spells']])for(const x of e[k]||[])l.push(POOL[k]()[1](plain([x.type||x])[0])+(x.amount?' '+x.amount:''));for(const k in e.primarySkills||{})l.push(L('gift.'+k)+' '+e.primarySkills[k]);for(const k in e.secondarySkills||{})l.push(text('skill.',k));for(const k of['mana','morale','luck'])if(e[k])l.push(L('gift.'+k)+' '+e[k]);return e.rewardable?L('gift.advanced'):l.slice(0,4).join(s)+(l.length>4?'…':'')||L('word.none')}
-function giftUI(sc,p,e){const r=e.rmg||{},nat=r.nativeCreatures,pool=k=>POOL[k]();
+function giftUI(sc,p,e){if(e.rewardable)return `<p class="dim">${L('gift.advanced')}</p>`;const r=e.rmg||{},nat=r.nativeCreatures,pool=k=>POOL[k]();
   const adder=k=>{const[G,name]=pool(k);return `<select id="${cid(sc,[...p,k,'add'])}" data-c="${J(sc,[...p,k],'push')}" aria-label="${L('gift.'+k)}">${grouped(G,'',name)}</select>`};
   const list=k=>`<div class="chips">${(e[k]||[]).map((x,i)=>`<button data-ca="${J(sc,[...p,k,i],'del')}" title="${L('word.delete')}">${esc(pool(k)[1](plain([x])[0]))} ✕</button>`).join('')}${adder(k)}</div>`;
   const body=e.rewardable?`<p class="dim">${L('gift.useraw')}</p>`:`<div class="f"><label>${L('gift.mode')}<select id="${cid(sc,[...p,'mode'])}" data-c="${J(sc,p,'mode')}">${opt(words('gift',['fixed','native']),nat?'native':'fixed')}</select></label>${nat?`<label>${L('gift.level')}<select id="${cid(sc,[...p,'lv'])}" data-c="${J(sc,[...p,'rmg','nativeCreatures','level'],'pos')}">${opt({'':L('gift.anylevel'),...Object.fromEntries([1,2,3,4,5,6,7].map(n=>[n,n]))},nat.level||'')}</select></label>${nat.level?`<label>${L('gift.grade')}<select id="${cid(sc,[...p,'gr'])}" data-c="${J(sc,[...p,'rmg','nativeCreatures','kind'],'s')}">${opt({'':L('gift.both'),basic:L('gift.basic'),upgrade:L('gift.upgrade')},nat.kind||'')}</select></label>`:''}`:cnum(sc,[...p,'experience'],L('gift.experience'),e.experience)}</div>`+(nat?'':`
@@ -44,7 +44,7 @@ function giftUI(sc,p,e){const r=e.rmg||{},nat=r.nativeCreatures,pool=k=>POOL[k](
   <h3>${L('gift.artifacts')}</h3>${list('artifacts')}<h3>${L('gift.spells')}</h3>${list('spells')}
   <h3>${L('gift.secondarySkills')}</h3>${Object.entries(e.secondarySkills||{}).map(([k,v])=>`<div class="tr h"><span>${esc(text('skill.',k))}</span><select id="${cid(sc,[...p,'secondarySkills',k])}" data-c="${J(sc,[...p,'secondarySkills',k],'s')}" aria-label="${esc(text('skill.',k))}">${opt(words('rank',['basic','advanced','expert']),v)}</select><button class="x" data-ca="${J(sc,[...p,'secondarySkills',k],'del')}" title="${L('word.delete')}" aria-label="${L('word.delete')}">✕</button></div>`).join('')}${adder('secondarySkills')}
   <h3>${L('gift.hero')}</h3><div class="f four">${['attack','defence','spellpower','knowledge'].map(k=>cnum(sc,[...p,'primarySkills',k],L('gift.'+k),e.primarySkills?.[k],'','i')).join('')}${['mana','morale','luck'].map(k=>cnum(sc,[...p,k],L('gift.'+k),e[k],'','i')).join('')}</div>`);
-  return body+`<h3>${L('gift.odds')}</h3><div class="f">${rmgUI(sc,p,r)}</div>${needsRmg(e)&&!e.rewardable?`<p class="warn">${L('gift.need')}</p>`:''}<h3>${L('gift.where')}</h3>${facs(sc,[...p,'rmg','zoneFactions'],r.zoneFactions)}`}
+  return body+`<h3>${L('gift.odds')}</h3><div class="f">${rmgUI(sc,p,r)}</div>${needsRmg(e)?`<p class="warn">${L('gift.need')}</p>`:''}<h3>${L('gift.where')}</h3>${facs(sc,[...p,'rmg','zoneFactions'],r.zoneFactions)}`}
 
 // requiredObjects and closeObjects as rows: [path inside the set, {count, guard, faction, config}]
 function rowsOf(set){const R=[],row=(p,v)=>R.push([p,typeof v==='object'&&v?v:{count:v}]);for(const[t,v]of Object.entries(set||{}))if(typeof v!=='object'||!v||'count'in v||'config'in v)row([t],v);else for(const[s,w]of Object.entries(v))row([t,s],w);return R}
@@ -69,8 +69,7 @@ function coUI(sc){const o=coOf(sc),key=k=>`co-${sc}-${k}`,len=k=>o[k]?.length||0
     close:[newer18(L('part.close')),rowsOf(o.closeObjects).length,()=>setUI(sc,'closeObjects')],
     scrolls:[newer18(L('part.scrolls')),len('spellScrolls'),()=>(o.spellScrolls||[]).map((e,i)=>box('spellScrolls',i,text('spell.',plain([e.spell])[0]),`<div class="f"><label>${L('co.spell')}<select id="${cid(sc,['spellScrolls',i,'spell'])}" data-c="${J(sc,['spellScrolls',i,'spell'],'s')}">${grouped(POOL.spells()[0],plain([e.spell])[0],POOL.spells()[1])}</select></label>${rmgUI(sc,['spellScrolls',i],e.rmg,[0,30])}</div>`)).join('')+cadd(sc,['spellScrolls'],L('co.addscroll'),{spell:'townPortal'})],
     boxes:[newer18(L('part.boxes')),len('pandoraBoxes'),()=>gifts('pandoraBoxes')],
-    huts:[newer18(L('part.huts')),len('seerHuts'),()=>gifts('seerHuts')],
-    raw:[all(L('part.raw')),0,()=>`<textarea id="${cid(sc,['raw'])}" data-c="${J(sc,[],'json')}" spellcheck="false" aria-label="${L('co.raw')}">${esc(JSON.stringify(o,null,2))}</textarea>`]};
+    huts:[newer18(L('part.huts')),len('seerHuts'),()=>gifts('seerHuts')]};
   const on=P[S.part]?S.part:'bans',TIPS={required:'part.requiredtip',close:'part.closetip',boxes:'part.pooltip',huts:'part.pooltip'};
   return `<div class="t3" role="tablist">${Object.entries(P).map(([k,[t,n]])=>`<button role="tab" id="part-${k}" data-part="${k}"${TIPS[k]?' '+tipOf(L(TIPS[k])):''} aria-selected="${k===on}">${t}${n?`<small>${n}</small>`:''}</button>`).join('')}</div>${P[on][2]()}`}
 
@@ -83,7 +82,6 @@ function replace(o,p,id){const[t,...r]=id.split('/'),s=r.join('/');if(p[0]==='co
 const tidy=v=>typeof v==='object'&&v&&Object.keys(v).join()==='count'?v.count:v;
 function dropRow(o,p){setAt(o,p);if(p.length===3&&!Object.keys(getAt(o,p.slice(0,-1))||{}).length)setAt(o,p.slice(0,-1))}
 function coChange(e){const t=e.target;if(!t.dataset?.c)return false;const[sc,p,ty]=JSON.parse(t.dataset.c),v=t.value;let bad='';
-  if(ty==='json'){let x;try{x=v.trim()?parseLoose(v):{}}catch{}if(!x||typeof x!=='object'||Array.isArray(x)){say(L('gs.badjson'));return true}editCo(sc,o=>{for(const k in o)delete o[k];Object.assign(o,x)});return true}
   editCo(sc,o=>{const n=v.trim()===''||!Number.isFinite(+v)?undefined:Math.round(+v);
     if(ty==='n')setAt(o,p,n===undefined?undefined:Math.max(0,n));else if(ty==='i')setAt(o,p,n||undefined);else if(ty==='s')setAt(o,p,v||undefined);
     else if(ty==='pos'){setAt(o,p,n||undefined);if(!n)setAt(o,[...p.slice(0,-1),'kind'])}
