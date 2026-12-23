@@ -4,11 +4,12 @@
 const coOf=sc=>(sc==='T'?S.T:zs()[rootOf(zs(),S.sel,'customObjectsLikeZone')]).customObjects||{};
 const getAt=(o,p)=>p.reduce((q,k)=>q?.[k],o);
 const J=(...a)=>esc(JSON.stringify(a)),cid=(sc,p)=>'c'+esc([sc,...p].join('-').replace(/[^\w-]/g,'_'));
+const SETNAMES=['requiredObjects','closeObjects'];
 const PRUNE=['rmg','resources','primarySkills','secondarySkills'];
 function setAt(o,p,v){if(v!==undefined){let q=o;p.slice(0,-1).forEach((k,i)=>q=q[k]??=typeof p[i+1]==='number'?[]:{});q[p.at(-1)]=v;return}
   const q=getAt(o,p.slice(0,-1));if(!q)return;delete q[p.at(-1)];if(p.length>1&&PRUNE.includes(p.at(-2))&&!Object.keys(q).length)setAt(o,p.slice(0,-1))}
 // VCMI's format wants the subtypes of one type written alike: all as numbers, or all as {count, ...}
-const alike=o=>{for(const k of['requiredObjects','closeObjects'])for(const v of Object.values(o[k]||{}))if(v&&typeof v==='object'&&!('count'in v)&&!('config'in v)&&Object.values(v).some(x=>x&&typeof x==='object'))for(const s in v)if(typeof v[s]==='number')v[s]={count:v[s]}};
+const alike=o=>{for(const k of SETNAMES)for(const v of Object.values(o[k]||{}))if(v&&typeof v==='object'&&!('count'in v)&&!('config'in v)&&Object.values(v).some(x=>x&&typeof x==='object'))for(const s in v)if(typeof v[s]==='number')v[s]={count:v[s]}};
 function editCo(sc,fn){const t=sc==='T'?S.T:zs()[S.sel],o=clone(coOf(sc));if(fn(o)===false)return;alike(o);if(sc!=='T')own(t,'customObjectsLikeZone');for(const k in o)if(o[k]==null||(typeof o[k]==='object'&&!Object.keys(o[k]).length))delete o[k];if(Object.keys(o).length)t.customObjects=o;else delete t.customObjects;say('');all()}
 
 // Things that can be placed. Ids are "type" or "type/subtype".
@@ -41,7 +42,7 @@ const facUI=(sc,p,f)=>`<label>${L('co.faction')}<select id="${cid(sc,[...p,'fact
 
 // What a Pandora box or a seer hut gives
 const needsRmg=e=>{const c=Object.keys(e).filter(k=>k!=='rmg'),g=c.length===1&&(c[0]==='experience'||(c[0]==='resources'&&Object.keys(e.resources).join()==='gold'));return !g&&!e.rmg?.nativeCreatures&&(e.rmg?.value==null||e.rmg?.rarity==null)};
-function giftText(e){if(e.rmg?.nativeCreatures)return L('gift.native');const s=L('word.sep'),l=[];if(e.experience)l.push(L('gift.experience')+' '+e.experience);for(const k in e.resources||{})l.push((RN[k]||k)+' '+e.resources[k]);for(const[k]of[['creatures'],['artifacts'],['spells']])for(const x of e[k]||[])l.push(POOL[k]()[1](plain([x.type||x])[0])+(x.amount?' '+x.amount:''));for(const k in e.primarySkills||{})l.push(L('gift.'+k)+' '+e.primarySkills[k]);for(const k in e.secondarySkills||{})l.push(text('skill.',k));for(const k of['mana','morale','luck'])if(e[k])l.push(L('gift.'+k)+' '+e[k]);return e.rewardable?L('gift.advanced'):l.slice(0,4).join(s)+(l.length>4?'…':'')||L('word.none')}
+function giftText(e){if(e.rmg?.nativeCreatures)return L('gift.native');const s=L('word.sep'),l=[];if(e.experience)l.push(L('gift.experience')+' '+e.experience);for(const k in e.resources||{})l.push((RN[k]||k)+' '+e.resources[k]);for(const k of['creatures','artifacts','spells'])for(const x of e[k]||[])l.push(POOL[k]()[1](plain([x.type||x])[0])+(x.amount?' '+x.amount:''));for(const k in e.primarySkills||{})l.push(L('gift.'+k)+' '+e.primarySkills[k]);for(const k in e.secondarySkills||{})l.push(text('skill.',k));for(const k of['mana','morale','luck'])if(e[k])l.push(L('gift.'+k)+' '+e[k]);return e.rewardable?L('gift.advanced'):l.slice(0,4).join(s)+(l.length>4?'…':'')||L('word.none')}
 function giftUI(sc,p,e){if(e.rewardable)return `<p class="dim">${L('gift.advanced')}</p>`;const r=e.rmg||{},nat=r.nativeCreatures,pool=k=>POOL[k]();
   const adder=k=>{const[G,name]=pool(k);return `<select id="${cid(sc,[...p,k,'add'])}" data-c="${J(sc,[...p,k],'push')}" aria-label="${L('gift.'+k)}">${grouped(G,'',name)}</select>`};
   const list=k=>`<div class="chips">${(e[k]||[]).map((x,i)=>`<button data-ca="${J(sc,[...p,k,i],'del')}" title="${L('word.delete')}">${esc(pool(k)[1](plain([x])[0]))} ✕</button>`).join('')}${adder(k)}</div>`;
@@ -55,10 +56,10 @@ function giftUI(sc,p,e){if(e.rewardable)return `<p class="dim">${L('gift.advance
 
 // requiredObjects and closeObjects as rows: [path inside the set, {count, guard, faction, config}]
 function rowsOf(set){const R=[],row=(p,v)=>R.push([p,typeof v==='object'&&v?v:{count:v}]);for(const[t,v]of Object.entries(set||{}))if(typeof v!=='object'||!v||'count'in v||'config'in v)row([t],v);else for(const[s,w]of Object.entries(v))row([t,s],w);return R}
-const isGift=(p,v)=>!!v.config,rowName=(p,v)=>isGift(p,v)?`${L(p[0]==='seerHut'?'co.hut':'co.box')} (${giftText(v.config)})`:placeName(p.join('/'));
+const isGift=v=>!!v.config,rowName=(p,v)=>isGift(v)?`${L(p[0]==='seerHut'?'co.hut':'co.box')} (${giftText(v.config)})`:placeName(p.join('/'));
 const newer18=v=>flag('newer',v);
 // Objects that are always placed: requiredObjects anywhere in the zone, closeObjects near its center. Boxes and huts have tabs of their own
-const SETNAMES=['requiredObjects','closeObjects'],placed=(o,gift)=>SETNAMES.flatMap(name=>rowsOf(o[name]).filter(([q,v])=>gift?isGift(q,v)&&(q[0]==='seerHut')===(gift==='seerHut'):!isGift(q,v)).map(([q,v])=>[[name,...q],v]));
+const placed=(o,gift)=>SETNAMES.flatMap(name=>rowsOf(o[name]).filter(([q,v])=>gift?isGift(v)&&(q[0]==='seerHut')===(gift==='seerHut'):!isGift(v)).map(([q,v])=>[[name,...q],v]));
 const amountUI=(sc,p,v)=>cnum(sc,p,L('co.count'),v.count,'','count')+cnum(sc,p,L('word.guard'),v.guard,L('co.byvalue'),'guard');
 // The menu for how something appears. more: the choices before the two that all have
 const placeUI=(sc,p,more={})=>`<div class="f pl"><label>${L('gift.place')}<select id="${cid(sc,[...p,'place'])}" data-c="${J(sc,p,'place')}">${opt({...more,requiredObjects:L('part.required'),closeObjects:L('gift.near')},p[0])}</select></label></div>`;
@@ -90,7 +91,7 @@ function coUI(sc){const o=coOf(sc),key=k=>`co-${sc}-${k}`,len=k=>o[k]?.length||0
     scrolls:[newer18(L('part.scrolls')),len('spellScrolls'),()=>(o.spellScrolls||[]).map((e,i)=>box('spellScrolls',i,text('spell.',plain([e.spell])[0]),`<div class="f"><label>${L('co.spell')}<select id="${cid(sc,['spellScrolls',i,'spell'])}" data-c="${J(sc,['spellScrolls',i,'spell'],'s')}">${grouped(POOL.spells()[0],plain([e.spell])[0],POOL.spells()[1])}</select></label>${rmgUI(sc,['spellScrolls',i],e.rmg,[0,30])}</div>`)).join('')+cadd(sc,['spellScrolls'],L('co.addscroll'),{spell:'townPortal'})],
     boxes:[newer18(L('part.boxes')),len('pandoraBoxes')+placed(o,'box').length,()=>giftsUI(sc,'pandoraBoxes')],
     huts:[newer18(L('part.huts')),len('seerHuts')+placed(o,'seerHut').length,()=>giftsUI(sc,'seerHuts')]};
-  const TIP={bans:'co.banstip',scrolls:'part.scrolltip'},on=P[S.part]?S.part:S.part==='close'?'required':'bans';
+  const TIP={bans:'co.banstip',scrolls:'part.scrolltip'},on=P[S.part]?S.part:'bans';
   return `<div class="t3" role="tablist">${Object.entries(P).map(([k,[t,n]])=>`<button role="tab" id="part-${k}" data-part="${k}"${TIP[k]?' '+tipOf(L(TIP[k])):''} aria-selected="${k===on}">${t}${n?`<small>${n}</small>`:''}</button>`).join('')}</div>${P[on][2]()}`}
 
 // Moves or changes a row of requiredObjects / closeObjects or an entry of commonObjects to another object
@@ -129,6 +130,6 @@ function flipObject(b,t,s){const kin=[...PLACE.obj,...PLACE.dwell].filter(x=>x.s
   if(!Object.keys(set).length)delete b[t];else if(next!==undefined&&WHOLE.has(t)&&kin.every(k=>set[k]===next)&&Object.values(set).every(x=>x===next))b[t]=next}
 function coClick(d){if(d.ct){const[sc,p,v]=JSON.parse(d.ct);if(p[0]==='bannedCategories'){editCo(sc,o=>{o.bannedCategories=flipCategory(plain(o.bannedCategories),v)});return true}editCo(sc,o=>{const l=getAt(o,p)||[],on=plain(l).includes(v),n=on?l.filter(x=>plain([x])[0]!==v):[...l,v];setAt(o,p,n.length?n:undefined)});return true}
   if(!d.ca)return false;const[sc,p,op,v]=JSON.parse(d.ca);askId='';
-  editCo(sc,o=>{if(op==='add'){if(['requiredObjects','closeObjects'].includes(p[0]))setAt(o,p,v);else setAt(o,p,[...(getAt(o,p)||[]),v])}
-    else if(op==='del'){if(typeof p.at(-1)==='number'){const l=getAt(o,p.slice(0,-1));l.splice(p.at(-1),1);if(!l.length)setAt(o,p.slice(0,-1))}else if(['requiredObjects','closeObjects'].includes(p[0])&&p.length<4)dropRow(o,p);else setAt(o,p)}
+  editCo(sc,o=>{if(op==='add'){if(SETNAMES.includes(p[0]))setAt(o,p,v);else setAt(o,p,[...(getAt(o,p)||[]),v])}
+    else if(op==='del'){if(typeof p.at(-1)==='number'){const l=getAt(o,p.slice(0,-1));l.splice(p.at(-1),1);if(!l.length)setAt(o,p.slice(0,-1))}else if(SETNAMES.includes(p[0])&&p.length<4)dropRow(o,p);else setAt(o,p)}
     else flipObject(o[p[0]]??={},p[1],p[2])});return true}

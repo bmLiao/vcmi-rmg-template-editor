@@ -1,10 +1,11 @@
 // Preview generator. Zones, borders, areas and roads follow the chosen map rules: VCMI 1.8 (rules18.js, ported from its source) or the
 // editor's original approximation of VCMI 1.7.5 (layout below). Objects and paths inside the zones are always simplified.
-const TERR={dirt:['dirt',[82,56,8],[57,40,8]],sand:['sand',[222,207,140],[165,158,107]],grass:['grass',[0,92,14],[0,58,6]],snow:['snow',[181,199,198],[140,158,156]],swamp:['swamp',[74,134,107],[33,89,66]],rough:['rough',[132,113,49],[99,81,33]],subterra:['subterra',[132,48,0],[90,8,0]],lava:['lava',[74,73,74],[41,40,41]],
+// Terrains: [open ground, obstacles]
+const TERR={dirt:[[82,56,8],[57,40,8]],sand:[[222,207,140],[165,158,107]],grass:[[0,92,14],[0,58,6]],snow:[[181,199,198],[140,158,156]],swamp:[[74,134,107],[33,89,66]],rough:[[132,113,49],[99,81,33]],subterra:[[132,48,0],[90,8,0]],lava:[[74,73,74],[41,40,41]],
   // From mods, with the colors of their terrains.json. VCMI skips the ones whose mod is missing
-  'hota.highlandsterrain:highlands':['highlands',[84,121,26],[41,106,20]],'hota.wastelandterrain:wasteland':['wasteland',[180,105,39],[164,86,29]],'new-pavilion.dunes-terrain:dunes':['dunes',[228,194,93],[167,142,70]],'asphalt-terrain:asphalt':['asphalt',[63,76,54],[31,34,26]]};
+  'hota.highlandsterrain:highlands':[[84,121,26],[41,106,20]],'hota.wastelandterrain:wasteland':[[180,105,39],[164,86,29]],'new-pavilion.dunes-terrain:dunes':[[228,194,93],[167,142,70]],'asphalt-terrain:asphalt':[[63,76,54],[31,34,26]]};
 const MODLAND=Object.keys(TERR).filter(k=>k.includes(':')),landId=t=>MODLAND.find(k=>k.split(':')[1]===t.split(':').pop())||t;
-const RES={wood:['wood','#8a5a2b'],ore:['ore','#6f757b'],mercury:['mercury','#e3eef5'],sulfur:['sulfur','#f2d21b'],crystal:['crystal','#e2453c'],gems:['gems','#38c172'],gold:['gold','#ffb400']};
+const RES={wood:'#8a5a2b',ore:'#6f757b',mercury:'#e3eef5',sulfur:'#f2d21b',crystal:'#e2453c',gems:'#38c172',gold:'#ffb400'};
 // Factions and the terrain their towns stand on
 const NATIVE={castle:'grass',rampart:'grass',tower:'snow',inferno:'lava',necropolis:'dirt',dungeon:'subterra',stronghold:'rough',fortress:'swamp',conflux:'grass'},BELOW=['inferno','necropolis','dungeon'];
 // Zone fields that each "same as zone N" link copies
@@ -65,21 +66,21 @@ function generate(T,o){const Z=resolve(T),ids=new Set(Z.map(z=>z.id)),C=(T.conne
   Z.forEach((z,i)=>out.lv[z.id]=L[i]);
   const roads=old?null:roads18(Z,C,rng(o.seed+'road18')),tiles=old?null:own18||Array.from({length:o.levels},(_,l)=>{const me=Z.map((_,i)=>i).filter(i=>L[i]===l);return me.length?tiles18(me,Z,P,R,o,G,T.penroseTileScale??1,rng(o.seed+'tile18'+l)):null});
   if(!old&&!own18){if(layoutCache.size>200)layoutCache.clear();layoutCache.set(key,{P,R,L,own:tiles})}
-  for(let l=0;l<o.levels;l++){const me=Z.map((_,i)=>i).filter(i=>L[i]===l),own=new Int16Array(G*G).fill(-1),nb=new Int16Array(G*G).fill(-1),bd=new Float32Array(G*G).fill(1),water=new Uint8Array(G*G),block=new Uint8Array(G*G),road=new Uint8Array(G*G),cost=new Float32Array(G*G);
+  for(let l=0;l<o.levels;l++){const me=Z.map((_,i)=>i).filter(i=>L[i]===l),own=new Int16Array(G*G).fill(-1),bd=new Float32Array(G*G).fill(1),water=new Uint8Array(G*G),block=new Uint8Array(G*G),road=new Uint8Array(G*G),cost=new Float32Array(G*G);
     const lev={own,water,block,road,center:{}};out.levels.push(lev);if(!me.length){block.fill(1);continue}
     const n1=noise(o.seed+'wx'+l,9),n2=noise(o.seed+'wy'+l,9),n3=noise(o.seed+'ob'+l,26),n4=noise(o.seed+'rd'+l,18),n5=noise(o.seed+'sea'+l,12),W={};me.forEach(i=>W[i]=R[i]**2);
     const at=(x,y)=>{let a=-1,b=-1,ca=1e9,cb=1e9;for(const i of me){const c=(x-P[i][0])**2+(y-P[i][1])**2-W[i];if(c<ca){cb=ca;b=a;ca=c;a=i}else if(c<cb){cb=c;b=i}}return[a,b,cb-ca]};
     const edge=old?null:border(tiles[l]);
     const q=40;if(old)for(let t=0;t<30;t++){const A={};me.forEach(i=>A[i]=0);for(let y=0;y<q;y++)for(let x=0;x<q;x++)A[at((x+.5)/q,(y+.5)/q)[0]]+=1/q/q;me.forEach(i=>W[i]+=(Math.PI*R[i]**2-A[i])*.25)}
     const sea=o.water!=='none'&&l===0,isl=o.water==='islands';
-    for(let y=0;y<G;y++)for(let x=0;x<G;x++){const k=y*G+x,u=(x+.5)/G,v=(y+.5)/G,wx=u+(n1(u,v)-.5)*.13,wy=v+(n2(u,v)-.5)*.13,[a,b,m]=old?at(wx,wy):[tiles[l][k],edge.nb[k],0];own[k]=a;nb[k]=b;
+    for(let y=0;y<G;y++)for(let x=0;x<G;x++){const k=y*G+x,u=(x+.5)/G,v=(y+.5)/G,wx=u+(n1(u,v)-.5)*.13,wy=v+(n2(u,v)-.5)*.13,[a,b,m]=old?at(wx,wy):[tiles[l][k],edge.nb[k],0];own[k]=a;
       const d=b<0?1:!old?edge.d[k]:m/(2*Math.hypot(P[a][0]-P[b][0],P[a][1]-P[b][1])+1e-6);bd[k]=d;const e=Math.min(u,v,1-u,1-v),sc=Math.min(1,R[a]*5),w=(n5(u,v)-.5)*sc;
       if(sea&&(e+w*.07<(isl?.05:.035)*sc||(b>=0&&(isl||!LK(a,b))&&d+w*.05<(isl?.032:.022)*sc)))water[k]=1;
       const wide=b>=0&&LK(a,b)==='wide',z=Z[a],ob=n3(u,v);
       if(!water[k]&&(z.type==='sealed'||(!wide&&d<.55/o.size+.006)||ob>(z.type==='junction'?.36:.66)))block[k]=1;
       cost[k]=1+n4(u,v)*5+(d<.02?14:0)+(water[k]?60:0);if(!water[k])out.area[z.id]=(out.area[z.id]||0)+tile*tile}
     for(const i of me){let sx=0,sy=0,n=0;for(let k=0;k<G*G;k++)if(own[k]===i&&!water[k]){sx+=k%G;sy+=k/G|0;n++}if(!n)continue;sx/=n;sy/=n;let b=1e9,c=-1;for(let k=0;k<G*G;k++)if(own[k]===i&&!water[k]){const d=(k%G-sx)**2+((k/G|0)-sy)**2;if(d<b){b=d;c=k}}lev.center[i]=c;lev['p'+i]=dijkstra(own,i,c,cost)}
-    lev.nb=nb;lev.bd=bd}
+    lev.bd=bd}
   const open=(l,k,r)=>{const v=out.levels[l],x=k%G,y=k/G|0;for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const X=x+i,Y=y+j;if(X>=0&&Y>=0&&X<G&&Y<G&&Math.hypot(i,j)<=r+.3)v.block[Y*G+X]=0}};
   const w=per>2?1:per>1?1:0;
   const walk=(i,k,rd)=>{const v=out.levels[L[i]],p=v['p'+i];let g=0;while(k>=0&&g++<4000){if(Z[i].type!=='sealed')open(L[i],k,w);if(rd&&!v.water[k])v.road[k]=1;k=p[k]}};
@@ -95,7 +96,7 @@ function generate(T,o){const Z=resolve(T),ids=new Set(Z.map(z=>z.id)),C=(T.conne
   const crowd=(l,k)=>{const x=k%G,y=k/G|0;let p=0;for(const i in out.levels[l].center){const c=out.levels[l].center[i];if(c!=null)p+=Math.max(0,11-Math.hypot(c%G-x,(c/G|0)-y))*8}for(const g of out.gates)for(const q of g.at)if(q[0]===l)p+=Math.max(0,10-Math.hypot(q[1]-x,q[2]-y))*8;return p};
   const calm=(i,r)=>{let b=1e9,f=0;for(let t=0;t<12;t++){const k=spot(i,r),p=crowd(L[i],k);if(p<b){b=p;f=k}if(!p)break}return f};
   const gi={weak:1,normal:2,strong:3}[o.mon]||2;
-  for(const c of C){if(!pathType(c))continue;const a=ix[c.a],b=ix[c.b],g={c,i:c.i,a:c.a,b:c.b,guard:+c.guard||0,power:guardPower(+c.guard||0,gi)},rd=old?c.road!=='false'&&c.road!==false:roads.has(c),va=out.levels[L[a]],vb=out.levels[L[b]];
+  for(const c of C){if(!pathType(c))continue;const a=ix[c.a],b=ix[c.b],g={i:c.i,a:c.a,b:c.b,guard:+c.guard||0,power:guardPower(+c.guard||0,gi)},rd=old?c.road!=='false'&&c.road!==false:roads.has(c),va=out.levels[L[a]],vb=out.levels[L[b]];
     if(va.center[a]==null||vb.center[b]==null)continue;
     if(!['forcePortal','oneWay'].includes(c.type)&&a!==b){
       if(L[a]===L[b]){let best=1e9,A=-1,B=-1,wet=0;const mx=(va.center[a]%G+va.center[b]%G)/2,my=((va.center[a]/G|0)+(va.center[b]/G|0))/2;
@@ -118,7 +119,7 @@ function generate(T,o){const Z=resolve(T),ids=new Set(Z.map(z=>z.id)),C=(T.conne
     return facs[i]=+z.nt.castles||+z.nt.towns||R1[i]()>=.25?one(i,f):'neutral'};
   const ground=(i,seen=[])=>{if(terr[i])return terr[i];const z=Z[i],low=L[i]===1,f=fac(i,seen);let t;if(z.match&&f!=='neutral')t=NATIVE[f]||'dirt';else{let p=z.terr.filter(t=>TERR[t]);if(!p.length)p=(low?['subterra','lava']:o.mods?[...facT,...MODLAND]:facT).filter(t=>!z.ban.includes(t));t=p.length?one(i,p):'dirt'}
     return terr[i]=low?(['subterra','lava'].includes(t)?t:'subterra'):t==='subterra'?'dirt':t};
-  out.terr=Z.map((_,i)=>ground(i));out.fac=facs;
+  out.terr=Z.map((_,i)=>ground(i));
   return out}
 function parseLoose(s){let o='',i=0;while(i<s.length){const c=s[i];if(c==='"'){let j=i+1;while(j<s.length&&s[j]!=='"')j+=s[j]==='\\'?2:1;o+=s.slice(i,j+1);i=j+1}else if(c==='/'&&s[i+1]==='/'){while(i<s.length&&s[i]!=='\n')i++}else if(c==='/'&&s[i+1]==='*'){i=s.indexOf('*/',i);i=i<0?s.length:i+2}else if(c===','){let j=i+1;for(;;){while(/\s/.test(s[j]||''))j++;if(s[j]==='/'&&s[j+1]==='/'){while(j<s.length&&s[j]!=='\n')j++}else if(s[j]==='/'&&s[j+1]==='*'){const e=s.indexOf('*/',j);j=e<0?s.length:e+2}else break}if(s[j]!=='}'&&s[j]!==']')o+=',';i++}else{o+=c;i++}}return JSON.parse(o)}
 function parseSize(s){if(!s)return null;s=String(s).toLowerCase();let m=s.match(/^(\w+?)(\+u)?$/);if(m&&SIZES[m[1]])return{n:SIZES[m[1]],l:m[2]?2:1};m=s.match(/^(\d+)x(\d+)(?:x(\d+))?$/);return m?{n:Math.round(Math.sqrt(m[1]*m[2])),l:m[3]?Math.max(1,+m[3]):1}:null}
