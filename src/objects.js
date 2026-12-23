@@ -29,7 +29,10 @@ const facs=(sc,p,on)=>popUI(cid(sc,p),L('co.faction'),L('co.faction'),plain(on).
 // Without a value or rarity, VCMI 1.8 takes the default of the object, also for 0; VCMI 1.7.5 reads 0. d: the defaults, both: 1.7.5 knows this list too
 const rmgUI=(sc,p,r={},d=[],both=false)=>['value','rarity'].map((k,i)=>cnum(sc,[...p,'rmg',k],`<span class="tt" ${tipOf(L(both?'co.empty':'co.empty18',{n:d[i]||L('word.default')}))}>${L('co.'+k)}</span>`,r[k],both?'':L('word.default'))).join('')+cnum(sc,[...p,'rmg','zoneLimit'],L('co.limit'),r.zoneLimit,L('co.nolimit'));
 const fold=(key,lab,n,body)=>`<details data-open="${key}"${open.has(key)?' open':''}><summary>${lab}<small>${n||''}</small></summary>${open.has(key)?body():''}</details>`;
-const pickPlace=(sc,p,i,kinds)=>{const k=kindOf(i);return `<label>${L('co.kind')}<select id="${cid(sc,[...p,'kind'])}" data-c="${J(sc,p,'kind')}">${opt(Object.fromEntries([...kinds,'mod'].map(x=>[x,L('co.k.'+x)])),k)}</select></label><label>${L(k==='mod'?'co.itemid':'co.item')}${k==='mod'?`<input id="${cid(sc,[...p,'item'])}" data-c="${J(sc,p,'item')}" value="${esc(i)}" placeholder="mod:object/type">`:`<select id="${cid(sc,[...p,'item'])}" data-c="${J(sc,p,'item')}">${grouped(groupsOf(k),i,placeName)}</select>`}</label>${k==='mod'?`<p class="care">${L('co.modnote')}</p>`:''}`};
+// The entry whose mod object ID is still being asked for. The template keeps the previous object until an ID is entered
+let askId='';
+const askKey=(sc,p)=>JSON.stringify([S.name,S.sel,sc,p]);
+const pickPlace=(sc,p,i,kinds)=>{const ask=askId===askKey(sc,p),k=ask?'mod':kindOf(i);return `<label>${L('co.kind')}<select id="${cid(sc,[...p,'kind'])}" data-c="${J(sc,p,'kind')}">${opt(Object.fromEntries([...kinds,'mod'].map(x=>[x,L('co.k.'+x)])),k)}</select></label><label${k==='mod'?' '+tipOf(L('co.idtip')):''}>${L(k==='mod'?'co.itemid':'co.item')}${k==='mod'?`<input id="${cid(sc,[...p,'item'])}" data-c="${J(sc,p,'item')}" value="${ask?'':esc(i)}">`:`<select id="${cid(sc,[...p,'item'])}" data-c="${J(sc,p,'item')}">${grouped(groupsOf(k),i,placeName)}</select>`}</label>${k==='mod'?`<p class="care">${L('co.modnote')}</p>`:''}`};
 const facUI=(sc,p,f)=>`<label>${L('co.faction')}<select id="${cid(sc,[...p,'faction'])}" data-c="${J(sc,[...p,'faction'],'s')}">${opt({'':L('co.zonefac'),...FN},plain([f||''])[0])}</select></label>`;
 
 // What a Pandora box or a seer hut gives
@@ -94,11 +97,14 @@ const tidy=v=>typeof v==='object'&&v&&Object.keys(v).join()==='count'?v.count:v;
 function dropRow(o,p){setAt(o,p);if(p.length===3&&!Object.keys(getAt(o,p.slice(0,-1))||{}).length)setAt(o,p.slice(0,-1))}
 function coChange(e){const t=e.target;if(!t.dataset?.c)return false;const[sc,p,ty]=JSON.parse(t.dataset.c),v=t.value;let bad='';
   if(ty==='place'||ty==='near'){let q;editCo(sc,o=>{q=movePlace(o,p,ty==='near'?(t.checked?'closeObjects':'requiredObjects'):v);if(q&&open.delete(giftKey(sc,p)))open.add(giftKey(sc,q));return !!q});if(q)$(cid(sc,[...q,ty]))?.focus();else{panel();say(L('co.exists'))}return true}
+  if(ty==='kind'){const e=p[0]==='commonObjects'?getAt(coOf(sc),p):null,was=e?plain([e.type])[0]+(e.subtype?'/'+e.subtype:''):p.slice(1).join('/'),asked=askId===askKey(sc,p);
+    if(v==='mod'){askId=askKey(sc,p);panel();$(cid(sc,[...p,'item']))?.focus();return true}
+    askId='';if(asked&&v===kindOf(was)){panel();return true}}
   editCo(sc,o=>{const n=v.trim()===''||!Number.isFinite(+v)?undefined:Math.round(+v);
     if(ty==='n')setAt(o,p,n===undefined?undefined:Math.max(0,n));else if(ty==='i')setAt(o,p,n||undefined);else if(ty==='s')setAt(o,p,v||undefined);
     else if(ty==='pos'){setAt(o,p,n||undefined);if(!n)setAt(o,[...p.slice(0,-1),'kind'])}
     else if(['count','guard','faction'].includes(ty)){const w=getAt(o,p),x=typeof w==='object'?{...w}:{count:w};if(ty==='faction'){if(v)x.faction=v;else delete x.faction}else if(ty==='count')x.count=Math.max(0,n??0);else if(n===undefined)delete x.guard;else x.guard=Math.max(0,n);setAt(o,p,tidy(x))}
-    else if(ty==='kind'||ty==='item'){let id=v.trim();if(ty==='kind'){const used=p[0]==='commonObjects'?[]:rowsOf(o[p[0]]).map(r=>r[0].join('/'));id=v==='mod'?'mod:object':PLACE[v].find(x=>!used.includes(x)&&!WHOLE.has(x)&&!(x.includes('/')&&typeof o[p[0]][x.split('/')[0]]==='number'))}if(!id){bad='co.needid';return false}const r=replace(o,p,id);if(r===null)bad='co.exists';return !!r}
+    else if(ty==='kind'||ty==='item'){let id=v.trim();if(ty==='kind'){const used=p[0]==='commonObjects'?[]:rowsOf(o[p[0]]).map(r=>r[0].join('/'));id=PLACE[v].find(x=>!used.includes(x)&&!WHOLE.has(x)&&!(x.includes('/')&&typeof o[p[0]][x.split('/')[0]]==='number'))}if(!id){bad='co.needid';return false}const r=replace(o,p,id);if(r===null)bad='co.exists';else askId='';return !!r}
     else if(ty==='push'){if(!v)return false;const k=p.at(-1);if(k==='secondarySkills')setAt(o,[...p,v],'basic');else{const l=getAt(o,p)||[];if(k!=='creatures'&&plain(l).includes(v))return false;setAt(o,p,[...l,k==='creatures'?{type:v,amount:1}:v])}}
     else if(ty==='mode'){const x=getAt(o,p),{value,rarity,nativeCreatures,...r}=x.rmg||{};setAt(o,p,v==='native'?{rmg:{...r,nativeCreatures:{level:1}}}:{experience:5000,...(Object.keys(r).length?{rmg:r}:{})})}});
   if(bad){panel();say(L(bad))}return true}
@@ -111,7 +117,7 @@ function flipObject(b,t,s){const kin=[...PLACE.obj,...PLACE.dwell].filter(x=>x.s
   const set=b[t]=typeof v==='boolean'?Object.fromEntries(kin.map(k=>[k,v])):{...v};if(next===undefined)delete set[s];else set[s]=next;
   if(!Object.keys(set).length)delete b[t];else if(next!==undefined&&WHOLE.has(t)&&kin.every(k=>set[k]===next)&&Object.values(set).every(x=>x===next))b[t]=next}
 function coClick(d){if(d.ct){const[sc,p,v]=JSON.parse(d.ct);if(p[0]==='bannedCategories'){editCo(sc,o=>{o.bannedCategories=flipCategory(plain(o.bannedCategories),v)});return true}editCo(sc,o=>{const l=getAt(o,p)||[],on=plain(l).includes(v),n=on?l.filter(x=>plain([x])[0]!==v):[...l,v];setAt(o,p,n.length?n:undefined)});return true}
-  if(!d.ca)return false;const[sc,p,op,v]=JSON.parse(d.ca);
+  if(!d.ca)return false;const[sc,p,op,v]=JSON.parse(d.ca);askId='';
   editCo(sc,o=>{if(op==='add'){if(['requiredObjects','closeObjects'].includes(p[0]))setAt(o,p,v);else setAt(o,p,[...(getAt(o,p)||[]),v])}
     else if(op==='del'){if(typeof p.at(-1)==='number'){const l=getAt(o,p.slice(0,-1));l.splice(p.at(-1),1);if(!l.length)setAt(o,p.slice(0,-1))}else if(['requiredObjects','closeObjects'].includes(p[0])&&p.length<4)dropRow(o,p);else setAt(o,p)}
     else flipObject(o[p[0]]??={},p[1],p[2])});return true}

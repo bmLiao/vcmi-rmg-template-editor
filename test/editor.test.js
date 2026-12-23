@@ -212,10 +212,10 @@ test('scripts in the page have no syntax errors', () => {
 test('object settings write to the template', () => {
 	const T = { zones: { 1: {} } };
 	const page = vm.createContext({ S: { T, sel: '1' }, zs: () => T.zones, rootOf, clone: v => JSON.parse(JSON.stringify(v)), plain: l => [l ?? []].flat(), own() {}, say() {}, all() {}, panel() {},
-		PLACE: { obj: ['obelisk', 'mine', 'mine/a', 'mine/b', 'mine/c'], dwell: [] }, WHOLE: new Set(['mine']),
+		PLACE: { obj: ['obelisk', 'mine', 'mine/a', 'mine/b', 'mine/c'], dwell: [] }, WHOLE: new Set(['mine']), DEF: {},
 		esc: String, $: () => null, open: new Set(), L: k => k });
 	const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'objects.js'), 'utf8');
-	const code = ['const J=', 'const PRUNE=', 'const tidy=', 'const SETNAMES=', 'const giftKey=', 'function movePlace(', 'function coChange(', 'const coOf=', 'const getAt=', 'function setAt(', 'function editCo(', 'function dropRow(', 'const CATS=', 'function flipCategory(', 'function flipObject(', 'function coClick('].map(s => {
+	const code = ['const J=', 'const PRUNE=', 'const tidy=', 'const SETNAMES=', 'const giftKey=', 'function movePlace(', 'function coChange(', 'const kindOf=', 'let askId=', 'const askKey=', 'function rowsOf(', 'function replace(', 'const coOf=', 'const getAt=', 'function setAt(', 'function editCo(', 'function dropRow(', 'const CATS=', 'function flipCategory(', 'function flipObject(', 'function coClick('].map(s => {
 		const from = src.indexOf('\n' + s) + 1, next = src.slice(from).search(/\n(?=const |function |\/\/|\n)/);
 		assert.ok(from > 0, s);
 		return next < 0 ? src.slice(from) : src.slice(from, from + next);
@@ -254,6 +254,14 @@ test('object settings write to the template', () => {
 	click({ ca: ['Z', ['requiredObjects', 'mine', 'a'], 'add', 2] }); change(['requiredObjects', 'mine', 'a'], 'near', true); assert.deepStrictEqual(now(), { closeObjects: { mine: { a: 2 } } });
 	click({ ca: ['Z', ['requiredObjects', 'mine', 'a'], 'add', 1] }); change(['requiredObjects', 'mine', 'a'], 'near', true); assert.deepStrictEqual(now(), { closeObjects: { mine: { a: 2 } }, requiredObjects: { mine: { a: 1 } } });
 	click({ ca: ['Z', ['requiredObjects', 'mine', 'a'], 'del'] }); click({ ca: ['Z', ['closeObjects', 'mine', 'a'], 'del'] }); assert.strictEqual(now(), null);
+	// Choosing a mod object changes nothing until an ID is entered
+	const at = ['requiredObjects', 'obelisk'], first = { requiredObjects: { obelisk: 2 } };
+	click({ ca: ['Z', at, 'add', 2] });
+	change(at, 'kind', 'mod'); assert.deepStrictEqual(now(), first);
+	change(at, 'item', ' '); assert.deepStrictEqual(now(), first);
+	change(at, 'kind', 'obj'); assert.deepStrictEqual(now(), first);
+	change(at, 'kind', 'mod'); change(at, 'item', 'my:thing/big'); assert.deepStrictEqual(now(), { requiredObjects: { 'my:thing': { big: 2 } } });
+	click({ ca: ['Z', ['requiredObjects', 'my:thing', 'big'], 'del'] }); assert.strictEqual(now(), null);
 	click({ ca: ['Z', ['commonObjects'], 'add', { type: 'dragonUtopia' }] }); assert.deepStrictEqual(now(), { commonObjects: [{ type: 'dragonUtopia' }] });
 	click({ ca: ['Z', ['commonObjects', 0], 'del'] }); assert.strictEqual(now(), null);
 });
