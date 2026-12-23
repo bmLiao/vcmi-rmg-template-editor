@@ -223,7 +223,7 @@ test('object settings write to the template', () => {
 		PLACE: { obj: ['obelisk', 'mine', 'mine/a', 'mine/b', 'mine/c'], dwell: [] }, WHOLE: new Set(['mine']), DEF: {},
 		esc: String, $: () => null, open: new Set(), L: k => k, WET });
 	const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'objects.js'), 'utf8');
-	const code = ['const J=', 'const PRUNE=', 'const tidy=', 'const SETNAMES=', 'const giftKey=', 'function movePlace(', 'const barred=', 'const CAP=', 'function coChange(', 'const kindOf=', 'let askId=', 'const askKey=', 'function rowsOf(', 'function replace(', 'const coOf=', 'const getAt=', 'function setAt(', 'const alike=', 'function editCo(', 'function dropRow(', 'const CATS=', 'function flipCategory(', 'function flipObject(', 'function coClick('].map(s => {
+	const code = ['const J=', 'const PRUNE=', 'const whole=', 'const tidy=', 'const SETNAMES=', 'const giftKey=', 'function movePlace(', 'const barred=', 'const CAP=', 'function coChange(', 'const kindOf=', 'let askId=', 'const askKey=', 'function rowsOf(', 'function replace(', 'const coOf=', 'const getAt=', 'function setAt(', 'const alike=', 'function editCo(', 'function dropRow(', 'const CATS=', 'function flipCategory(', 'function flipObject(', 'function coClick('].map(s => {
 		const from = src.indexOf('\n' + s) + 1, next = src.slice(from).search(/\n(?=const |function |\/\/|\n)/);
 		assert.ok(from > 0, s);
 		return next < 0 ? src.slice(from) : src.slice(from, from + next);
@@ -266,6 +266,15 @@ test('object settings write to the template', () => {
 	click({ ca: ['Z', ['requiredObjects', 'mine', 'a'], 'add', 1] }); change(['requiredObjects', 'mine', 'a'], 'guard', '500'); click({ ca: ['Z', ['requiredObjects', 'mine', 'b'], 'add', 3] });
 	assert.deepStrictEqual(now(), { requiredObjects: { mine: { a: { count: 1, guard: 500 }, b: { count: 3 } } } });
 	click({ ca: ['Z', ['requiredObjects', 'mine', 'a'], 'del'] }); click({ ca: ['Z', ['requiredObjects', 'mine', 'b'], 'del'] }); assert.strictEqual(now(), null);
+	// From every kind of an object to one of them and back, also with a guard
+	const row = ['requiredObjects', 'mine'], one = [...row, 'a'];
+	click({ ca: ['Z', row, 'add', 2] }); change(row, 'item', 'mine/a'); assert.deepStrictEqual(now(), { requiredObjects: { mine: { a: 2 } } });
+	change(one, 'item', 'mine'); assert.deepStrictEqual(now(), { requiredObjects: { mine: 2 } });
+	change(row, 'guard', '500'); change(row, 'item', 'mine/a'); assert.deepStrictEqual(now(), { requiredObjects: { mine: { a: { count: 2, guard: 500 } } } });
+	// Another category starts with an object that the list has room for, not with one of a kind that is there as a whole
+	change(one, 'item', 'mine'); click({ ca: ['Z', ['requiredObjects', 'obelisk'], 'add', 1] }); page.PLACE.dwell.push('mine/b', 'den');
+	change(['requiredObjects', 'obelisk'], 'kind', 'dwell'); page.PLACE.dwell.length = 0; assert.deepStrictEqual(now(), { requiredObjects: { mine: { count: 2, guard: 500 }, den: 1 } });
+	click({ ca: ['Z', ['requiredObjects', 'den'], 'del'] }); click({ ca: ['Z', row, 'del'] }); assert.strictEqual(now(), null);
 	// Choosing a mod object changes nothing until an ID is entered
 	const at = ['requiredObjects', 'obelisk'], first = { requiredObjects: { obelisk: 2 } };
 	click({ ca: ['Z', at, 'add', 2] });
