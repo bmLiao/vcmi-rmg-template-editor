@@ -311,7 +311,7 @@ function paint(cv,m,l,big){if(!m.levels[l])l=0;const w=cv.clientWidth||cv.width|
     const portal=g.kind==='portal'||g.kind==='oneway';x.fillStyle=portal?'#9a35e0':g.kind==='stairs'?'#ffa04d':g.kind==='sea'?'#7fd4ff':'#ff4b3e';x.beginPath();if(g.kind==='pass'){x.moveTo(a,b-z*1.1);x.lineTo(a+z,b+z*.8);x.lineTo(a-z,b+z*.8);x.closePath()}else x.arc(a,b,portal?z*1.4:z,0,7);x.fill();x.stroke();
     // Portals are drawn as a swirl
     if(portal){x.beginPath();for(let k=0;k<=30;k++){const t=k/30*4*Math.PI,q=z*1.08*k/30;x.lineTo(a+q*Math.cos(t),b+q*Math.sin(t))}x.strokeStyle='#fff';x.lineWidth=1.7*r;x.stroke()}
-    if(sh.guard&&g.kind!=='sea'&&!mini&&m.gates.length<=30&&(n===0||g.at[0][0]!==g.at[1]?.[0]))lab(g.guard>=1000?+(g.guard/1000).toFixed(1)+'k':g.guard,a,b,8*r,12,'#ffab9c')}));
+    if(sh.guard&&g.kind!=='sea'&&!mini&&(n===0||g.at[0][0]!==g.at[1]?.[0]))lab(g.guard>=1000?+(g.guard/1000).toFixed(1)+'k':g.guard,a,b,8*r,12,'#ffab9c')}));
   if(sh.id)m.Z.forEach((z,i)=>{const c=m.levels[l].center[i];if(m.lv[z.id]!==l||c==null||!seen(PX(c%G+.5),PY((c/G|0)+.5)))return;labs.unshift([z.id,PX(c%G+.5),PY((c/G|0)+.5),s*.9+r,z.id===S.sel?15:13,z.id===S.sel?'#14212b':'#fff',z.id===S.sel?'#ffe14d':'#0a3a5c'])});put()}
 // Guarded land passages belong to the guards, every other link to the gates
 const gateOn=g=>S.show[g.kind==='pass'?'guard':'way'];
@@ -599,12 +599,13 @@ for(const t of['pointerup','pointercancel'])document.addEventListener(t,()=>{if(
 // After a click on the map, until a click elsewhere, the wheel zooms one step at a time and keeps the cell under the pointer in place. Ctrl and the wheel still zoom the page.
 let wheelAt=0;document.addEventListener('pointerdown',e=>$('mapbox').classList.toggle('live',$('mapbox').contains(e.target)),true);$('map').addEventListener('wheel',e=>{if(e.ctrlKey||!e.deltaY||mini||!$('mapbox').classList.contains('live'))return;e.preventDefault();if(e.timeStamp-wheelAt<120)return;const k=ZOOM[ZOOM.indexOf(V.k)+(e.deltaY<0?1:-1)];if(!k||drag)return;wheelAt=e.timeStamp;const[x,y]=cellAt(e),q=V.k/k;look(k,x-(x-V.x)*q,y-(y-V.y)*q);showTip(e)},{passive:false});
 // A click selects the zone. Dragging moves the zoomed map.
-// Touch has no hover: a tap selects the zone and shows its details, a long press only shows them. Neither zooms.
-let drag=null,moved=false,touch=false,press=0;
+// Touch has no hover: a tap selects the zone and shows its details, a long press only shows them, and they follow the finger until it is lifted, like a pointer. Neither zooms.
+let drag=null,moved=false,touch=false,held=false,press=0;
+$('map').addEventListener('touchmove',e=>{if(held)e.preventDefault()},{passive:false});
 $('map').addEventListener('click',e=>{if(moved){moved=false;return}const z=zoneAt(e);if(z){S.sel=z.id;if(S.tab!=='conn')S.tab='zone';all()}if(touch)showTip(e)});
-$('map').addEventListener('pointerdown',e=>{moved=false;touch=e.pointerType==='touch';clearTimeout(press);if(touch&&e.isPrimary)press=setTimeout(()=>{moved=true;drag=null;showTip(e)},450);if(V.k>1&&e.button===0)drag={id:e.pointerId,x:e.clientX,y:e.clientY,vx:V.x,vy:V.y}});
-$('map').addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!moved&&Math.hypot(dx,dy)<5)return;if(!moved){moved=true;clearTimeout(press);try{$('map').setPointerCapture(e.pointerId)}catch{}}const f=G/V.k/($('map').getBoundingClientRect().width-6);look(V.k,drag.vx-dx*f,drag.vy-dy*f)});
-for(const t of['pointerup','pointercancel'])document.addEventListener(t,()=>{drag=null;clearTimeout(press)});
+$('map').addEventListener('pointerdown',e=>{moved=false;touch=e.pointerType==='touch';clearTimeout(press);if(touch&&e.isPrimary)press=setTimeout(()=>{held=moved=true;drag=null;showTip(e)},450);if(V.k>1&&e.button===0)drag={id:e.pointerId,x:e.clientX,y:e.clientY,vx:V.x,vy:V.y}});
+$('map').addEventListener('pointermove',e=>{if(held){showTip(e);return}if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!moved&&Math.hypot(dx,dy)<5)return;if(!moved){moved=true;clearTimeout(press);try{$('map').setPointerCapture(e.pointerId)}catch{}}const f=G/V.k/($('map').getBoundingClientRect().width-6);look(V.k,drag.vx-dx*f,drag.vy-dy*f)});
+for(const t of['pointerup','pointercancel'])document.addEventListener(t,()=>{drag=null;held=false;clearTimeout(press)});
 $('map').addEventListener('contextmenu',e=>{if(touch)e.preventDefault()});
 document.addEventListener('pointerdown',e=>{if(e.target!==$('map'))$('tip').style.display='none'});
 const fmt=n=>Math.round(n).toLocaleString('en-US');
