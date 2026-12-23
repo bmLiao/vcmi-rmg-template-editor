@@ -48,6 +48,7 @@ To work offline, download `dist/index.html` and open it in a browser.
 
 - Objects has its own tabs for bans, frequency, objects that are always placed and so on. The number is how many entries are set.
 - Settings with many choices (terrain, factions, bans) show the current choice on a button and open in a window. Every click applies at once; close it with Done, Esc or a click beside it.
+- With an empty value or rarity under frequency, VCMI 1.8 uses the default of the object and VCMI 1.7.5 uses 0. A new entry starts with the defaults filled in.
 - An entry for all changes the entries it covers as well. Click one of them afterwards and the others stay as they are.
 - Ban lists show one group at a time. Changed lists the entries you set, and a search looks through every group.
 - Add in the zone tab copies the zone you are editing, with the same connections. A start zone gets the next free player. When the zone is empty (no connections, towns, mines or treasure), a default treasure zone is added instead.
