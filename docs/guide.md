@@ -121,7 +121,7 @@ Select Choose folder in General → Basics. Choose a folder that holds template 
 | Light red number | Guard strength, for example 7k is 7,000. Hidden when Guards is off |
 | Red triangle | Guarded passage by land |
 | Orange circle | Underground passage |
-| Blue circle | Sea route. VCMI places boats or shipyards here and does not use the guard value of the connection |
+| Blue circle | Sea route. VCMI places boats or shipyards here and the guard of the connection has no effect |
 | Purple swirl | Portal, one at each end |
 | Short white line | Wide passage without guards |
 | Diamond | Mine; the color shows the resource |
