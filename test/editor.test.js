@@ -207,3 +207,25 @@ test('scripts in the page have no syntax errors', () => {
 	assert.ok(scripts.length);
 	for (const [, code] of scripts) new vm.Script(code);
 });
+
+// The object settings run against stand-ins for the page, so a call to a function that is gone fails here
+test('object settings write to the template', () => {
+	const T = { zones: { 1: {} } };
+	const page = vm.createContext({ S: { T, sel: '1' }, zs: () => T.zones, rootOf, clone: v => JSON.parse(JSON.stringify(v)), plain: l => [l ?? []].flat(), own() {}, say() {}, all() {}, panel() {} });
+	const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'objects.js'), 'utf8');
+	const code = ['const coOf=', 'const getAt=', 'function setAt(', 'function editCo(', 'function dropRow(', 'function coClick('].map(s => {
+		const from = src.indexOf('\n' + s) + 1, next = src.slice(from).search(/\n(?=const |function |\/\/|\n)/);
+		assert.ok(from > 0, s);
+		return next < 0 ? src.slice(from) : src.slice(from, from + next);
+	}).join('\n');
+	vm.runInContext(code, page);
+	const click = d => page.coClick(Object.fromEntries(Object.entries(d).map(([k, v]) => [k, JSON.stringify(v)]))), now = () => JSON.parse(JSON.stringify(T.zones[1].customObjects ?? null));
+	const category = { ct: ['Z', ['bannedCategories'], 'dwelling'] }, object = { ca: ['Z', ['bannedObjects', 'obelisk'], 'ban'] };
+	click(category); assert.deepStrictEqual(now(), { bannedCategories: ['dwelling'] });
+	click(category); assert.strictEqual(now(), null);
+	click(object); assert.deepStrictEqual(now(), { bannedObjects: { obelisk: true } });
+	click(object); assert.deepStrictEqual(now(), { bannedObjects: { obelisk: false } });
+	click(object); assert.strictEqual(now(), null);
+	click({ ca: ['Z', ['commonObjects'], 'add', { type: 'dragonUtopia' }] }); assert.deepStrictEqual(now(), { commonObjects: [{ type: 'dragonUtopia' }] });
+	click({ ca: ['Z', ['commonObjects', 0], 'del'] }); assert.strictEqual(now(), null);
+});
