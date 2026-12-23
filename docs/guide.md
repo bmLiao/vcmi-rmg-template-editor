@@ -22,13 +22,13 @@ To work offline, download `dist/index.html` and open it in a browser.
 
 | Place | Use |
 | --- | --- |
-| Menus at the top left | Template, map size, water and monster strength. The last three start as Random: each roll picks values the template allows. A value you choose stays fixed. Monster strength changes the actual strength of the guards, shown when you point at one on the map |
-| Exclamation mark next to the title | Short help. Problems found in the template are listed here too |
+| Menus at the top left | Template, map size, water and monster strength. The last three start as Random and change with each roll. A value you choose stays fixed |
+| Exclamation mark next to the title | Help, and problems found in the template |
 | Menu at the top right | Map rules, 1.8 or 1.7.5. They only change the sketch; see [Rules of the map sketch](parameters.md#rules-of-the-map-sketch) |
-| Minimap | Hover for details of a zone, guard or gate, click a zone to edit it. On a touch screen, tap a zone to edit it and see its details, or long-press to see them only and slide to other zones; zoom with the buttons. Top right switches between surface and underground, bottom left is the dice, bottom right zooms (100%, 150%, 200%). After a click on the map the mouse wheel zooms too, until you click elsewhere; drag to move a zoomed map |
-| Floating minimap | On narrow screens the map becomes a small window once more than half of it has scrolled away. Drag it to move it, tap a zone to edit it. Scroll back up and the map returns to its place |
-| Show menu | Tick what the minimap draws: IDs, towns, roads, guards, gates, mines and treasure. Guards are the guarded passages by land and the guard strengths; gates are portals, underground passages, sea routes and wide passages. The treasure value and the buttons for underground, dice and zoom can be hidden here too. Without Animation the map changes at once when you roll the dice or switch levels. On narrow screens it also turns the floating minimap on or off |
-| Treasure value at the top left of the minimap (not on the floating minimap) | Estimated treasure of the zone being edited. The slice compares it with the richest zone of the map, which fills the whole pie. It is in the player color, or the terrain color for zones without a player. It updates live with the map and is not part of the template. It does not catch the pointer: hovering and clicking act on the map below it |
+| Minimap | Hover for details, click a zone to edit it. On a touch screen, long-press to see the details only. Top right switches between surface and underground, bottom left is the dice, bottom right zooms |
+| Floating minimap | On narrow screens the map becomes a small window that you can drag when you scroll down |
+| Show menu | Choose what the minimap draws, hide the buttons on it, or turn off the animation |
+| Treasure value at the top left of the minimap | Estimated treasure of the zone being edited. The slice compares it with the richest zone of the map |
 | Right side | The General, Zones and Links tabs |
 
 ## Tabs
@@ -46,16 +46,10 @@ To work offline, download `dist/index.html` and open it in a browser.
 | Zones → Objects | Object settings for this zone only |
 | Links | Passages between zones, guard strength, roads |
 
-- Objects has its own tabs for bans, frequency, objects that are always placed and so on. The number is how many entries are set.
-- Settings with many choices (terrain, factions, bans) show the current choice on a button and open in a window. Every click applies at once; close it with Done, Esc or a click beside it.
 - With an empty value or rarity under frequency, VCMI 1.8 uses the default of the object and VCMI 1.7.5 uses 0. A new entry starts with the defaults filled in.
-- An entry for all changes the entries it covers as well. Click one of them afterwards and the others stay as they are.
-- The Placement menu sets how an object appears. Always placed and Always, near center both place it, unless the zone is too crowded. Boxes and huts have a third choice, Random treasure, with which they may not appear.
-- Before a JSON export or saving to a folder, the editor looks for settings that VCMI cannot handle, such as a connection to a missing zone or a spell level with every spell banned, and asks whether to continue. It cannot check the IDs of mod objects.
-- Ban lists show one group at a time. Changed lists the entries you set, and a search looks through every group.
-- Add in the zone tab copies the zone you are editing, with the same connections. A start zone gets the next free player. When the zone is empty (no connections, towns, mines or treasure), a default treasure zone is added instead.
-- Least and most come in pairs (map size, players, treasure value). When one passes the other, the other follows. The most players and the most AI add up to 8 at most, so more players leave room for fewer AI.
-- The switch next to the relative size and guard sliders turns them into number fields, which also take values above the slider limits (60 and 60000).
+- Objects that are always placed appear unless the zone is too crowded. With Random treasure they may not appear.
+- Before a JSON export or saving to a folder, the editor looks for settings that VCMI cannot handle. It cannot check the IDs of mod objects.
+- Add copies the zone or connection you are editing.
 - Parameters marked "1.8" need VCMI 1.8.
 - A yellow name with a warning sign means the engine does not support it; see [Parameters the engine does not support](parameters.md#parameters-the-engine-does-not-support).
 
@@ -66,9 +60,9 @@ These buttons are in General → Basics. Point at one to see what it does.
 | Button | Effect |
 | --- | --- |
 | Save | Replaces the open template; the next table shows where |
-| Discard changes | Goes back to the last save. Disabled when nothing has changed. Asks first, because the changes cannot be brought back |
+| Discard changes | Goes back to the last save. The changes cannot be brought back |
 | Restore original | Drops the changes kept in the browser and goes back to the original |
-| Add template → Copy this template | Makes a copy in My templates and opens it; the original stays. With unsaved changes it first asks: save them, or drop them and copy the last save |
+| Add template → Copy this template | Makes a copy in My templates; the original stays |
 | Add template → Import file | Opens a `.json`, `.h3t` or `rmg.txt` file. It stays in the list only after you save it |
 | Export template → a file format | Downloads the current content, including unsaved changes, as VCMI `.json`, HotA `.h3t` or HD `rmg.txt` |
 | Export template → Save to VCMI | Writes a separate mod into the folder you choose |
@@ -102,8 +96,6 @@ Select Choose folder in General → Basics. Choose a folder that holds template 
 - Choosing `Mods` reads every mod in it, including mods inside mods and mods packed as `Content.zip`. Only the templates listed in `mod.json` are read, whether or not the mod is enabled. Other subfolders are not searched.
 - For HotA or HD, choose the game folder, `HotA_RMGTemplates` or `_HD3_Data/Templates`. Add template → Import file also opens a single `.h3t` or `rmg.txt`. See [Read templates of HotA or HD](hota-hd.md#read-templates-of-hota-or-hd).
 - A template from `Content.zip` cannot be saved over the original: its changes stay in the browser. Use Export template → Save to VCMI to play it.
-- Templates with the same name show where they come from.
-- Some browsers do not report a completely empty folder; select Clear the list as well.
 - Files are only read in the browser, never uploaded. Phones and tablets cannot read folders.
 
 ## What is kept
