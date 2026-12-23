@@ -22,7 +22,7 @@ To work offline, download `dist/index.html` and open it in a browser.
 
 | Place | Use |
 | --- | --- |
-| Menus at the top left | Template, map size, water and monster strength. The last three start as Random: each roll picks values the template allows. A value you choose stays fixed |
+| Menus at the top left | Template, map size, water and monster strength. The last three start as Random: each roll picks values the template allows. A value you choose stays fixed. Monster strength changes the actual strength of the guards, shown when you point at one on the map; below 2000 VCMI places no guard |
 | Exclamation mark next to the title | Short help. Problems found in the template are listed here too |
 | Menu at the top right | Map rules, 1.8 or 1.7.5. They only change the sketch; see [Rules of the map sketch](parameters.md#rules-of-the-map-sketch) |
 | Minimap | Hover for details of a zone, guard or gate, click a zone to edit it. On a touch screen, tap a zone to edit it and see its details, or long-press to see them only and slide to other zones; zoom with the buttons. Top right switches between surface and underground, bottom left is the dice, bottom right zooms (100%, 150%, 200%). After a click on the map the mouse wheel zooms too, until you click elsewhere; drag to move a zoomed map |

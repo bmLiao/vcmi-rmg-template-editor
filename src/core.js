@@ -25,8 +25,9 @@ function resolve(T){const zs=T.zones||{};return Object.keys(zs).map(id=>{const z
 const drawsLand=T=>resolve(T).some(z=>z.forced!=='underground'&&!z.terr.some(t=>TERR[t])&&MODLAND.some(t=>!z.ban.includes(t))&&(!z.match||!(z.owner||+z.nt.castles||+z.nt.towns)));
 // What remains of a list of choices after an allowed and a banned list; an empty allowed list means all
 const choices=(all,a,b)=>(a.length?a:all).filter(x=>!b.includes(x));
-// Same formula as ObjectManager::chooseGuard. idx: 0 weakest .. 4 strongest
-function guardPower(v,idx){const a=[2500,1500,1000,500,0],b=[7500,7500,7500,5000,5000],m=[.5,.75,1,1.5,1.5],n=[.5,.75,1,1,1.5];return Math.round(Math.max(0,(v-a[idx])*m[idx])+Math.max(0,(v-b[idx])*n[idx]))}
+// Strength of the monsters that guard a link, as in ObjectManager::chooseGuard: 0 means VCMI places none. idx: 0 weakest .. 4 strongest.
+// The guard of a link follows only the monster strength of the map (1, 2 or 3), not the one of its zones
+function guardPower(v,idx){const a=[2500,1500,1000,500,0],b=[7500,7500,7500,5000,5000],m=[.5,.75,1,1.5,1.5],n=[.5,.75,1,1,1.5];const p=Math.trunc(Math.max(0,(v-a[idx])*m[idx]))+Math.trunc(Math.max(0,(v-b[idx])*n[idx]));return p<2000?0:p}
 const PULL={guarded:1,wide:1,fictive:1},pathType=c=>!['fictive','repulsive'].includes(c.type);
 const layoutCache=new Map();
 function layout(Z,C,o){const key=JSON.stringify([o.seed,o.levels,Z.map(z=>[z.id,z.forced]),C.map(c=>[c.a,c.b,c.type])]);

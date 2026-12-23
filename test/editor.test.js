@@ -1,5 +1,5 @@
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path'), zlib = require('zlib'), vm = require('vm');
-const { findTemplates, generate, drawsLand, faults, goodSetting, WET, parseLoose, parseSize, rootOf } = require('../src/core.js'), { roads18 } = require('../src/rules18.js');
+const { findTemplates, generate, drawsLand, guardPower, faults, goodSetting, WET, parseLoose, parseSize, rootOf } = require('../src/core.js'), { roads18 } = require('../src/rules18.js');
 const { toH3, fromH3, h3head } = require('../src/export.js'), { IDS, SETTINGS, SPELL_LEVELS, OBJECTS } = require('../src/data.js'), { LANG } = require('../src/lang.js');
 const { build } = require('../scripts/build.js');
 
@@ -20,6 +20,14 @@ for (const file of files)
 			}
 		}
 	});
+
+// ObjectManager::chooseGuard, with minGuardStrength 2000 of config/randomMap.json
+test('strength of guards', () => {
+	assert.deepStrictEqual([1, 2, 3].map(i => guardPower(3000, i)), [0, 2000, 3750]);
+	assert.deepStrictEqual([1, 2, 3].map(i => guardPower(45000, i)), [60750, 81500, 106750]);
+	const T = Object.values(parseLoose(fs.readFileSync(files[0], 'utf8')))[0], power = mon => generate(T, { seed: 7, size: 144, levels: 1, water: 'none', mon }).gates.map(g => g.power);
+	assert.notDeepStrictEqual(power('weak'), power('strong'), 'the menu above the map changes the guards');
+});
 
 // What VCMI 1.8 (5f7a0bced) does, checked against maps made with its map editor
 test('map rules of VCMI 1.8', () => {
