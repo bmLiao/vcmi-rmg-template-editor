@@ -7,7 +7,9 @@ const J=(...a)=>esc(JSON.stringify(a)),cid=(sc,p)=>'c'+esc([sc,...p].join('-').r
 const PRUNE=['rmg','resources','primarySkills','secondarySkills'];
 function setAt(o,p,v){if(v!==undefined){let q=o;p.slice(0,-1).forEach((k,i)=>q=q[k]??=typeof p[i+1]==='number'?[]:{});q[p.at(-1)]=v;return}
   const q=getAt(o,p.slice(0,-1));if(!q)return;delete q[p.at(-1)];if(p.length>1&&PRUNE.includes(p.at(-2))&&!Object.keys(q).length)setAt(o,p.slice(0,-1))}
-function editCo(sc,fn){const t=sc==='T'?S.T:zs()[S.sel],o=clone(coOf(sc));if(fn(o)===false)return;if(sc!=='T')own(t,'customObjectsLikeZone');for(const k in o)if(o[k]==null||(typeof o[k]==='object'&&!Object.keys(o[k]).length))delete o[k];if(Object.keys(o).length)t.customObjects=o;else delete t.customObjects;say('');all()}
+// VCMI's format wants the subtypes of one type written alike: all as numbers, or all as {count, ...}
+const alike=o=>{for(const k of['requiredObjects','closeObjects'])for(const v of Object.values(o[k]||{}))if(v&&typeof v==='object'&&!('count'in v)&&!('config'in v)&&Object.values(v).some(x=>x&&typeof x==='object'))for(const s in v)if(typeof v[s]==='number')v[s]={count:v[s]}};
+function editCo(sc,fn){const t=sc==='T'?S.T:zs()[S.sel],o=clone(coOf(sc));if(fn(o)===false)return;alike(o);if(sc!=='T')own(t,'customObjectsLikeZone');for(const k in o)if(o[k]==null||(typeof o[k]==='object'&&!Object.keys(o[k]).length))delete o[k];if(Object.keys(o).length)t.customObjects=o;else delete t.customObjects;say('');all()}
 
 // Things that can be placed. Ids are "type" or "type/subtype".
 const LVLS=[1,2,3,4,5,6,7,8,9,10].map(n=>'randomDwellingLvl/objectLvl'+n),PLACE={obj:Object.values(OBJECTS).flat().map(x=>x[0].replace('/*','')),dwell:Object.values(DWELLINGS).flat().map(x=>x[0]),lvl:LVLS,art:Object.values(LISTS.artifacts).flat().map(x=>'artifact/'+x.replace('!','')),scroll:Object.values(LISTS.spells).flat().map(x=>'spellScroll/'+x.replace('!',''))};

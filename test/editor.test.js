@@ -215,7 +215,7 @@ test('object settings write to the template', () => {
 		PLACE: { obj: ['obelisk', 'mine', 'mine/a', 'mine/b', 'mine/c'], dwell: [] }, WHOLE: new Set(['mine']), DEF: {},
 		esc: String, $: () => null, open: new Set(), L: k => k, WET });
 	const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'objects.js'), 'utf8');
-	const code = ['const J=', 'const PRUNE=', 'const tidy=', 'const SETNAMES=', 'const giftKey=', 'function movePlace(', 'const barred=', 'const CAP=', 'function coChange(', 'const kindOf=', 'let askId=', 'const askKey=', 'function rowsOf(', 'function replace(', 'const coOf=', 'const getAt=', 'function setAt(', 'function editCo(', 'function dropRow(', 'const CATS=', 'function flipCategory(', 'function flipObject(', 'function coClick('].map(s => {
+	const code = ['const J=', 'const PRUNE=', 'const tidy=', 'const SETNAMES=', 'const giftKey=', 'function movePlace(', 'const barred=', 'const CAP=', 'function coChange(', 'const kindOf=', 'let askId=', 'const askKey=', 'function rowsOf(', 'function replace(', 'const coOf=', 'const getAt=', 'function setAt(', 'const alike=', 'function editCo(', 'function dropRow(', 'const CATS=', 'function flipCategory(', 'function flipObject(', 'function coClick('].map(s => {
 		const from = src.indexOf('\n' + s) + 1, next = src.slice(from).search(/\n(?=const |function |\/\/|\n)/);
 		assert.ok(from > 0, s);
 		return next < 0 ? src.slice(from) : src.slice(from, from + next);
@@ -254,6 +254,10 @@ test('object settings write to the template', () => {
 	click({ ca: ['Z', ['requiredObjects', 'mine', 'a'], 'add', 2] }); change(['requiredObjects', 'mine', 'a'], 'place', 'closeObjects'); assert.deepStrictEqual(now(), { closeObjects: { mine: { a: 2 } } });
 	click({ ca: ['Z', ['requiredObjects', 'mine', 'a'], 'add', 1] }); change(['requiredObjects', 'mine', 'a'], 'place', 'closeObjects'); assert.deepStrictEqual(now(), { closeObjects: { mine: { a: 2 } }, requiredObjects: { mine: { a: 1 } } });
 	click({ ca: ['Z', ['requiredObjects', 'mine', 'a'], 'del'] }); click({ ca: ['Z', ['closeObjects', 'mine', 'a'], 'del'] }); assert.strictEqual(now(), null);
+	// VCMI's format does not allow a plain count next to one with a guard under the same type
+	click({ ca: ['Z', ['requiredObjects', 'mine', 'a'], 'add', 1] }); change(['requiredObjects', 'mine', 'a'], 'guard', '500'); click({ ca: ['Z', ['requiredObjects', 'mine', 'b'], 'add', 3] });
+	assert.deepStrictEqual(now(), { requiredObjects: { mine: { a: { count: 1, guard: 500 }, b: { count: 3 } } } });
+	click({ ca: ['Z', ['requiredObjects', 'mine', 'a'], 'del'] }); click({ ca: ['Z', ['requiredObjects', 'mine', 'b'], 'del'] }); assert.strictEqual(now(), null);
 	// Choosing a mod object changes nothing until an ID is entered
 	const at = ['requiredObjects', 'obelisk'], first = { requiredObjects: { obelisk: 2 } };
 	click({ ca: ['Z', at, 'add', 2] });
