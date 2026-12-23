@@ -1558,7 +1558,8 @@ const bare=k=>Object.values(LISTS[k]).flat().map(x=>x.replace('!',''));
 const POOL={spells:()=>[[['',bare('spells')]],i=>text('spell.',i)],artifacts:()=>[[['',bare('artifacts')]],i=>text('art.',i)],secondarySkills:()=>[[['',bare('skills')]],i=>text('skill.',i)],creatures:()=>[Object.entries(CREATURES).map(([f,l])=>[FN[f],l.map(x=>x.split(':')[0])]),i=>text('cre.',i)]};
 
 // Controls
-const cnum=(sc,p,lab,v,ph='',ty='n')=>`<label>${lab}<input type="number" inputmode="numeric" id="${cid(sc,p)}" data-c="${J(sc,p,ty)}" value="${esc(v)}" placeholder="${esc(ph)}"${ty==='i'?'':' min="0"'}></label>`;
+// A known default shows as the value itself. It is written to the template only when changed, and an emptied field returns to it.
+const cnum=(sc,p,lab,v,ph='',ty='n')=>{const def=/^\d+$/.test(ph);return `<label>${lab}<input type="number" inputmode="numeric" id="${cid(sc,p)}" data-c="${J(sc,p,ty)}" value="${esc(def?v??ph:v)}" ${def?`data-def="${ph}"`:`placeholder="${esc(ph)}"`}${ty==='i'?'':' min="0"'}></label>`};
 const cdel=(sc,p)=>`<button class="x" data-ca="${J(sc,p,'del')}">${L('word.delete')}</button>`;
 const cadd=(sc,p,lab,v)=>`<button data-ca="${J(sc,p,'add',v)}">${lab}</button>`;
 const facs=(sc,p,on)=>popUI(cid(sc,p),L('co.faction'),L('co.faction'),plain(on).map(f=>FN[f]||f),()=>`<div class="chips">${Object.keys(FN).map(f=>`<button id="${cid(sc,[...p,f])}" data-ct="${J(sc,p,f)}" aria-pressed="${plain(on).includes(f)}">${FN[f]}</button>`).join('')}</div>`,L('set.any'),Object.keys(FN).length);
@@ -1615,7 +1616,7 @@ function replace(o,p,id){const[t,...r]=id.split('/'),s=r.join('/');if(p[0]==='co
   const keep=typeof v==='object'?{...v}:v;if(t!=='randomDwellingLvl'&&typeof keep==='object')delete keep.faction;dropRow(o,p);setAt(o,q,tidy(keep));return true}
 const tidy=v=>typeof v==='object'&&v&&Object.keys(v).join()==='count'?v.count:v;
 function dropRow(o,p){setAt(o,p);if(p.length===3&&!Object.keys(getAt(o,p.slice(0,-1))||{}).length)setAt(o,p.slice(0,-1))}
-function coChange(e){const t=e.target;if(!t.dataset?.c)return false;const[sc,p,ty]=JSON.parse(t.dataset.c),v=t.value;let bad='';
+function coChange(e){const t=e.target;if(!t.dataset?.c)return false;const[sc,p,ty]=JSON.parse(t.dataset.c),v=t.dataset.def!==undefined&&+t.value===+t.dataset.def?'':t.value;let bad='';
   if(ty==='json'){let x;try{x=v.trim()?parseLoose(v):{}}catch{}if(!x||typeof x!=='object'||Array.isArray(x)){say(L('gs.badjson'));return true}editCo(sc,o=>{for(const k in o)delete o[k];Object.assign(o,x)});return true}
   editCo(sc,o=>{const n=v.trim()===''||!Number.isFinite(+v)?undefined:Math.round(+v);
     if(ty==='n')setAt(o,p,n===undefined?undefined:Math.max(0,n));else if(ty==='i')setAt(o,p,n||undefined);else if(ty==='s')setAt(o,p,v||undefined);
