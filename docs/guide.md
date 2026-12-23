@@ -11,7 +11,7 @@ A template is the plan for a random map. It sets how many zones the map has, whe
 ## Quick start
 
 1. Open the [online version](https://bmliao.github.io/vcmi-rmg-template-editor/), preferably in desktop Chrome or Edge.
-2. The first visit offers to read templates from your computer. To try the editor first, select Use built-in templates. It then asks once for your VCMI version and whether to use terrains from mods; both can be changed at the top left later.
+2. The first visit offers to read templates from your computer. To try the editor first, select Use built-in templates. It then asks once for the language, your VCMI version and whether to use terrains from mods. All of them can be changed later.
 3. Choose a template at the top left, click a zone on the map and change its settings on the right.
 4. Select Save in General → Basics.
 5. To play it, select Export template → Save to VCMI and enable the mod in the VCMI launcher. To pick a certain template in the game, also install the official mod VCMI extras. The steps are in [Use a template in VCMI](#use-a-template-in-vcmi).
@@ -135,7 +135,7 @@ Select Choose folder in General → Basics. Choose a folder that holds template 
 
 ## Interface language
 
-The first visit follows the language of your browser: Traditional Chinese, Simplified Chinese or English. To change it, use Language at the bottom of General → Basics, where Russian is also available. Your choice is remembered.
+The first visit follows the language of your browser: Traditional Chinese, Simplified Chinese or English. You can pick another one in the setup window of that visit. To change it later, use Language at the bottom of General → Basics, where Russian is also available. Your choice is remembered.
 
 ## Use a template in VCMI
 
