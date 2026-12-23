@@ -30,20 +30,20 @@
 
 | 參數 | 編輯器裡的位置 | 1.7.5 | 開發版 | 處理 | VCMI 檔案 |
 | --- | --- | --- | --- | --- | --- |
-| 區域的 `monsterJoining` | 區域 → 基本 → 怪物加入 | 沒有 | 有 | 保留 | `lib/rmg/CRmgTemplate.cpp` |
+| 區域的 `monsterJoining` | 區域 → 怪物 → 怪物加入 | 沒有 | 有 | 保留 | `lib/rmg/CRmgTemplate.cpp` |
 | 整個模板的 `monsterJoining` | 全局 → 基本 → 怪物加入 | 沒有 | 有 | 保留 | `lib/rmg/CRmgTemplate.cpp` |
 | 區域的 `townsIgnoreGuards` | 區域 → 城鎮 → 城鎮擺放 | 沒有 | 有 | 保留 | `lib/rmg/CRmgTemplate.cpp` |
 | 整個模板的 `townsIgnoreGuards` | 全局 → 基本 → 城鎮擺放 | 沒有 | 有 | 保留 | `lib/rmg/CRmgTemplate.cpp` |
 | `penroseTileScale` | 全局 → 基本 → 區域邊界 | 沒有 | 有 | 保留 | `lib/rmg/CRmgTemplate.cpp` |
 | `oneWay` 路線 | 路線 → 路線類型 | 沒有 | 有 | 保留 | `lib/rmg/CRmgTemplate.cpp` |
-| 整個模板的 `customObjects` | 全局 → 自訂 | 沒有 | 有 | 保留 | `lib/rmg/CRmgTemplate.cpp` |
-| `customObjects.closeObjects` | 區域、全局 → 自訂 → 靠近中心 | 沒有 | 有 | 保留 | `lib/rmg/ObjectConfig.cpp` |
-| `customObjects.spellScrolls` | 區域、全局 → 自訂 → 法術卷軸 | 沒有 | 有 | 保留 | `lib/rmg/ObjectConfig.cpp` |
-| `customObjects.pandoraBoxes` | 區域、全局 → 自訂 → 潘朵拉的寶盒 | 沒有 | 有 | 保留 | `lib/rmg/ObjectConfig.cpp` |
-| `customObjects.seerHuts` | 區域、全局 → 自訂 → 預言家的小屋 | 沒有 | 有 | 保留 | `lib/rmg/ObjectConfig.cpp` |
-| `requiredObjects` 的隨機巢穴 | 區域、全局 → 自訂 → 必定出現 | 沒有 | 有 | 保留 | `lib/rmg/ObjectConfig.cpp` |
-| `requiredObjects` 的法術卷軸 | 區域、全局 → 自訂 → 必定出現 | 沒有 | 有 | 保留 | `lib/rmg/ObjectConfig.cpp` |
-| `requiredObjects` 的潘朵拉的寶盒、預言家的小屋內容 | 區域、全局 → 自訂 → 必定出現 | 沒有 | 有 | 保留 | `lib/rmg/ObjectConfig.cpp` |
+| 整個模板的 `customObjects` | 全局 → 物件 | 沒有 | 有 | 保留 | `lib/rmg/CRmgTemplate.cpp` |
+| `customObjects.closeObjects` | 區域、全局 → 物件 → 靠近中心 | 沒有 | 有 | 保留 | `lib/rmg/ObjectConfig.cpp` |
+| `customObjects.spellScrolls` | 區域、全局 → 物件 → 法術卷軸 | 沒有 | 有 | 保留 | `lib/rmg/ObjectConfig.cpp` |
+| `customObjects.pandoraBoxes` | 區域、全局 → 物件 → 潘朵拉的寶盒 | 沒有 | 有 | 保留 | `lib/rmg/ObjectConfig.cpp` |
+| `customObjects.seerHuts` | 區域、全局 → 物件 → 預言家的小屋 | 沒有 | 有 | 保留 | `lib/rmg/ObjectConfig.cpp` |
+| `requiredObjects` 的隨機巢穴 | 區域、全局 → 物件 → 必定出現 | 沒有 | 有 | 保留 | `lib/rmg/ObjectConfig.cpp` |
+| `requiredObjects` 的法術卷軸 | 區域、全局 → 物件 → 必定出現 | 沒有 | 有 | 保留 | `lib/rmg/ObjectConfig.cpp` |
+| `requiredObjects` 的潘朵拉的寶盒、預言家的小屋內容 | 區域、全局 → 物件 → 必定出現 | 沒有 | 有 | 保留 | `lib/rmg/ObjectConfig.cpp` |
 | `settings.heroes.hireDefeated` | 全局 → 其他 → 英雄 → 戰敗英雄會回到酒館 | 沒有 | 有 | 保留 | `config/gameConfig.json` |
 | `settings.heroes.maximalPrimarySkills` | 全局 → 其他 → 英雄 → 主屬性上限（攻、防、力、知） | 沒有 | 有 | 保留 | `config/gameConfig.json` |
 | `settings.heroes.movementPointsAir` | 全局 → 其他 → 英雄 → 空中每日移動力（依最慢生物速度） | 沒有 | 有 | 保留 | `config/gameConfig.json` |
