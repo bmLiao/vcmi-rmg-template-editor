@@ -50,7 +50,7 @@
 | --- | --- |
 | `townDensity`、`castleDensity` | VCMI 產生地圖時不使用 |
 | `townTypesLikeZone`、`townTypesNotLikeZone`、`townTypesRelatedToZoneTerrain` | VCMI 產生地圖時不使用，請改用 `townHints` |
-| `visiblePositionX`、`visiblePositionY`、`visibleSize` | 區域方塊在 VCMI 地圖編輯器裡的座標和縮放，產生地圖時不使用。由 VCMI 地圖編輯器寫入，這裡只顯示，不能修改 |
+| `visiblePositionX`、`visiblePositionY`、`visibleSize` | 區域方塊在 VCMI 地圖編輯器裡的座標和縮放，產生地圖時不使用。由 VCMI 地圖編輯器寫入，這裡只列出名稱，值會原樣保留 |
 
 ## 需要 VCMI 1.8 的參數
 
