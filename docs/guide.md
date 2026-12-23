@@ -58,9 +58,8 @@ These buttons are in General → Basics. Point at one to see what it does.
 | Button | Effect |
 | --- | --- |
 | Save | Replaces the open template; the next table shows where |
-| Undo | Takes back the last parameter change, repeatedly if needed. It does not affect the dice |
+| Discard changes | Goes back to the last save. Disabled when nothing has changed. Asks first, because the changes cannot be brought back |
 | Copy | Makes a copy in My templates; the original stays |
-| Discard changes | Goes back to the last save. Disabled when nothing has changed |
 | Restore original | Drops the changes kept in the browser and goes back to the original |
 | Delete template | Deletes it from My templates for good |
 | Import file | Opens a `.json`, `.h3t` or `rmg.txt` file. It stays in the list only after you save it |
