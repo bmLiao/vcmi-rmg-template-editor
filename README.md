@@ -36,7 +36,7 @@ Towns, roads, guards, gates, mines and treasure can each be switched on and off.
 
 ## In a narrow window
 
-Scroll down and the map shrinks into a floating window. Drag it out of the way, or tap a zone on it to edit that zone.
+Scroll down and the map shrinks into a floating window. Drag it out of the way, or tap a zone on it to edit that zone. On a touch screen, long-press the full map to see the details of a zone without selecting it, and slide to see others.
 
 <img src="docs/images/phone-en.gif" width="300" alt="The map becomes a floating window while scrolling, is dragged to the other side, and follows the size slider">
 
