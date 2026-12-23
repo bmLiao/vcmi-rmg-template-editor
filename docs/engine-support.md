@@ -66,5 +66,5 @@
 | `townTypesLikeZone` | 區域 → 城鎮 → 沒有作用的城鎮欄位 | 不使用 | 不使用 | 保留 |
 | `townTypesNotLikeZone` | 區域 → 城鎮 → 沒有作用的城鎮欄位 | 不使用 | 不使用 | 保留 |
 | `townTypesRelatedToZoneTerrain` | 區域 → 城鎮 → 沒有作用的城鎮欄位 | 不使用 | 不使用 | 保留 |
-| `visiblePositionX`、`visiblePositionY` | 區域 → 基本 → 在 VCMI 地圖編輯器的位置 | 不使用 | 不使用 | 保留 |
-| `visibleSize` | 區域 → 基本 → 在 VCMI 地圖編輯器的位置 | 不使用 | 不使用 | 保留 |
+| `visiblePositionX`、`visiblePositionY` | 區域 → 基本 → 區域方塊的排列（VCMI 地圖編輯器） | 不使用 | 不使用 | 保留 |
+| `visibleSize` | 區域 → 基本 → 區域方塊的排列（VCMI 地圖編輯器） | 不使用 | 不使用 | 保留 |
