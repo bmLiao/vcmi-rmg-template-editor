@@ -35,7 +35,7 @@ To work offline, download `dist/index.html` and open it in a browser.
 
 | Tab | Content |
 | --- | --- |
-| General → Basics | Language, folder, saving, import and export, template name, map sizes, players, water |
+| General → Basics | Folder, saving, import and export, template name, map sizes, players, water. Language and Clear saved data are at the bottom |
 | General → Bans | Heroes, artifacts, spells and skills that do not appear |
 | General → Other | Game settings, such as hero limits and combat rules |
 | General → Objects | Object settings for every zone |
@@ -59,12 +59,12 @@ These buttons are in General → Basics. Point at one to see what it does.
 | --- | --- |
 | Save | Replaces the open template; the next table shows where |
 | Discard changes | Goes back to the last save. Disabled when nothing has changed. Asks first, because the changes cannot be brought back |
-| Copy | Makes a copy in My templates; the original stays |
 | Restore original | Drops the changes kept in the browser and goes back to the original |
-| Delete template | Deletes it from My templates for good |
+| Copy | Makes a copy in My templates and opens it; the original stays. With unsaved changes it first asks: save them, or drop them and copy the last save |
 | Import file | Opens a `.json`, `.h3t` or `rmg.txt` file. It stays in the list only after you save it |
 | Export file | Downloads the current content, including unsaved changes, as VCMI `.json`, HotA `.h3t` or HD `rmg.txt` |
 | Save to VCMI | Writes a separate mod into the folder you choose |
+| Delete template | Deletes it from My templates for good |
 | Clear saved data | Deletes everything kept in the browser, including My templates and the language. Files in your folders do not change |
 
 | Template from | Where Save puts it |
@@ -127,7 +127,7 @@ Select Choose folder in General → Basics. Choose a folder that holds template 
 
 ## Interface language
 
-The first visit follows the language of your browser: Traditional Chinese, Simplified Chinese or English. To change it, use Language at the top of General → Basics, where Russian is also available. Your choice is remembered.
+The first visit follows the language of your browser: Traditional Chinese, Simplified Chinese or English. To change it, use Language at the bottom of General → Basics, where Russian is also available. Your choice is remembered.
 
 ## Use a template in VCMI
 
