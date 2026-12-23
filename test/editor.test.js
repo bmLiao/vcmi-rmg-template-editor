@@ -21,9 +21,9 @@ for (const file of files)
 		}
 	});
 
-// ObjectManager::chooseGuard, with minGuardStrength 2000 of config/randomMap.json
+// ObjectManager::chooseGuard
 test('strength of guards', () => {
-	assert.deepStrictEqual([1, 2, 3].map(i => guardPower(3000, i)), [0, 2000, 3750]);
+	assert.deepStrictEqual([1, 2, 3].map(i => guardPower(3000, i)), [1125, 2000, 3750]);
 	assert.deepStrictEqual([1, 2, 3].map(i => guardPower(45000, i)), [60750, 81500, 106750]);
 	const T = Object.values(parseLoose(fs.readFileSync(files[0], 'utf8')))[0], power = mon => generate(T, { seed: 7, size: 144, levels: 1, water: 'none', mon }).gates.map(g => g.power);
 	assert.notDeepStrictEqual(power('weak'), power('strong'), 'the menu above the map changes the guards');
