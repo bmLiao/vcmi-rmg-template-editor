@@ -6,12 +6,19 @@
 
 **[線上使用](https://bmliao.github.io/vcmi-rmg-template-editor/)**，不用安裝，檔案不會上傳。
 
-[![擲骰子換一張地圖，滑鼠移到區域上顯示內容，點一下打開設定，拖曳大小時地圖跟著變，再用滾輪放大](docs/images/map-zh-Hant.gif)](https://bmliao.github.io/vcmi-rmg-template-editor/)
+<p align="center"><a href="https://bmliao.github.io/vcmi-rmg-template-editor/"><img src="docs/images/main-zh-Hant.gif" width="360" alt="手機上的編輯器：擲骰子、長按看區域內容、選擇標籤、拖曳區域大小、更換地形，地圖都跟著變化"></a></p>
 
-- **邊改邊看：** 修改設定後，地圖會立即更新。擲骰子可以換一種配置，滑到區域上看內容，點一下就能編輯，滾輪可以放大。
+- **邊改邊看：** 修改設定後，地圖會立即更新。
+- **電腦、手機都能用：** 版面會配合畫面大小調整。
 - **四種語言：** 繁體中文、簡體中文、英文和俄文。
 
 預覽地圖是簡化的模擬，和遊戲實際產生的地圖會有出入。
+
+## 在地圖上編輯
+
+擲骰子可以換一種配置，滑到區域上看內容，點一下就能編輯，滾輪可以放大。
+
+![擲骰子換一張地圖，滑鼠移到區域上顯示內容，點一下打開設定，拖曳大小時地圖跟著變，再用滾輪放大](docs/images/map-zh-Hant.gif)
 
 ## 選擇地圖要顯示什麼
 

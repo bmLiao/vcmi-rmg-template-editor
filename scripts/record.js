@@ -1,5 +1,5 @@
-// Records the pictures of the README from dist/index.html with Chrome: node scripts/record.js [en|zh-Hant] [map|show|files|phone]
-// "promo" as the second word makes promo/promo-*.gif instead, a phone with captions that is not used in the README.
+// Records the pictures of the README from dist/index.html with Chrome: node scripts/record.js [en|zh-Hant] [main|map|show|files|phone]
+// "main" is the picture at the top: a phone with captions.
 // The page gets its own clock, so every frame is drawn in full however slow the computer is. CHROME sets another browser, and
 // FRAMES a folder that also gets every single picture.
 const fs = require('fs'), os = require('os'), path = require('path'), { spawn } = require('child_process');
@@ -65,7 +65,7 @@ function setup(lang, phone) {
 }
 
 async function record(lang, kind) {
-	const promo = kind === 'promo', phone = promo || kind === 'phone', zoom = promo ? 1.5 : 1;
+	const promo = kind === 'main', phone = promo || kind === 'phone', zoom = promo ? 1.5 : 1;
 	const home = fs.mkdtempSync(path.join(os.tmpdir(), 'rmg-record-'));
 	const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-pipe', '--no-first-run', '--hide-scrollbars', '--force-color-profile=srgb', '--user-data-dir=' + home, 'about:blank'], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] });
 	try {
@@ -147,7 +147,7 @@ async function record(lang, kind) {
 				down = false;
 			},
 		};
-		await (promo ? FILM_PROMO : FILMS[kind])(hand);
+		await FILMS[kind](hand);
 		return gif.end();
 	} finally {
 		const gone = new Promise(r => chrome.once('exit', r)); chrome.kill(); await gone;
@@ -252,7 +252,7 @@ const CAPTIONS = {
 		end: ['Runs in your browser', 'bmliao.github.io/vcmi-rmg-template-editor'],
 	},
 };
-const FILM_PROMO = async h => {
+FILMS.main = async h => {
 	const tap = async (q, after) => { await h.move(await h.spot(q)); await h.press(); await h.wait(70); await h.release(); await h.wait(after); };
 	await open(h, 'Jebus Cross', '5', '');
 	h.say('start'); h.start(); await h.wait(1500);
@@ -276,9 +276,8 @@ const FILM_PROMO = async h => {
 
 (async () => {
 	const t0 = Date.now(), [, , lang, kind] = process.argv;
-	await Promise.all(['en', 'zh-Hant'].filter(l => !lang || l === lang).flatMap(l => (kind === 'promo' ? ['promo'] : Object.keys(FILMS).filter(k => !kind || k === kind)).map(async k => {
-		const file = path.join(root, k === 'promo' ? 'promo' : 'docs/images', `${k}-${l}.gif`), data = await record(l, k);
-		fs.mkdirSync(path.dirname(file), { recursive: true });
+	await Promise.all(['en', 'zh-Hant'].filter(l => !lang || l === lang).flatMap(l => Object.keys(FILMS).filter(k => !kind || k === kind).map(async k => {
+		const file = path.join(root, 'docs/images', `${k}-${l}.gif`), data = await record(l, k);
 		fs.writeFileSync(file, data);
 		console.log(path.relative(root, file), (data.length / 1048576).toFixed(1) + ' MB', Math.round((Date.now() - t0) / 1000) + ' s');
 	})));

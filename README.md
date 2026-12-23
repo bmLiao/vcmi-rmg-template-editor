@@ -6,12 +6,19 @@ A visual editor for Heroes of Might and Magic III random map templates. Click a 
 
 **[Use it online](https://bmliao.github.io/vcmi-rmg-template-editor/)**. Nothing to install, and your files are not uploaded.
 
-[![The dice roll a new map, the pointer shows what is in a zone, a click opens its settings, the map follows the size slider, and the wheel zooms in](docs/images/map-en.gif)](https://bmliao.github.io/vcmi-rmg-template-editor/)
+<p align="center"><a href="https://bmliao.github.io/vcmi-rmg-template-editor/"><img src="docs/images/main-en.gif" width="360" alt="The editor on a phone: roll the dice, long-press a zone, choose the labels, drag the size of a zone and change its terrain, with the map following each step"></a></p>
 
-- **See changes right away:** the map updates as soon as you change a setting. Roll the dice for another layout, point at a zone for its details, click it to edit it, and zoom in with the wheel.
+- **See changes right away:** the map updates as soon as you change a setting.
+- **On a computer or a phone:** the layout adapts to the size of the screen.
 - **Four languages:** English, Traditional Chinese, Simplified Chinese and Russian.
 
 The preview map is a simplified simulation and will differ from the maps the game generates.
+
+## Edit on the map
+
+Roll the dice for another layout, point at a zone for its details, click it to edit it, and zoom in with the wheel.
+
+![The dice roll a new map, the pointer shows what is in a zone, a click opens its settings, the map follows the size slider, and the wheel zooms in](docs/images/map-en.gif)
 
 ## Choose what the map shows
 
