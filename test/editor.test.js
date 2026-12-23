@@ -211,9 +211,10 @@ test('scripts in the page have no syntax errors', () => {
 // The object settings run against stand-ins for the page, so a call to a function that is gone fails here
 test('object settings write to the template', () => {
 	const T = { zones: { 1: {} } };
-	const page = vm.createContext({ S: { T, sel: '1' }, zs: () => T.zones, rootOf, clone: v => JSON.parse(JSON.stringify(v)), plain: l => [l ?? []].flat(), own() {}, say() {}, all() {}, panel() {} });
+	const page = vm.createContext({ S: { T, sel: '1' }, zs: () => T.zones, rootOf, clone: v => JSON.parse(JSON.stringify(v)), plain: l => [l ?? []].flat(), own() {}, say() {}, all() {}, panel() {},
+		PLACE: { obj: ['obelisk', 'mine', 'mine/a', 'mine/b', 'mine/c'], dwell: [] }, WHOLE: new Set(['mine']) });
 	const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'objects.js'), 'utf8');
-	const code = ['const coOf=', 'const getAt=', 'function setAt(', 'function editCo(', 'function dropRow(', 'function coClick('].map(s => {
+	const code = ['const coOf=', 'const getAt=', 'function setAt(', 'function editCo(', 'function dropRow(', 'const CATS=', 'function flipCategory(', 'function flipObject(', 'function coClick('].map(s => {
 		const from = src.indexOf('\n' + s) + 1, next = src.slice(from).search(/\n(?=const |function |\/\/|\n)/);
 		assert.ok(from > 0, s);
 		return next < 0 ? src.slice(from) : src.slice(from, from + next);
@@ -226,6 +227,18 @@ test('object settings write to the template', () => {
 	click(object); assert.deepStrictEqual(now(), { bannedObjects: { obelisk: true } });
 	click(object); assert.deepStrictEqual(now(), { bannedObjects: { obelisk: false } });
 	click(object); assert.strictEqual(now(), null);
+	// "All" and its parts change together
+	const cat = v => click({ ct: ['Z', ['bannedCategories'], v] }), mine = s => click({ ca: ['Z', ['bannedObjects', 'mine', ...(s ? [s] : [])], 'ban'] });
+	cat('bonus'); cat('all'); assert.deepStrictEqual(now(), { bannedCategories: ['all'] });
+	cat('bonus'); assert.strictEqual(now().bannedCategories.length, 10); assert.ok(!now().bannedCategories.includes('bonus') && !now().bannedCategories.includes('all'));
+	cat('bonus'); assert.deepStrictEqual(now(), { bannedCategories: ['all'] });
+	cat('all'); assert.strictEqual(now(), null);
+	mine(); mine('b'); assert.deepStrictEqual(now(), { bannedObjects: { mine: { a: true, b: false, c: true } } });
+	mine('b'); assert.deepStrictEqual(now(), { bannedObjects: { mine: { a: true, c: true } } });
+	mine('b'); assert.deepStrictEqual(now(), { bannedObjects: { mine: true } });
+	mine(); mine(); assert.strictEqual(now(), null);
+	mine('a'); mine(); assert.deepStrictEqual(now(), { bannedObjects: { mine: true } });
+	mine(); mine();
 	click({ ca: ['Z', ['commonObjects'], 'add', { type: 'dragonUtopia' }] }); assert.deepStrictEqual(now(), { commonObjects: [{ type: 'dragonUtopia' }] });
 	click({ ca: ['Z', ['commonObjects', 0], 'del'] }); assert.strictEqual(now(), null);
 });
