@@ -1414,14 +1414,14 @@ function issues(){const w=[],T=S.T,a=parseSize(T.minSize),b=parseSize(T.maxSize)
 function undoState(){const b=$('keep');if(!b)return;$('undo').disabled=!hist.length;b.disabled=!dirty();const t=saveTip();$('keepbox').dataset.tip=t;b.ariaDescription=t}
 // Treasure of the zone being edited compared with the richest zone of the map. The slice and the number glide to their new values
 const lootOf=z=>z.treasure.reduce((s,t)=>s+Math.floor((M.area[z.id]||0)*(+t.density||0)/400)*((+t.min||0)+(+t.max||0))/2,0);
-// A raised slice on a flat plate, seen from 60 degrees above: circles become ellipses of 46 by 39.8. The slice starts at 10 o'clock and runs clockwise
-function pie3d(w,fill,label){const H=9,Y=42,R=39.8,s=-Math.PI/3,a=s+w*2*Math.PI,q=Math.PI/2,dark=n=>`color-mix(in srgb,${fill} ${n}%,#000)`,P=(t,y=0)=>`${(50+46*Math.sin(t)).toFixed(2)} ${(Y-R*Math.cos(t)+y).toFixed(2)}`,arc=(t,big,sweep,y)=>`A46 ${R} 0 ${big} ${sweep} ${P(t,y)}`,cut=(t,n)=>`<path d="M50 ${Y}L${P(t)}L${P(t,H)}L50 ${Y+H}z" fill="${dark(n)}"/>`,full=w>.9999,e=Math.min(a,3*q);
-  return`<svg viewBox="0 0 100 96" aria-hidden="true"><path d="M4 ${Y+H}v3a46 ${R} 0 0 0 92 0v-3z" fill="#06263d"/><ellipse cx="50" cy="${Y+H}" rx="46" ry="${R}" fill="#14506f" stroke="#7fb0cc" stroke-width="1"/>${w>0?
+// A raised slice on a flat plate, seen from 30 degrees above: circles become ellipses of 46 by 23. The slice starts at 10 o'clock and runs clockwise
+function pie3d(w,fill,label){const H=16,Y=25,R=23,s=-Math.PI/3,a=s+w*2*Math.PI,q=Math.PI/2,dark=n=>`color-mix(in srgb,${fill} ${n}%,#000)`,P=(t,y=0)=>`${(50+46*Math.sin(t)).toFixed(2)} ${(Y-R*Math.cos(t)+y).toFixed(2)}`,arc=(t,big,sweep,y)=>`A46 ${R} 0 ${big} ${sweep} ${P(t,y)}`,cut=(t,n)=>`<path d="M50 ${Y}L${P(t)}L${P(t,H)}L50 ${Y+H}z" fill="${dark(n)}"/>`,full=w>.9999,e=Math.min(a,3*q);
+  return`<svg viewBox="0 0 100 69" aria-hidden="true"><path d="M4 ${Y+H}v3a46 ${R} 0 0 0 92 0v-3z" fill="#06263d"/><ellipse cx="50" cy="${Y+H}" rx="46" ry="${R}" fill="#14506f" stroke="#7fb0cc" stroke-width="1"/>${w>0?
     (full?'':cut(s,54)+(a>0&&a<Math.PI?cut(a,46):''))+(a>q?`<path d="M${P(q)}${arc(e,0,1)}L${P(e,H)}${arc(q,0,0,H)}z" fill="${dark(62)}"/>`:'')+
-    (full?`<ellipse cx="50" cy="${Y}" rx="46" ry="${R}" fill="${fill}"/>`:`<path d="M50 ${Y}L${P(s)}${arc(a,w>.5?1:0,1)}z" fill="${fill}"/>`):''}<text x="50" y="50"${label.length>4?' style="font-size:19px"':''}>${label}</text></svg>`}
+    (full?`<ellipse cx="50" cy="${Y}" rx="46" ry="${R}" fill="${fill}"/>`:`<path d="M50 ${Y}L${P(s)}${arc(a,w>.5?1:0,1)}z" fill="${fill}"/>`):''}<text x="50" y="43"${label.length>4?' style="font-size:19px"':''}>${label}</text></svg>`}
 let pieNow=null,pieRaf=0;
 function showPie(){cancelAnimationFrame(pieRaf);const z=M.Z.find(z=>z.id===S.sel),p=$('pie');p.hidden=!z||!S.show.pie;if(p.hidden){pieNow=null;return}
-  const v=lootOf(z),top=Math.max(...M.Z.map(lootOf)),to={w:top?v/top:0,v:v/1000},from=pieNow||to,fill=z.owner?PC[(z.owner-1)%8]:'#ffc62e',pct=Math.round(to.w*100);
+  const v=lootOf(z),top=Math.max(...M.Z.map(lootOf)),to={w:top?v/top:0,v:v/1000},from=pieNow||to,fill=z.owner?PC[(z.owner-1)%8]:HC.terr[M.terr[M.Z.indexOf(z)]]||'#ffc62e',pct=Math.round(to.w*100);
   p.dataset.fair=z.id;p.dataset.pct=pct;p.setAttribute('aria-label',`${zn(z.id)} ${Math.round(to.v)}k, ${L('pie.share',{n:pct})}`);
   const at=t=>{const w=from.w+(to.w-from.w)*t,n=Math.round(from.v+(to.v-from.v)*t)+'k';pieNow={w,v:from.v+(to.v-from.v)*t};
     p.innerHTML=pie3d(w,fill,n)};
