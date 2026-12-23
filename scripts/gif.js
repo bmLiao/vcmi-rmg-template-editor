@@ -91,7 +91,7 @@ function lzw(px, bits) {
 class Gif {
 	constructor(colors = 128) { this.colors = colors; this.frames = []; this.last = null; }
 	add(png, cs) {
-		const { w, h, px } = readPng(png), old = this.last;
+		const { w, h, px } = Buffer.isBuffer(png) ? readPng(png) : png, old = this.last;
 		let x0 = w, y0 = h, x1 = -1, y1 = -1;
 		for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) if (!old || old[i] !== px[i]) {
 			if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; y1 = y;
@@ -113,4 +113,4 @@ class Gif {
 		return Buffer.concat([...out, Buffer.from([0x3b])]);
 	}
 }
-module.exports = { Gif };
+module.exports = { Gif, readPng };

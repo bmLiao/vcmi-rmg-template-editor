@@ -1,8 +1,9 @@
 // Records the pictures of the README from dist/index.html with Chrome: node scripts/record.js [en|zh-Hant] [map|show|files|phone]
+// "promo" as the second word makes promo/promo-*.gif instead, a phone with captions that is not used in the README.
 // The page gets its own clock, so every frame is drawn in full however slow the computer is. CHROME sets another browser, and
 // FRAMES a folder that also gets every single picture.
 const fs = require('fs'), os = require('os'), path = require('path'), { spawn } = require('child_process');
-const { Gif } = require('./gif.js');
+const { Gif, readPng } = require('./gif.js');
 const root = path.join(__dirname, '..'), STEP = 70;
 const CHROME = process.env.CHROME || { darwin: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', win32: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe' }[process.platform] || 'google-chrome';
 
@@ -51,12 +52,12 @@ function setup(lang, phone) {
 				return hits.sort((a, b) => far(a) - far(b))[0];
 			});
 		},
-		pointer(x, y, down) { const e = rec.mark; e.style.left = x + 'px'; e.style.top = y + 'px'; e.style[phone ? 'opacity' : 'scale'] = phone ? (down ? 1 : 0) : down ? .82 : 1; },
+		pointer(x, y, down) { const e = rec.mark; if (down && document.querySelector('dialog[open]')) { e.popover = 'manual'; if (e.matches(':popover-open')) e.hidePopover(); e.showPopover(); } e.style.left = x + 'px'; e.style.top = y + 'px'; e.style[phone ? 'opacity' : 'scale'] = phone ? (down ? 1 : 0) : down ? .82 : 1; },
 	};
 	addEventListener('DOMContentLoaded', () => {
 		document.head.insertAdjacentHTML('beforeend', '<style>:focus,:focus-visible{outline:0!important}::-webkit-scrollbar{display:none}html{scrollbar-width:none}</style>');
 		const e = rec.mark = document.createElement('div');
-		e.style.cssText = 'position:fixed;z-index:99999;pointer-events:none;transform-origin:0 0;left:-50px;top:-50px';
+		e.style.cssText = 'border:0;padding:0;margin:0;overflow:visible;background:none;width:0;height:0;position:fixed;right:auto;bottom:auto;z-index:99999;pointer-events:none;transform-origin:0 0;left:-50px;top:-50px';
 		e.innerHTML = phone ? '<div style="width:40px;height:40px;margin:-20px;box-sizing:border-box;border-radius:50%;background:#fffa;border:2px solid #02182a"></div>'
 			: '<svg width="24" height="35" viewBox="0 0 11 16"><path d="M.5.5v13l3-2.8 2 4.6 2-.9-2-4.5h4.2z" fill="#fff" stroke="#000"/></svg>';
 		document.documentElement.append(e);
@@ -64,7 +65,7 @@ function setup(lang, phone) {
 }
 
 async function record(lang, kind) {
-	const phone = kind === 'phone';
+	const promo = kind === 'promo', phone = promo || kind === 'phone', zoom = promo ? 1.5 : 1;
 	const home = fs.mkdtempSync(path.join(os.tmpdir(), 'rmg-record-'));
 	const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-pipe', '--no-first-run', '--hide-scrollbars', '--force-color-profile=srgb', '--user-data-dir=' + home, 'about:blank'], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] });
 	try {
@@ -81,22 +82,44 @@ async function record(lang, kind) {
 			if (r.exceptionDetails) throw Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
 			return r.result.value;
 		};
-		const size = phone ? [390, 720] : [1100, 790];
-		await send('Emulation.setDeviceMetricsOverride', { width: size[0], height: size[1], deviceScaleFactor: 1, mobile: phone });
+		const size = promo ? [390, 740] : phone ? [390, 720] : [1100, 790], shot = async () => Buffer.from((await send('Page.captureScreenshot', { format: 'png', optimizeForSpeed: true })).data, 'base64');
+		// The phone around the page, drawn once per caption. Drawn with a black and with a white screen, the difference tells how much of the page shows
+		const around = {}; let caption;
+		if (promo) {
+			await send('Emulation.setDeviceMetricsOverride', { width: 460, height: 900, deviceScaleFactor: zoom, mobile: false });
+			for (const [key, [head, line]] of Object.entries(CAPTIONS[lang])) {
+				const draw = async color => {
+					await send('Page.navigate', { url: 'data:text/html;charset=utf-8,' + encodeURIComponent(`<body style="margin:0;height:900px;background:radial-gradient(circle at 50% 30%,#1d5480,#02182a);color:#fff;font-family:'PingFang TC','Noto Sans TC',system-ui,sans-serif;text-align:center"><div style="height:120px;display:grid;align-content:center;gap:6px"><b style="font-size:30px;color:#ffe08a">${head}</b><span style="font-size:18px">${line}</span></div><div style="position:absolute;left:35px;top:125px;width:390px;height:740px;background:${color};border-radius:36px;box-shadow:0 0 0 9px #0b0f13,0 0 0 11px #54616b,0 14px 40px 8px #0009"></div>`) });
+					await new Promise(r => setTimeout(r, 250));
+					return readPng(await shot());
+				};
+				around[key] = { dark: await draw('#000'), light: await draw('#fff') };
+			}
+		}
+		const compose = png => {
+			const page = readPng(png), { dark, light } = around[caption], px = Uint32Array.from(dark.px), left = 35 * zoom | 0, top = 125 * zoom | 0;
+			for (let y = 0; y < page.h; y++) for (let x = 0; x < page.w; x++) {
+				const i = (y + top) * dark.w + x + left, d = dark.px[i], a = ((light.px[i] & 255) - (d & 255)) / 255, c = page.px[y * page.w + x];
+				if (a >= .99) px[i] = c;
+				else if (a > 0) px[i] = [16, 8, 0].reduce((s, b) => s | Math.min(255, Math.round((d >> b & 255) + (c >> b & 255) * a)) << b, 0);
+			}
+			return { w: dark.w, h: dark.h, px };
+		};
+		await send('Emulation.setDeviceMetricsOverride', { width: size[0], height: size[1], deviceScaleFactor: zoom, mobile: phone });
 		if (phone) await send('Emulation.setTouchEmulationEnabled', { enabled: true });
 		await send('Page.enable');
 		await send('Page.addScriptToEvaluateOnNewDocument', { source: `(${setup})(${JSON.stringify(lang)},${phone})` });
 		await send('Page.navigate', { url: 'file://' + path.join(root, 'dist/index.html') });
 		await new Promise(r => setTimeout(r, 1500));
 
-		const gif = new Gif(phone ? 128 : 96); let shots = 0;
+		const gif = new Gif(promo ? 256 : phone ? 128 : 96); let shots = 0;
 		let at = phone ? [size[0] / 2, size[1] / 2] : [size[0] * .5, size[1] * .8], down = false, on = false;
 		const frame = async () => {
 			await run((x, y, d) => rec.pointer(x, y, d), ...at, down);
 			await run(ms => rec.tick(ms), STEP);
 			if (!on) return;
-			const png = Buffer.from((await send('Page.captureScreenshot', { format: 'png', optimizeForSpeed: true })).data, 'base64');
-			gif.add(png, STEP / 10);
+			const png = await shot();
+			gif.add(promo ? compose(png) : png, STEP / 10);
 			if (process.env.FRAMES) fs.writeFileSync(path.join(process.env.FRAMES, `${kind}-${lang}-${String(++shots).padStart(3, '0')}.png`), png);
 		};
 		const input = type => phone ? type === 'Moved' && !down ? null : send('Input.dispatchTouchEvent', { type: { Pressed: 'touchStart', Moved: 'touchMove', Released: 'touchEnd' }[type], touchPoints: type === 'Released' ? [] : [{ x: at[0], y: at[1] }] })
@@ -104,6 +127,7 @@ async function record(lang, kind) {
 		const hand = {
 			run,
 			start: () => { on = true; },
+			say: key => { caption = key; },
 			wait: async ms => { for (let t = 0; t < ms; t += STEP) await frame(); },
 			spot: async q => { return Array.isArray(q) ? q : run(q => rec.el(q), q); },
 			zones: () => run(() => rec.zones()),
@@ -123,7 +147,7 @@ async function record(lang, kind) {
 				down = false;
 			},
 		};
-		await FILMS[kind](hand);
+		await (promo ? FILM_PROMO : FILMS[kind])(hand);
 		return gif.end();
 	} finally {
 		const gone = new Promise(r => chrome.once('exit', r)); chrome.kill(); await gone;
@@ -132,7 +156,7 @@ async function record(lang, kind) {
 }
 
 // Closes the questions of the first visit and opens a template
-async function open(h, template, zone) {
+async function open(h, template, zone, size = '144/1') {
 	for (let i = 0; i < 4 && await h.run(() => document.getElementById('ask').open); i++) {
 		await h.run(() => { (document.querySelector('#ask [data-ask=later]') || document.querySelector('#ask [data-ask=ok]')).click(); });
 		await h.wait(200);
@@ -140,7 +164,7 @@ async function open(h, template, zone) {
 	const set = (id, start) => h.run((id, start) => { const e = document.getElementById(id); e.value = [...e.options].find(o => o.text.trim().startsWith(start) || o.value.trim() === start).value; e.dispatchEvent(new Event('change', { bubbles: true })); }, id, start);
 	await set('preset', template); await h.wait(200);
 	// One level: the surface has more colours than the underground
-	await set('vsize', '144/1'); await h.wait(1300);
+	if (size) { await set('vsize', size); await h.wait(1300); }
 	await h.run(() => { document.getElementById('tab-zone').click(); });
 	await set('selz', zone); await h.wait(1500);
 }
@@ -207,10 +231,54 @@ FILMS.phone = async h => {
 	await h.move([300, 300]); await h.swipe(-620, 900); await h.wait(900);
 };
 
+// Texts above the phone
+const CAPTIONS = {
+	'zh-Hant': {
+		start: ['隨機地圖模板編輯器', '英雄無敵 3・VCMI、HotA、HD 版'],
+		dice: ['擲骰子，換一張地圖', '馬上看到不同的配置'],
+		hold: ['長按，看區域內容', '地形、怪物、城鎮、礦和寶物'],
+		show: ['只留想看的標籤', '城、路、守衛、礦、寶物都能開關'],
+		size: ['拖一下，地圖跟著變', '區域大小即時更新'],
+		land: ['換地形，立刻看到', '不用再編輯文字檔'],
+		end: ['打開瀏覽器就能用', 'bmliao.github.io/vcmi-rmg-template-editor'],
+	},
+	en: {
+		start: ['Map template editor', 'Heroes III random maps: VCMI, HotA, HD'],
+		dice: ['Roll the dice', 'and see another layout'],
+		hold: ['Long-press a zone', 'terrain, monsters, towns, mines, treasure'],
+		show: ['Show what matters', 'towns, roads, guards, mines, treasure'],
+		size: ['Drag, and the map follows', 'the size of a zone, live'],
+		land: ['Change the terrain', 'no more editing text files'],
+		end: ['Runs in your browser', 'bmliao.github.io/vcmi-rmg-template-editor'],
+	},
+};
+const FILM_PROMO = async h => {
+	const tap = async (q, after) => { await h.move(await h.spot(q)); await h.press(); await h.wait(70); await h.release(); await h.wait(after); };
+	await open(h, 'Jebus Cross', '5', '');
+	h.say('start'); h.start(); await h.wait(1500);
+	h.say('dice'); for (let i = 0; i < 2; i++) await tap('#roll', 1250);
+	h.say('hold');
+	const seen = await h.zones();
+	await h.move(seen[1]); await h.press(); await h.wait(1050); await h.move(seen[2], 700); await h.wait(500); await h.release(); await h.wait(200);
+	h.say('show'); await tap('#showbtn', 250);
+	for (const k of ['loot', 'mine', 'town']) await tap('#sh' + k, 210);
+	await tap('#showbtn', 1100); await tap('#showbtn', 210);
+	for (const k of ['town', 'mine', 'loot']) await tap('#sh' + k, 70);
+	await tap('#showbtn', 300);
+	h.say('size'); await h.move([300, 640]); await h.swipe(620, 840); await h.wait(300);
+	const [x, y, w, v] = await h.run(() => { const e = document.querySelector('#zbox input[type=range]'), r = e.getBoundingClientRect(); return [r.left, r.top + r.height / 2, r.width, (e.value - e.min) / (e.max - e.min)]; }), knob = t => [x + 8 + (w - 16) * t, y];
+	await h.move(knob(v)); await h.press(); await h.move(knob(.95), 1000); await h.wait(500); await h.move(knob(.6), 600); await h.release(); await h.wait(400);
+	// The floating map covers the button of the terrains, so it is moved first
+	const m = await h.spot('#map'); await h.move(m); await h.press(); await h.move([m[0] - 190, m[1] + 30], 600); await h.release(); await h.wait(250);
+	h.say('land'); await tap('#pop-set-terr', 500); await tap('#ch-terr-lava', 350); await tap('#ch-terr-sand', 350); await tap('#sheetend', 1000);
+	h.say('end'); await h.move([300, 300]); await h.swipe(-620, 840); await h.wait(2600);
+};
+
 (async () => {
 	const t0 = Date.now(), [, , lang, kind] = process.argv;
-	await Promise.all(['en', 'zh-Hant'].filter(l => !lang || l === lang).flatMap(l => Object.keys(FILMS).filter(k => !kind || k === kind).map(async k => {
-		const file = path.join(root, 'docs/images', `${k}-${l}.gif`), data = await record(l, k);
+	await Promise.all(['en', 'zh-Hant'].filter(l => !lang || l === lang).flatMap(l => (kind === 'promo' ? ['promo'] : Object.keys(FILMS).filter(k => !kind || k === kind)).map(async k => {
+		const file = path.join(root, k === 'promo' ? 'promo' : 'docs/images', `${k}-${l}.gif`), data = await record(l, k);
+		fs.mkdirSync(path.dirname(file), { recursive: true });
 		fs.writeFileSync(file, data);
 		console.log(path.relative(root, file), (data.length / 1048576).toFixed(1) + ' MB', Math.round((Date.now() - t0) / 1000) + ' s');
 	})));
