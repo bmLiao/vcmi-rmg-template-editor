@@ -39,7 +39,7 @@ To work offline, download `dist/index.html` and open it in a browser.
 | General → Bans | Heroes, artifacts, spells and skills that do not appear |
 | General → Other | Game settings, such as hero limits and combat rules |
 | General → Objects | Object settings for every zone |
-| Zones → Basics | Type, size, player, terrain. Set the relative size with the slider (1 to 60), or turn on “Type” to enter a larger number |
+| Zones → Basics | Type, size, player, terrain. |
 | Zones → Towns | Number and factions of towns |
 | Zones → Monsters | Monster strength, factions, joining |
 | Zones → Resources | Mines and treasure |
@@ -49,6 +49,7 @@ To work offline, download `dist/index.html` and open it in a browser.
 - Objects has its own tabs for bans, frequency, objects that are always placed and so on. The number is how many entries are set.
 - Ban lists show one group at a time. Changed lists the entries you set, and a search looks through every group.
 - Least and most come in pairs (map size, players, treasure value). When one passes the other, the other follows. The most players and the most extra AI add up to 8 at most, so more players leave room for fewer extra AI.
+- The switch next to the relative size and guard sliders turns them into number fields, which also take values above the slider limits (60 and 60000).
 - Parameters marked "1.8" need VCMI 1.8.
 - A yellow name with a warning sign means the engine does not support it; see [Parameters the engine does not support](parameters.md#parameters-the-engine-does-not-support).
 
