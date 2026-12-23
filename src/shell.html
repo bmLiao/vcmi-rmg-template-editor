@@ -103,7 +103,8 @@ function firstLang(){let c;try{c=localStorage.getItem('rmglang')}catch{}if(LANG[
   // First visit: Chinese systems get Traditional or Simplified, all others English
   const sys=navigator.language||'';return/^zh/i.test(sys)?!/hans/i.test(sys)&&/hant|-(tw|hk|mo)/i.test(sys)?'zh-Hant':'zh-Hans':'en'}
 let S,M,hover=null;
-const start0=()=>({name:'Jebus Cross',T:clone(PRE['Jebus Cross']),others:{},sel:'5',tab:'map',lv:0,view:{size:144,levels:1,water:'none',mon:'normal',seed:7,rules:'1.8'},preset:'Jebus Cross'});
+const FIRST=Object.keys(PRE)[0];
+const start0=()=>({name:FIRST,T:clone(PRE[FIRST]),others:{},sel:Object.keys(PRE[FIRST].zones).find(i=>PRE[FIRST].zones[i].type==='treasure'),tab:'map',lv:0,view:{size:144,levels:1,water:'none',mon:'normal',seed:7,rules:'1.8'},preset:FIRST});
 // Kept until this tab is closed; a reload keeps it. The templates of the folder and the open template are here.
 const visit={get:k=>{try{return sessionStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v);return true}catch{return false}},drop:k=>{try{sessionStorage.removeItem(k)}catch{}}};
 const drop=k=>{try{localStorage.removeItem(k)}catch{}};

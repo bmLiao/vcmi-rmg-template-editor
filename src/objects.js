@@ -25,7 +25,7 @@ const POOL={spells:()=>[[['',bare('spells')]],i=>text('spell.',i)],artifacts:()=
 
 // Controls
 // An empty field stays empty: nothing is written to the template
-const cnum=(sc,p,lab,v,ph='',ty='n')=>`<label>${lab}<input type="number" inputmode="numeric" id="${cid(sc,p)}" data-c="${J(sc,p,ty)}" value="${esc(v)}" placeholder="${esc(ph)}"${ty==='i'?'':' min="0"'}></label>`;
+const cnum=(sc,p,lab,v,ph='',ty='n')=>`<label>${lab}<input type="number" inputmode="numeric" id="${cid(sc,['count','guard'].includes(ty)?[...p,ty]:p)}" data-c="${J(sc,p,ty)}" value="${esc(v)}" placeholder="${esc(ph)}"${ty==='i'?'':' min="0"'}></label>`;
 const cdel=(sc,p)=>`<button class="x" data-ca="${J(sc,p,'del')}">${L('word.delete')}</button>`;
 const cadd=(sc,p,lab,v)=>`<button data-ca="${J(sc,p,'add',v)}">${lab}</button>`;
 const facs=(sc,p,on)=>popUI(cid(sc,p),L('co.faction'),L('co.faction'),plain(on).map(f=>FN[f]||f),()=>`<div class="chips">${Object.keys(FN).map(f=>`<button id="${cid(sc,[...p,f])}" data-ct="${J(sc,p,f)}" aria-pressed="${plain(on).includes(f)}">${FN[f]}</button>`).join('')}</div>`,L('set.any'),Object.keys(FN).length);

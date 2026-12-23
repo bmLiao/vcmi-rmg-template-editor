@@ -5,8 +5,8 @@ const read = (...p) => fs.readFileSync(path.join(root, ...p), 'utf8');
 const { parseLoose } = require('../src/core.js');
 const { LANG, slots } = require('../src/lang.js'), { NAMES } = require('../src/names.js');
 
-// Order of the template menu. The first one opens by default and must be Jebus Cross (see start0 in shell.html).
-const PRESETS = ['jebusCross', 'worldsAtWar', 'golemsAplenty', '4sm0d', 'diamond'];
+// Order of the template menu. The first one opens by default (see start0 in shell.html); its sizes include maps with an underground.
+const PRESETS = ['worldsAtWar', 'jebusCross', 'golemsAplenty', '4sm0d', 'diamond'];
 
 function checkLanguages() {
 	const en = LANG.en.strings;
