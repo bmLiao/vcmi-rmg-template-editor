@@ -46,6 +46,7 @@ VCMI_RMG=/path/to/vcmi/Mods/vcmi/Content/config/rmg/heroes3 npm test
 | `scripts/build.js` | 合併成單一檔案 `dist/index.html` |
 | `scripts/dev.js` | 即時預覽 |
 | `test/editor.test.js` | 測試模板解析、地圖模擬和建置結果 |
+| `scripts/record.js`、`scripts/gif.js` | 用 Chrome 錄製 README 的動態圖：`node scripts/record.js` |
 | `scripts/compare-formats.js` | 檢查 HD、HotA 模板的轉換 |
 | `scripts/check-support.js` | 檢查哪些參數 VCMI 有支援 |
 | `docs/testing.zh-Hant.md` | 遊戲裡的測試紀錄（中英文） |

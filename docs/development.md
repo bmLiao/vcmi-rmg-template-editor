@@ -46,6 +46,7 @@ VCMI_RMG=/path/to/vcmi/Mods/vcmi/Content/config/rmg/heroes3 npm test
 | `scripts/build.js` | Combines everything into `dist/index.html` |
 | `scripts/dev.js` | Live preview |
 | `test/editor.test.js` | Tests for reading templates, the simulation and the build |
+| `scripts/record.js`, `scripts/gif.js` | Records the animated pictures of the README with Chrome: `node scripts/record.js` |
 | `scripts/compare-formats.js` | Checks converted HD and HotA templates |
 | `scripts/check-support.js` | Checks which parameters VCMI supports |
 | `docs/testing.md` | Record of tests in the games (both languages) |

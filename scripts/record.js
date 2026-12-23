@@ -1,0 +1,217 @@
+// Records the pictures of the README from dist/index.html with Chrome: node scripts/record.js [en|zh-Hant] [map|show|files|phone]
+// The page gets its own clock, so every frame is drawn in full however slow the computer is. CHROME sets another browser, and
+// FRAMES a folder that also gets every single picture.
+const fs = require('fs'), os = require('os'), path = require('path'), { spawn } = require('child_process');
+const { Gif } = require('./gif.js');
+const root = path.join(__dirname, '..'), STEP = 70;
+const CHROME = process.env.CHROME || { darwin: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', win32: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe' }[process.platform] || 'google-chrome';
+
+// Runs in the page before its own script
+function setup(lang, phone) {
+	localStorage.setItem('rmglang', lang); localStorage.setItem('rmgrules', '{"rules":"1.8","mods":true}');
+	let s = 11; Math.random = () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+	let now = 0, id = 1; const jobs = new Map(), realFrame = requestAnimationFrame.bind(window), owned = new WeakMap();
+	performance.now = () => now;
+	window.setTimeout = (f, ms = 0, ...a) => (jobs.set(id, { at: now + ms, f: () => f(...a) }), id++);
+	window.setInterval = (f, ms, ...a) => (jobs.set(id, { at: now + ms, every: ms, f: () => f(...a) }), id++);
+	window.requestAnimationFrame = f => (jobs.set(id, { at: now + 1, f: () => f(now) }), id++);
+	window.clearTimeout = window.clearInterval = window.cancelAnimationFrame = i => { jobs.delete(i); };
+	const rec = window.rec = {
+		async tick(ms) {
+			const end = now + ms;
+			for (;;) {
+				const due = [...jobs].filter(([, j]) => j.at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0];
+				if (!due) break;
+				const [i, j] = due; now = Math.max(now, j.at);
+				if (j.every) j.at += j.every; else jobs.delete(i);
+				j.f(); await null;
+			}
+			now = end;
+			for (const a of document.getAnimations()) {
+				if (a.playState === 'running') { a.pause(); owned.set(a, 0); }
+				if (!owned.has(a)) continue;
+				const t = owned.get(a) + ms;
+				if (t >= a.effect.getComputedTiming().endTime) { owned.delete(a); a.finish(); } else { owned.set(a, t); a.currentTime = t; }
+			}
+			await new Promise(r => realFrame(() => realFrame(r)));
+		},
+		el: q => { const r = document.querySelector(q).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width, r.height]; },
+		// The middle of each zone that the map shows, the largest first
+		zones() {
+			const m = document.getElementById('map'), r = m.getBoundingClientRect(), tip = document.getElementById('tip'), all = {};
+			for (let y = 5; y < 36; y++) for (let x = 1; x < 40; x++) {
+				const p = [r.left + r.width * x / 40, r.top + r.height * y / 40];
+				m.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse', clientX: p[0], clientY: p[1] }));
+				const n = tip.style.display !== 'none' && tip.querySelector('b')?.textContent.match(/(?:Zone|區域|区域) (\d+)/)?.[1];
+				if (n) (all[n] ??= []).push(p);
+			}
+			m.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }));
+			return Object.entries(all).sort((a, b) => b[1].length - a[1].length).map(([, hits]) => {
+				const c = [0, 1].map(i => hits.reduce((s, h) => s + h[i], 0) / hits.length), far = h => Math.hypot(h[0] - c[0], h[1] - c[1]);
+				return hits.sort((a, b) => far(a) - far(b))[0];
+			});
+		},
+		pointer(x, y, down) { const e = rec.mark; e.style.left = x + 'px'; e.style.top = y + 'px'; e.style[phone ? 'opacity' : 'scale'] = phone ? (down ? 1 : 0) : down ? .82 : 1; },
+	};
+	addEventListener('DOMContentLoaded', () => {
+		document.head.insertAdjacentHTML('beforeend', '<style>:focus,:focus-visible{outline:0!important}::-webkit-scrollbar{display:none}html{scrollbar-width:none}</style>');
+		const e = rec.mark = document.createElement('div');
+		e.style.cssText = 'position:fixed;z-index:99999;pointer-events:none;transform-origin:0 0;left:-50px;top:-50px';
+		e.innerHTML = phone ? '<div style="width:40px;height:40px;margin:-20px;box-sizing:border-box;border-radius:50%;background:#fffa;border:2px solid #02182a"></div>'
+			: '<svg width="24" height="35" viewBox="0 0 11 16"><path d="M.5.5v13l3-2.8 2 4.6 2-.9-2-4.5h4.2z" fill="#fff" stroke="#000"/></svg>';
+		document.documentElement.append(e);
+	});
+}
+
+async function record(lang, kind) {
+	const phone = kind === 'phone';
+	const home = fs.mkdtempSync(path.join(os.tmpdir(), 'rmg-record-'));
+	const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-pipe', '--no-first-run', '--hide-scrollbars', '--force-color-profile=srgb', '--user-data-dir=' + home, 'about:blank'], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] });
+	try {
+		let n = 0, rest = Buffer.alloc(0), session; const waiting = new Map();
+		chrome.stdio[4].on('data', d => {
+			rest = Buffer.concat([rest, d]);
+			for (let i; (i = rest.indexOf(0)) >= 0; rest = rest.subarray(i + 1)) { const m = JSON.parse(rest.subarray(0, i)), w = waiting.get(m.id); if (w) { waiting.delete(m.id); m.error ? w[1](Error(m.error.message)) : w[0](m.result); } }
+		});
+		const send = (method, params = {}) => new Promise((ok, no) => { waiting.set(++n, [ok, no]); chrome.stdio[3].write(JSON.stringify({ id: n, method, params, sessionId: session }) + '\0'); });
+		const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
+		session = (await send('Target.attachToTarget', { targetId, flatten: true })).sessionId;
+		const run = async (f, ...a) => {
+			const r = await send('Runtime.evaluate', { expression: `(${f})(...${JSON.stringify(a)})`, awaitPromise: true, returnByValue: true });
+			if (r.exceptionDetails) throw Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
+			return r.result.value;
+		};
+		const size = phone ? [390, 720] : [1100, 790];
+		await send('Emulation.setDeviceMetricsOverride', { width: size[0], height: size[1], deviceScaleFactor: 1, mobile: phone });
+		if (phone) await send('Emulation.setTouchEmulationEnabled', { enabled: true });
+		await send('Page.enable');
+		await send('Page.addScriptToEvaluateOnNewDocument', { source: `(${setup})(${JSON.stringify(lang)},${phone})` });
+		await send('Page.navigate', { url: 'file://' + path.join(root, 'dist/index.html') });
+		await new Promise(r => setTimeout(r, 1500));
+
+		const gif = new Gif(phone ? 128 : 96); let shots = 0;
+		let at = phone ? [size[0] / 2, size[1] / 2] : [size[0] * .5, size[1] * .8], down = false, on = false;
+		const frame = async () => {
+			await run((x, y, d) => rec.pointer(x, y, d), ...at, down);
+			await run(ms => rec.tick(ms), STEP);
+			if (!on) return;
+			const png = Buffer.from((await send('Page.captureScreenshot', { format: 'png', optimizeForSpeed: true })).data, 'base64');
+			gif.add(png, STEP / 10);
+			if (process.env.FRAMES) fs.writeFileSync(path.join(process.env.FRAMES, `${kind}-${lang}-${String(++shots).padStart(3, '0')}.png`), png);
+		};
+		const input = type => phone ? type === 'Moved' && !down ? null : send('Input.dispatchTouchEvent', { type: { Pressed: 'touchStart', Moved: 'touchMove', Released: 'touchEnd' }[type], touchPoints: type === 'Released' ? [] : [{ x: at[0], y: at[1] }] })
+			: send('Input.dispatchMouseEvent', { type: 'mouse' + type, x: at[0], y: at[1], button: down || type !== 'Moved' ? 'left' : 'none', buttons: down ? 1 : 0, clickCount: type === 'Moved' ? 0 : 1 });
+		const hand = {
+			run,
+			start: () => { on = true; },
+			wait: async ms => { for (let t = 0; t < ms; t += STEP) await frame(); },
+			spot: async q => { return Array.isArray(q) ? q : run(q => rec.el(q), q); },
+			zones: () => run(() => rec.zones()),
+			move: async (to, ms = 420) => {
+				const from = at, k = Math.max(1, Math.round(ms / STEP));
+				if (phone && !down) { at = to.slice(0, 2); return; }
+				for (let i = 1; i <= k; i++) { const t = i / k, e = t * t * (3 - 2 * t); at = [0, 1].map(j => from[j] + (to[j] - from[j]) * e); await input('Moved'); await frame(); }
+			},
+			press: async () => { down = true; await input('Pressed'); await frame(); },
+			release: async () => { down = false; await input('Released'); await frame(); },
+			tap: async (q, ms) => { await hand.move(await hand.spot(q), ms); await hand.press(); await hand.release(); },
+			wheel: async dy => { await send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: at[0], y: at[1], deltaX: 0, deltaY: dy }); await frame(); },
+			// A swipe of the page. The scrolling itself is set, as a real one goes on for an unknown time
+			swipe: async (dy, ms = 700) => {
+				const y0 = await run(() => scrollY), a = at, k = Math.round(ms / STEP);
+				for (let i = 1; i <= k; i++) { const e = 1 - (1 - i / k) ** 3; await run(y => scrollTo(0, y), y0 + dy * e); at = [a[0], a[1] - Math.sign(dy) * 200 * e]; down = i < k * .6; await frame(); }
+				down = false;
+			},
+		};
+		await FILMS[kind](hand);
+		return gif.end();
+	} finally {
+		const gone = new Promise(r => chrome.once('exit', r)); chrome.kill(); await gone;
+		fs.rmSync(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+	}
+}
+
+// Closes the questions of the first visit and opens a template
+async function open(h, template, zone) {
+	for (let i = 0; i < 4 && await h.run(() => document.getElementById('ask').open); i++) {
+		await h.run(() => { (document.querySelector('#ask [data-ask=later]') || document.querySelector('#ask [data-ask=ok]')).click(); });
+		await h.wait(200);
+	}
+	const set = (id, start) => h.run((id, start) => { const e = document.getElementById(id); e.value = [...e.options].find(o => o.text.trim().startsWith(start) || o.value.trim() === start).value; e.dispatchEvent(new Event('change', { bubbles: true })); }, id, start);
+	await set('preset', template); await h.wait(200);
+	// One level: the surface has more colours than the underground
+	await set('vsize', '144/1'); await h.wait(1300);
+	await h.run(() => { document.getElementById('tab-zone').click(); });
+	await set('selz', zone); await h.wait(1500);
+}
+
+const FILMS = {};
+const part = async (h, a, b) => { const m = await h.spot('#map'); return [m[0] + m[2] * a, m[1] + m[3] * b]; };
+
+// Dice, zones, a live change and zooming
+FILMS.map = async h => {
+	await open(h, 'Diamond', '9');
+	h.start();
+	await h.wait(500);
+	for (const ms of [500, 0, 0]) { await h.tap('#roll', ms); await h.wait(1150); }
+	const seen = await h.zones(), main = seen[0];
+	for (const z of [seen[2], seen[1], main]) { await h.move(z, 420); await h.wait(560); }
+	await h.press(); await h.release(); await h.wait(500);
+	// The size of the zone: the map follows the slider
+	const [x, y, w] = await h.spot('#zbox input[type=range]'), v = await h.run(() => { const e = document.querySelector('#zbox input[type=range]'); return (e.value - e.min) / (e.max - e.min); });
+	const knob = t => [x - w / 2 + 8 + (w - 16) * t, y];
+	await h.move(knob(v), 420); await h.press(); await h.move(knob(.95), 850); await h.wait(280); await h.move(knob(v), 560); await h.release(); await h.wait(200);
+	// Closer, and around
+	await h.move(main, 420); await h.press(); await h.release(); await h.wait(200); await h.wheel(-100); await h.wait(280); await h.wheel(-100); await h.wait(350);
+	await h.move(await part(h, -.3, -.2), 280); await h.press(); await h.move(await part(h, .2, .15), 700); await h.release(); await h.wait(280);
+	await h.tap('#zpct', 420); await h.wait(900);
+};
+
+// What the map shows, and the terrains of mods
+FILMS.show = async h => {
+	await open(h, 'Diamond', '9');
+	h.start();
+	await h.wait(300);
+	await h.tap('#showbtn', 420); await h.wait(200);
+	for (const k of ['loot', 'mine', 'road', 'town']) { await h.tap('#sh' + k, 210); await h.wait(140); }
+	await h.wait(500);
+	for (const k of ['town', 'road', 'mine', 'loot']) { await h.tap('#sh' + k, 210); await h.wait(70); }
+	await h.tap('#showbtn', 350); await h.wait(200);
+	await h.tap('#mods', 420); await h.wait(900); await h.tap('#mods', 0); await h.wait(1300);
+	await h.move(await part(h, 0, .3), 420); await h.wait(500);
+};
+
+// Where templates come from and go to
+FILMS.files = async h => {
+	await open(h, 'Diamond', '9');
+	h.start();
+	await h.wait(300);
+	await h.tap('#tab-map', 420); await h.wait(300);
+	for (const a of ['new', 'export']) { await h.tap(`[data-a=${a}]`, 420); await h.wait(1400); await h.tap('#ask [data-ask=""]', 420); await h.wait(200); }
+	await h.tap('#tab-zone', 420); await h.wait(500);
+};
+
+// Only what a narrow window adds: the floating map
+FILMS.phone = async h => {
+	await open(h, 'Diamond', '9');
+	h.start();
+	await h.wait(600);
+	await h.move([300, 600]); await h.swipe(620, 900); await h.wait(500);
+	const m = await h.spot('#map');
+	await h.move([m[0], m[1] + 10]); await h.press(); await h.move([110, 610], 700); await h.release(); await h.wait(400);
+	// The slider of the size, with the map following it
+	const box = await h.run(() => { const e = document.querySelector('#zbox input[type=range]'), r = e.getBoundingClientRect(); return [r.left, r.top + r.height / 2, r.width, (e.value - e.min) / (e.max - e.min)]; });
+	const [x, y, w, v] = box, knob = t => [x + 8 + (w - 16) * t, y];
+	await h.move(knob(v)); await h.press(); await h.move(knob(.95), 850); await h.wait(280); await h.move(knob(v), 560); await h.release(); await h.wait(300);
+	{ const [a, b, c] = await h.spot('#map'); await h.tap([a - c * .3, b + c * .25]); } await h.wait(900);
+	await h.move([300, 300]); await h.swipe(-620, 900); await h.wait(900);
+};
+
+(async () => {
+	const t0 = Date.now(), [, , lang, kind] = process.argv;
+	await Promise.all(['en', 'zh-Hant'].filter(l => !lang || l === lang).flatMap(l => Object.keys(FILMS).filter(k => !kind || k === kind).map(async k => {
+		const file = path.join(root, 'docs/images', `${k}-${l}.gif`), data = await record(l, k);
+		fs.writeFileSync(file, data);
+		console.log(path.relative(root, file), (data.length / 1048576).toFixed(1) + ' MB', Math.round((Date.now() - t0) / 1000) + ' s');
+	})));
+})().catch(e => { console.error(e); process.exit(1); });

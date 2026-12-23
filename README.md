@@ -6,16 +6,39 @@ A visual editor for Heroes of Might and Magic III random map templates. Click a 
 
 **[Use it online](https://bmliao.github.io/vcmi-rmg-template-editor/)**. Nothing to install, and your files are not uploaded.
 
-[![The editor: the pointer rests on a zone of the map and shows its terrain, monsters, towns, mines and treasure, with the settings of that zone on the right](docs/images/editor-en.png)](https://bmliao.github.io/vcmi-rmg-template-editor/)
+[![The dice roll a new map, the pointer shows what is in a zone, a click opens its settings, the map follows the size slider, and the wheel zooms in](docs/images/map-en.gif)](https://bmliao.github.io/vcmi-rmg-template-editor/)
 
-- **See changes right away:** the map updates as soon as you change a setting.
-- **Read and convert:** open the templates on your computer and convert them between the VCMI, HotA and HD formats. Only a few converted templates have been tried; see the [test record](docs/testing.md).
-- **Terrains from mods:** pick Highlands, Wasteland, Dunes and Asphalt, and see which mod each one needs.
+- **See changes right away:** the map updates as soon as you change a setting. Roll the dice for another layout, point at a zone for its details, click it to edit it, and zoom in with the wheel.
 - **Four languages:** English, Traditional Chinese, Simplified Chinese and Russian.
 
-![The Mods switch is on: the map shows Highlands, Wasteland, Dunes and Asphalt, and the note under the switch lists the mod each terrain needs](docs/images/mods-en.png)
+The preview map is a simplified simulation and will differ from the maps the game generates.
 
-The map is a simplified sketch and will differ from the maps the game generates.
+## Choose what the map shows
+
+Towns, roads, guards, gates, mines and treasure can each be switched on and off. With Mods on, zones can also use Highlands, Wasteland, Dunes and Asphalt, and the note lists the mod each one needs.
+
+![Treasure, mines, roads and towns are switched off and on again, then the Mods switch changes the random terrains](docs/images/show-en.gif)
+
+## Add and export templates
+
+![The Add template menu with Copy this template and Import file, and the Export template menu with VCMI .json, HotA .h3t, HD rmg.txt and Save to VCMI](docs/images/files-en.gif)
+
+| Format | Open | Export |
+| --- | --- | --- |
+| VCMI `.json` | Yes | Yes |
+| HotA `.h3t` | Yes | Yes, in the format of HotA 1.7 |
+| HD `rmg.txt` | Yes | Yes |
+| Folder of templates or mods, also mods packed as `Content.zip` | Yes, on a computer | Save to VCMI writes a mod of its own (Chrome or Edge on a computer, with `index.html` opened from your computer) |
+
+- **What you can edit:** player numbers, map size and water; the size, terrain, towns, monsters, mines, treasure and objects of each zone; the links between zones and their guards; and bans of heroes, artifacts, spells and skills.
+- **What gets lost:** the formats do not support the same settings. Before an export to HotA or HD, the editor lists what cannot be carried over. See [HotA and HD templates](docs/hota-hd.md).
+- **What was tried:** only a few converted templates have been played. See the [test record](docs/testing.md).
+
+## In a narrow window
+
+Scroll down and the map shrinks into a floating window. Drag it out of the way, or tap a zone on it to edit that zone.
+
+<img src="docs/images/phone-en.gif" width="300" alt="The map becomes a floating window while scrolling, is dragged to the other side, and follows the size slider">
 
 ## Documents
 
