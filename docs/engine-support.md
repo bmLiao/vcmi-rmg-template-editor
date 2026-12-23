@@ -61,8 +61,8 @@
 
 | 參數 | 編輯器裡的位置 | 1.7.5 | 開發版 | 處理 |
 | --- | --- | --- | --- | --- |
-| `townDensity` | 區域 → 城鎮 → 城鎮密度（只用於 HD／HotA 匯出） | 不使用 | 不使用 | 保留 |
-| `castleDensity` | 區域 → 城鎮 → 城鎮密度（只用於 HD／HotA 匯出） | 不使用 | 不使用 | 保留 |
+| `townDensity` | 區域 → 城鎮 → 城鎮密度 | 不使用 | 不使用 | 保留 |
+| `castleDensity` | 區域 → 城鎮 → 城鎮密度 | 不使用 | 不使用 | 保留 |
 | `townTypesLikeZone` | 區域 → 城鎮 → 沒有作用的城鎮欄位 | 不使用 | 不使用 | 保留 |
 | `townTypesNotLikeZone` | 區域 → 城鎮 → 沒有作用的城鎮欄位 | 不使用 | 不使用 | 保留 |
 | `townTypesRelatedToZoneTerrain` | 區域 → 城鎮 → 沒有作用的城鎮欄位 | 不使用 | 不使用 | 保留 |
