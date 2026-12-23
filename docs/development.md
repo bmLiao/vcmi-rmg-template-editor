@@ -40,6 +40,7 @@ VCMI_RMG=/path/to/vcmi/Mods/vcmi/Content/config/rmg/heroes3 npm test
 | `src/data.js` | Lists of those items and the game settings, written by the next script |
 | `scripts/update-data.js` | Updates `src/data.js` from the VCMI source |
 | `src/shell.html` | Layout, drawing and controls |
+| `src/icon.svg` | Icon of the tab and the title, put into the page by the build |
 | `src/objects.js` | Controls for custom objects |
 | `templates/` | Built-in templates, listed in `PRESETS` in `scripts/build.js` |
 | `index.html` | Entry page of the online version, leads to `dist/index.html` |

@@ -37,7 +37,7 @@ function setup(lang, phone) {
 			await new Promise(r => realFrame(() => realFrame(r)));
 		},
 		el: q => { const r = document.querySelector(q).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width, r.height]; },
-		// The middle of each zone that the map shows, the largest first
+		// The middle of each zone that the map shows and its number, the largest first
 		zones() {
 			const m = document.getElementById('map'), r = m.getBoundingClientRect(), tip = document.getElementById('tip'), all = {};
 			for (let y = 5; y < 36; y++) for (let x = 1; x < 40; x++) {
@@ -47,9 +47,9 @@ function setup(lang, phone) {
 				if (n) (all[n] ??= []).push(p);
 			}
 			m.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }));
-			return Object.entries(all).sort((a, b) => b[1].length - a[1].length).map(([, hits]) => {
+			return Object.entries(all).sort((a, b) => b[1].length - a[1].length).map(([id, hits]) => {
 				const c = [0, 1].map(i => hits.reduce((s, h) => s + h[i], 0) / hits.length), far = h => Math.hypot(h[0] - c[0], h[1] - c[1]);
-				return hits.sort((a, b) => far(a) - far(b))[0];
+				return [...hits.sort((a, b) => far(a) - far(b))[0], id];
 			});
 		},
 		pointer(x, y, down) { const e = rec.mark; if (down && document.querySelector('dialog[open]')) { e.popover = 'manual'; if (e.matches(':popover-open')) e.hidePopover(); e.showPopover(); } e.style.left = x + 'px'; e.style.top = y + 'px'; e.style[phone ? 'opacity' : 'scale'] = phone ? (down ? 1 : 0) : down ? .82 : 1; },
@@ -110,6 +110,7 @@ async function record(lang, kind) {
 		await send('Page.enable');
 		await send('Page.addScriptToEvaluateOnNewDocument', { source: `(${setup})(${JSON.stringify(lang)},${phone})` });
 		await send('Page.navigate', { url: 'file://' + path.join(root, 'dist/index.html') });
+		for (let i = 0; i < 100 && !await run(() => document.getElementById('preset')?.options.length > 0); i++) await new Promise(r => setTimeout(r, 100));
 		await new Promise(r => setTimeout(r, 1500));
 
 		const gif = new Gif(promo ? 256 : phone ? 128 : 96); let shots = 0;
@@ -156,14 +157,13 @@ async function record(lang, kind) {
 }
 
 // Closes the questions of the first visit and opens a template
-async function open(h, template, zone, size = '144/1') {
+async function open(h, template, zone, size = '144/2') {
 	for (let i = 0; i < 4 && await h.run(() => document.getElementById('ask').open); i++) {
 		await h.run(() => { (document.querySelector('#ask [data-ask=later]') || document.querySelector('#ask [data-ask=ok]')).click(); });
 		await h.wait(200);
 	}
 	const set = (id, start) => h.run((id, start) => { const e = document.getElementById(id); e.value = [...e.options].find(o => o.text.trim().startsWith(start) || o.value.trim() === start).value; e.dispatchEvent(new Event('change', { bubbles: true })); }, id, start);
 	await set('preset', template); await h.wait(200);
-	// One level: the surface has more colours than the underground
 	if (size) { await set('vsize', size); await h.wait(1300); }
 	await h.run(() => { document.getElementById('tab-zone').click(); });
 	await set('selz', zone); await h.wait(1500);
@@ -172,12 +172,13 @@ async function open(h, template, zone, size = '144/1') {
 const FILMS = {};
 const part = async (h, a, b) => { const m = await h.spot('#map'); return [m[0] + m[2] * a, m[1] + m[3] * b]; };
 
-// Dice, zones, a live change and zooming
+// Dice, the underground, zones, a live change and zooming
 FILMS.map = async h => {
-	await open(h, 'Diamond', '9');
+	await open(h, 'Worlds at War', '6');
 	h.start();
 	await h.wait(500);
 	for (const ms of [500, 0, 0]) { await h.tap('#roll', ms); await h.wait(1150); }
+	await h.tap('#lvl', 500); await h.wait(1300); await h.tap('#lvl', 0); await h.wait(900);
 	const seen = await h.zones(), main = seen[0];
 	for (const z of [seen[2], seen[1], main]) { await h.move(z, 420); await h.wait(560); }
 	await h.press(); await h.release(); await h.wait(500);
@@ -193,7 +194,7 @@ FILMS.map = async h => {
 
 // What the map shows, and the terrains of mods
 FILMS.show = async h => {
-	await open(h, 'Diamond', '9');
+	await open(h, 'Worlds at War', '6');
 	h.start();
 	await h.wait(300);
 	await h.tap('#showbtn', 420); await h.wait(200);
@@ -207,7 +208,7 @@ FILMS.show = async h => {
 
 // Where templates come from and go to
 FILMS.files = async h => {
-	await open(h, 'Diamond', '9');
+	await open(h, 'Worlds at War', '6');
 	h.start();
 	await h.wait(300);
 	await h.tap('#tab-map', 420); await h.wait(300);
@@ -217,7 +218,7 @@ FILMS.files = async h => {
 
 // Only what a narrow window adds: the floating map
 FILMS.phone = async h => {
-	await open(h, 'Diamond', '9');
+	await open(h, 'Worlds at War', '6');
 	h.start();
 	await h.wait(600);
 	await h.move([300, 600]); await h.swipe(620, 900); await h.wait(500);
@@ -236,6 +237,7 @@ const CAPTIONS = {
 	'zh-Hant': {
 		start: ['隨機地圖模板編輯器', '英雄無敵 3・VCMI、HotA、HD 版'],
 		dice: ['擲骰子，換一張地圖', '馬上看到不同的配置'],
+		level: ['地表、地下一鍵切換', '兩層的配置都看得到'],
 		hold: ['長按，看區域內容', '地形、怪物、城鎮、礦和寶物'],
 		show: ['只留想看的標籤', '城、路、守衛、礦、寶物都能開關'],
 		size: ['拖一下，地圖跟著變', '區域大小即時更新'],
@@ -245,6 +247,7 @@ const CAPTIONS = {
 	en: {
 		start: ['Map template editor', 'Heroes III random maps: VCMI, HotA, HD'],
 		dice: ['Roll the dice', 'and see another layout'],
+		level: ['Go underground', 'see both levels of the map'],
 		hold: ['Long-press a zone', 'terrain, monsters, towns, mines, treasure'],
 		show: ['Show what matters', 'towns, roads, guards, mines, treasure'],
 		size: ['Drag, and the map follows', 'the size of a zone, live'],
@@ -254,23 +257,25 @@ const CAPTIONS = {
 };
 FILMS.main = async h => {
 	const tap = async (q, after) => { await h.move(await h.spot(q)); await h.press(); await h.wait(70); await h.release(); await h.wait(after); };
-	await open(h, 'Jebus Cross', '5', '');
+	await open(h, 'Worlds at War', '6');
 	h.say('start'); h.start(); await h.wait(1500);
 	h.say('dice'); for (let i = 0; i < 2; i++) await tap('#roll', 1250);
+	h.say('level'); await tap('#lvl', 1500); await tap('#lvl', 1100);
 	h.say('hold');
-	const seen = await h.zones();
+	const seen = await h.zones(), main = seen.find(z => ['6', '7', '8'].includes(z[2]));
+	if (!main) throw Error('no zone with its own terrain on the surface: ' + seen.map(z => z[2]));
 	await h.move(seen[1]); await h.press(); await h.wait(1050); await h.move(seen[2], 700); await h.wait(500); await h.release(); await h.wait(200);
 	h.say('show'); await tap('#showbtn', 250);
 	for (const k of ['loot', 'mine', 'town']) await tap('#sh' + k, 210);
 	await tap('#showbtn', 1100); await tap('#showbtn', 210);
 	for (const k of ['town', 'mine', 'loot']) await tap('#sh' + k, 70);
 	await tap('#showbtn', 300);
-	h.say('size'); await h.move([300, 640]); await h.swipe(620, 840); await h.wait(300);
+	h.say('size'); await tap(main, 900); await h.move([300, 640]); await h.swipe(620, 840); await h.wait(300);
 	const [x, y, w, v] = await h.run(() => { const e = document.querySelector('#zbox input[type=range]'), r = e.getBoundingClientRect(); return [r.left, r.top + r.height / 2, r.width, (e.value - e.min) / (e.max - e.min)]; }), knob = t => [x + 8 + (w - 16) * t, y];
 	await h.move(knob(v)); await h.press(); await h.move(knob(.95), 1000); await h.wait(500); await h.move(knob(.6), 600); await h.release(); await h.wait(400);
 	// The floating map covers the button of the terrains, so it is moved first
 	const m = await h.spot('#map'); await h.move(m); await h.press(); await h.move([m[0] - 190, m[1] + 30], 600); await h.release(); await h.wait(250);
-	h.say('land'); await tap('#pop-set-terr', 500); await tap('#ch-terr-lava', 350); await tap('#ch-terr-sand', 350); await tap('#sheetend', 1000);
+	h.say('land'); await tap('#pop-set-terr', 500); await tap('#ch-terr-lava', 350); await tap('#ch-terr-' + { 6: 'swamp', 7: 'dirt', 8: 'rough' }[main[2]], 350); await tap('#sheetend', 1000);
 	h.say('end'); await h.move([300, 300]); await h.swipe(-620, 840); await h.wait(2600);
 };
 

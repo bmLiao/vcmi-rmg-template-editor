@@ -6,7 +6,7 @@
 
 **[線上使用](https://bmliao.github.io/vcmi-rmg-template-editor/)**，不用安裝，檔案不會上傳。
 
-<p align="center"><a href="https://bmliao.github.io/vcmi-rmg-template-editor/"><img src="docs/images/main-zh-Hant.gif" width="360" alt="手機上的編輯器：擲骰子、長按看區域內容、選擇標籤、拖曳區域大小、更換地形，地圖都跟著變化"></a></p>
+<p align="center"><a href="https://bmliao.github.io/vcmi-rmg-template-editor/"><img src="docs/images/main-zh-Hant.gif" width="360" alt="手機上的編輯器：擲骰子、切換地表和地下、長按看區域內容、選擇標籤、拖曳區域大小、更換地形，地圖都跟著變化"></a></p>
 
 - **邊改邊看：** 修改設定後，地圖會立即更新。
 - **電腦、手機都能用：** 版面會配合畫面大小調整。
@@ -16,9 +16,9 @@
 
 ## 在地圖上編輯
 
-擲骰子可以換一種配置，滑到區域上看內容，點一下就能編輯，滾輪可以放大。
+擲骰子可以換一種配置，右上角切換地表和地下，滑到區域上看內容，點一下就能編輯，滾輪可以放大。
 
-![擲骰子換一張地圖，滑鼠移到區域上顯示內容，點一下打開設定，拖曳大小時地圖跟著變，再用滾輪放大](docs/images/map-zh-Hant.gif)
+![擲骰子換一張地圖，切換到地下再回來，滑鼠移到區域上顯示內容，點一下打開設定，拖曳大小時地圖跟著變，再用滾輪放大](docs/images/map-zh-Hant.gif)
 
 ## 選擇地圖要顯示什麼
 

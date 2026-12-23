@@ -23,7 +23,9 @@ function build() {
 	checkLanguages();
 	const presets = Object.assign({}, ...PRESETS.map(f => parseLoose(read('templates', f + '.json'))));
 	const script = f => read('src', f).replace(/^if\(typeof module.*$/m, '');
+	const icon = 'data:image/svg+xml,' + read('src', 'icon.svg').trim().replace(/"/g, "'").replace(/[<>#%]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase());
 	return read('src', 'shell.html')
+		.replaceAll('/*ICON*/', () => icon)
 		.replace('/*CORE*/', () => script('rules18.js') + script('core.js'))
 		.replace('/*LANG*/', () => script('lang.js') + script('names.js') + script('data.js') + script('export.js'))
 		.replace('/*OBJECTS*/', () => script('objects.js'))

@@ -40,6 +40,7 @@ VCMI_RMG=/path/to/vcmi/Mods/vcmi/Content/config/rmg/heroes3 npm test
 | `src/data.js` | 英雄、寶物、魔法、技能、生物、地圖物件清單和遊戲設定，由下面的程式產生 |
 | `scripts/update-data.js` | 從 VCMI 原始碼更新 `src/data.js` |
 | `src/shell.html` | 版面、繪圖與操作 |
+| `src/icon.svg` | 頁籤和標題前的圖示，建置時放進頁面 |
 | `src/objects.js` | 自訂物件的介面 |
 | `templates/` | 內建模板，清單寫在 `scripts/build.js` 的 `PRESETS` |
 | `index.html` | 線上版的入口，轉到 `dist/index.html` |

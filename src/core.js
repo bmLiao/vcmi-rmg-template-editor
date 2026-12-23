@@ -106,8 +106,9 @@ function generate(T,o){const Z=resolve(T),ids=new Set(Z.map(z=>z.id)),C=(T.conne
       }else{let best=1e9,A=-1;const ca=va.center[a],cb=vb.center[b];for(let k=0;k<G*G;k++)if(va.own[k]===a&&vb.own[k]===b&&!va.water[k]&&!vb.water[k]&&va.bd[k]>.03&&vb.bd[k]>.03){const d=Math.hypot(k%G-ca%G,(k/G|0)-(ca/G|0))+Math.hypot(k%G-cb%G,(k/G|0)-(cb/G|0));if(d<best){const e=d+crowd(L[a],k)+crowd(L[b],k);if(e<best){best=e;A=k}}}
         if(A>=0){g.kind='stairs';g.at=[[L[a],A%G+.5,(A/G|0)+.5],[L[b],A%G+.5,(A/G|0)+.5]];walk(a,A,rd);walk(b,A,rd);out.gates.push(g);continue}
         // VCMI 1.8 also accepts two ends up to 16 tiles apart
-        if(!old){const q=PLACE18.gateDistance*per,Q=Math.floor(q),fit=(v,i,k)=>v.own[k]===i&&!v.water[k]&&v.bd[k]>.03&&v['p'+i][k]>=0;let b1=1e9,A=-1,B=-1;
-          for(let k=0;k<G*G;k++){if(!fit(va,a,k))continue;const x=k%G,y=k/G|0;for(let j=-Q;j<=Q;j++)for(let i=-Q;i<=Q;i++){const X=x+i,Y=y+j,n=Y*G+X,h=Math.hypot(i,j);if(X<0||Y<0||X>=G||Y>=G||h>q||h>=b1||!fit(vb,b,n))continue;const d=h+(crowd(L[a],k)+crowd(L[b],n))/8;if(d<b1){b1=d;A=k;B=n}}}
+        if(!old){const q=PLACE18.gateDistance*per,Q=Math.floor(q),fits=(v,i)=>{const{own,water,bd}=v,p=v['p'+i];return k=>own[k]===i&&!water[k]&&bd[k]>.03&&p[k]>=0},fa=fits(va,a),fb=fits(vb,b),near=[];let b1=1e9,A=-1,B=-1;
+          for(let j=-Q;j<=Q;j++)for(let i=-Q;i<=Q;i++){const h=Math.hypot(i,j);if(h<=q)near.push([i,j,h])}
+          for(let k=0;k<G*G;k++){if(!fa(k))continue;const x=k%G,y=k/G|0;for(const[i,j,h]of near){if(h>=b1)continue;const X=x+i,Y=y+j,n=Y*G+X;if(X<0||Y<0||X>=G||Y>=G||!fb(n))continue;const d=h+(crowd(L[a],k)+crowd(L[b],n))/8;if(d<b1){b1=d;A=k;B=n}}}
           if(A>=0){g.kind='stairs';g.at=[[L[a],A%G+.5,(A/G|0)+.5],[L[b],B%G+.5,(B/G|0)+.5]];walk(a,A,rd);walk(b,B,rd);out.gates.push(g);continue}}}}
     const r=rng(o.seed+'pt'+c.i),A=calm(a,r),B=calm(b,r);g.kind=c.type==='oneWay'?'oneway':'portal';g.at=[[L[a],A%G+.5,(A/G|0)+.5],[L[b],B%G+.5,(B/G|0)+.5]];walk(a,A,!old&&rd);walk(b,B,!old&&rd);out.gates.push(g)}
   // As in ZoneFactionResolver: a zone gets a faction first, following the hint for its first town, and by default its terrain follows that faction
