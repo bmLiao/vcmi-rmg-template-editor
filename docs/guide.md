@@ -96,6 +96,7 @@ Every template has equal starts and is for 2 to 4 players, except Allies. Change
 - Press Randomize again for another play style or another version. The Back button opens the template from before again.
 - The new template is not saved yet. Save stores it in My templates.
 - Equal starts are equal in the template; the map itself stays random. Monsters on the way can only be limited to factions, not to one creature.
+- The background around the map takes the colour of the play style, also when you open the template again from My templates. The colour is kept in the browser only, not in the file.
 - These templates have not been tried in the game yet.
 
 ## Saving and files
@@ -107,6 +108,7 @@ These buttons are in General → Basics. Point at one to see what it does.
 | Save | Replaces the open template; the next table shows where |
 | Discard changes | Goes back to the last save. The changes cannot be brought back |
 | Restore original | Drops the changes kept in the browser and goes back to the original |
+| Add template → New template | Starts with the simplest template. With Randomize switched on it also opens the play styles |
 | Add template → Copy this template | Makes a copy in My templates; the original stays |
 | Add template → Import file | Opens a `.json`, `.h3t` or `rmg.txt` file. It stays in the list only after you save it |
 | Export template → a file format | Downloads the current content, including unsaved changes, as VCMI `.json`, HotA `.h3t` or HD `rmg.txt` |

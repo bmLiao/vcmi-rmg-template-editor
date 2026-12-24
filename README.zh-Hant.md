@@ -6,7 +6,7 @@
 
 **[線上使用](https://bmliao.github.io/vcmi-rmg-template-editor/)**，電腦、手機都能用，不用安裝，檔案不會上傳。
 
-<p align="center"><a href="https://bmliao.github.io/vcmi-rmg-template-editor/"><img src="docs/images/main-zh-Hant.gif" width="360" alt="手機上的編輯器：擲骰子、切換地表和地下、長按看區域內容、選擇標籤、拖曳區域大小、更換地形，地圖都跟著變化，最後從六種玩法挑一種產生新模板"></a></p>
+<p align="center"><a href="https://bmliao.github.io/vcmi-rmg-template-editor/"><img src="docs/images/main-zh-Hant.gif" width="360" alt="手機上的編輯器：擲骰子、切換地表和地下、長按看區域內容、選擇標籤、拖曳區域大小、更換地形，地圖都跟著變化，最後挑兩種玩法產生新模板，背景各自暈開不同的顏色"></a></p>
 
 ## 在地圖上編輯
 
@@ -20,17 +20,17 @@
 
 VCMI `.json`、HotA `.h3t`、HD 版 `rmg.txt` 都能打開和匯出。[轉換時會少什麼](docs/hota-hd.zh-Hant.md)
 
-![「新增模板」選單有複製目前的模板、匯入檔案；「匯出模板」選單有 VCMI .json、HotA .h3t、HD rmg.txt、存到 VCMI](docs/images/files-zh-Hant.gif)
+![「新增模板」選單有全新模板（附「隨機配置」開關）、複製目前的模板、匯入檔案；「匯出模板」選單有 VCMI .json、HotA .h3t、HD rmg.txt、存到 VCMI](docs/images/files-zh-Hant.gif)
+
+## 快速建置（試驗中）
+
+從 24 種玩法挑一種，直接產生一張全新的模板，背景也會染上那種玩法的顏色。[玩法一覽](docs/guide.zh-Hant.md#快速建置)
+
+![按「隨機配置」跳出六種玩法，滑過去看說明和骨架圖，換一批，再選一種產生新模板，地圖跟著換掉，背景像水滴暈開般染上玩法的顏色，最後回到原本的模板](docs/images/quick-zh-Hant.gif)
 
 ## 手機和直式畫面
 
 <img src="docs/images/phone-zh-Hant.gif" width="300" alt="往下捲動時地圖變成浮動小窗，從下面拖到上面，並跟著大小滑桿改變">
-
-## 快速建置（試驗中）
-
-從 24 種玩法挑一種，直接產生一張全新的模板。[玩法一覽](docs/guide.zh-Hant.md#快速建置)
-
-![按「隨機配置」跳出六種玩法，滑過去看說明和骨架圖，換一批，再選一種產生新模板，地圖跟著換掉](docs/images/quick-zh-Hant.gif)
 
 預覽地圖是簡化的模擬，和遊戲實際產生的地圖會有出入。
 

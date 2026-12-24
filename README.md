@@ -6,7 +6,7 @@ A visual editor for Heroes of Might and Magic III random map templates, made for
 
 **[Use it online](https://bmliao.github.io/vcmi-rmg-template-editor/)** on a computer or a phone. Nothing to install, and your files are not uploaded.
 
-<p align="center"><a href="https://bmliao.github.io/vcmi-rmg-template-editor/"><img src="docs/images/main-en.gif" width="360" alt="The editor on a phone: roll the dice, switch between surface and underground, long-press a zone, choose the labels, drag the size of a zone and change its terrain, with the map following each step, then pick one of six play styles for a new template"></a></p>
+<p align="center"><a href="https://bmliao.github.io/vcmi-rmg-template-editor/"><img src="docs/images/main-en.gif" width="360" alt="The editor on a phone: roll the dice, switch between surface and underground, long-press a zone, choose the labels, drag the size of a zone and change its terrain, with the map following each step, then pick a play style for a whole new template, twice, each time with its colour running into the background"></a></p>
 
 ## Edit on the map
 
@@ -20,17 +20,17 @@ A visual editor for Heroes of Might and Magic III random map templates, made for
 
 Opens and exports VCMI `.json`, HotA `.h3t` and HD `rmg.txt`. [What gets lost in a conversion](docs/hota-hd.md)
 
-![The Add template menu with Copy this template and Import file, and the Export template menu with VCMI .json, HotA .h3t, HD rmg.txt and Save to VCMI](docs/images/files-en.gif)
+![The Add template menu with New template and its Randomize switch, Copy this template and Import file, and the Export template menu with VCMI .json, HotA .h3t, HD rmg.txt and Save to VCMI](docs/images/files-en.gif)
+
+## Quick setup (trial)
+
+Pick one of 24 play styles and get a whole new template. The background takes the colour of the style. [All play styles](docs/guide.md#quick-setup)
+
+![Randomize opens six play styles, pointing at one shows its description and layout, the red button deals six others, and choosing one builds a new template and map while its colour runs in around the map like ink in water, and the way back restores the template and the blue](docs/images/quick-en.gif)
 
 ## On a phone or in a narrow window
 
 <img src="docs/images/phone-en.gif" width="300" alt="The map becomes a floating window while scrolling, is dragged from the bottom to the top, and follows the size slider">
-
-## Quick setup (trial)
-
-Pick one of 24 play styles and get a whole new template. [All play styles](docs/guide.md#quick-setup)
-
-![Randomize opens six play styles, pointing at one shows its description and layout, the red button deals six others, and choosing one builds a new template and map](docs/images/quick-en.gif)
 
 The preview map is a simplified simulation and will differ from the maps the game generates.
 

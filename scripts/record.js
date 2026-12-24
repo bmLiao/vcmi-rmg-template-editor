@@ -206,7 +206,9 @@ FILMS.quick = async h => {
 	const first = await orbs(); for (const o of [first[0], first[1]]) { await h.move(await h.spot(o), 420); await h.wait(1000); }
 	await h.tap('#pickre', 500); await h.wait(2800);
 	const next = await orbs(); await h.tap(next[2], 500); await h.wait(1500);
-	await h.tap('#pickgo', 420); await h.wait(3200);
+	// Its colour runs in around the map, and goes with the way back
+	await h.tap('#pickgo', 420); await h.wait(4000);
+	await h.tap('[data-a=quickback]', 500); await h.wait(1300);
 };
 
 // What the map shows, and the terrains of mods
@@ -254,6 +256,7 @@ const CAPTIONS = {
 	'zh-Hant': {
 		start: ['隨機地圖模板編輯器', '英雄無敵 3・VCMI、HotA、HD 版'],
 		quick: ['挑一種玩法', '馬上得到一張新模板'],
+		dye: ['每種玩法，自己的顏色', '像水滴一樣暈開'],
 		dice: ['擲骰子，換一張地圖', '同一個模板，不同的配置'],
 		level: ['地表、地下一鍵切換', '兩層的配置都看得到'],
 		hold: ['長按，看區域內容', '地形、怪物、城鎮、礦和寶物'],
@@ -265,6 +268,7 @@ const CAPTIONS = {
 	en: {
 		start: ['Map template editor', 'Heroes III random maps: VCMI, HotA, HD'],
 		quick: ['Pick a play style', 'and get a whole new template'],
+		dye: ['A colour for every style', 'it runs in like ink in water'],
 		dice: ['Roll the dice', 'same template, another layout'],
 		level: ['Surface and underground', 'one tap switches the level'],
 		hold: ['Long-press a zone', 'terrain, monsters, towns, mines, treasure'],
@@ -308,8 +312,18 @@ FILMS.main = async h => {
 	}
 	h.say('quick'); h.start(); await h.wait(500);
 	const [, by] = await h.spot('[data-a=quickroll]'); await h.move([300, 600]); await h.swipe(by - 470, 700); await h.wait(250);
-	await tap('[data-a=quickroll]', 2000); await tap('button.orb[data-o=hell]', 1700); await tap('#pickgo', 1300);
-	await h.move([300, 300]); await h.swipe(-await h.run(() => scrollY), 560); await h.wait(900); await tap('#lvl', 1500);
+	await tap('[data-a=quickroll]', 2000); await tap('button.orb[data-o=hell]', 1700);
+	// Behind the window the page goes to its top, where the colour runs in
+	await h.run(() => { scrollTo(0, 0); }); await tap('#pickgo', 3300); await tap('#lvl', 1500);
+	// Another one with a colour that is far from red. The window is already open when the recording goes on
+	h.cut(); let next;
+	for (let i = 0; !next; i++) {
+		if (i === 10) throw Error('no play style with a colour of its own');
+		if (i) { await click('#pickx'); await h.wait(300); }
+		await click('[data-a=quickroll]'); await h.wait(2300);
+		next = await h.run(() => ['magic', 'forest', 'city', 'open', 'gates', 'isles', 'dragons'].find(k => document.querySelector(`button.orb[data-o=${k}]`)));
+	}
+	h.say('dye'); h.start(); await h.wait(500); await tap(`button.orb[data-o=${next}]`, 1100); await tap('#pickgo', 3300);
 	h.say('end'); await h.wait(2600);
 };
 
