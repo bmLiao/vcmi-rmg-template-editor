@@ -1,4 +1,4 @@
-// Map rules of VCMI 1.8, ported to JavaScript from the VCMI source, commit 5f7a0bced, lib/rmg:
+// Map rules of VCMI 1.8, ported to JavaScript from the VCMI source, commit 39c550700, lib/rmg:
 // CZoneGridPlacer, CZonePlacer, PlayerZoneArrangement, PenroseTiling and CRoadRandomizer, with the values of config/randomMap.json.
 // Copyright (C) the VCMI authors (https://github.com/vcmi/vcmi, AUTHORS file), GPL-2.0-or-later.
 // r is a seeded random generator. A zone here is {id, size, owner, forced, ...}; a link is {a, b, type, road}. Positions run from 0 to 1.

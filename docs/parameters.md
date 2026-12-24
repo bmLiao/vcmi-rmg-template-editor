@@ -4,7 +4,7 @@
 
 ## VCMI version
 
-Made for **VCMI 1.8**, which is in development (`5f7a0bced`, 20 December 2026), and compatible with release 1.7.5.
+Made for **VCMI 1.8**, which is in development (`39c550700`, 23 December 2026), and compatible with release 1.7.5.
 
 - **Parameters** follow the template format of 1.8. Those missing in 1.7.5 have a "1.8" mark; see [Parameters that need VCMI 1.8](#parameters-that-need-vcmi-18).
 - **Testing:** templates have been tried in the game with 1.7.5 and the 1.8 development version. See the [test record](testing.md).
@@ -40,7 +40,7 @@ Maps of 30 official templates (one each, without water), generated with the map 
 
 Water, terrain and the positions of towns, mines and treasure inside the zones were not compared.
 
-`f6f3cd2` is 2 days older than `5f7a0bced`; the map generator is the same in both.
+`f6f3cd2` is 5 days older than `39c550700`; the map generator is the same in both.
 
 ## Parameters the engine does not support
 
@@ -61,6 +61,6 @@ These are missing in 1.7.5. Their names keep the normal colour and have an orang
 | `monsterJoining`, `townsIgnoreGuards`, `penroseTileScale`, `oneWay` links |
 | `customObjects` for the whole template (zones have it in 1.7.5) |
 | In `customObjects`: `closeObjects`, `spellScrolls`, `pandoraBoxes`, `seerHuts`, and random dwellings, spell scrolls, Pandora box and seer hut contents in `requiredObjects` |
-| In `settings`: `heroes.hireDefeated`, `heroes.maximalPrimarySkills`, `heroes.movementPointsAir`, `heroes.specialtySpellScaling`, `combat.luckyStrikeAffectsAllTargets`, `combat.surrenderCostDivisor`, `combat.maxRounds`, `creatures.stackExperienceLimit`, `creatures.stackExperiencePerBattle`, `creatures.stackExperienceAfterUpgrade`, `mapObjects.roadsAboveSpecialGround`, `pathfinder.blockDisembarkOnHole` |
+| In `settings`: `heroes.hireDefeated`, `heroes.maximalPrimarySkills`, `heroes.movementPointsAir`, `heroes.specialtySpellScaling`, `combat.luckyStrikeAffectsAllTargets`, `combat.surrenderCostDivisor`, `combat.surrenderCostIncludesWarMachines`, `combat.maxRounds`, `creatures.stackExperienceLimit`, `creatures.stackExperiencePerBattle`, `creatures.stackExperienceAfterUpgrade`, `mapObjects.roadsAboveSpecialGround`, `pathfinder.blockDisembarkOnHole` |
 
-Based on the source of VCMI development commit `5f7a0bced` and release 1.7.5. The item-by-item checklist for the next release is in [engine-support.md](engine-support.md) (Chinese), written by `scripts/check-support.js`.
+Based on the source of VCMI development commit `39c550700` and release 1.7.5. The item-by-item checklist for the next release is in [engine-support.md](engine-support.md) (Chinese), written by `scripts/check-support.js`.

@@ -5,7 +5,7 @@
 關鍵字：更新版本差異、版本差異、版本比對、新版本對照、驚嘆號、引擎不支援、VCMI 更新、1.8.0
 
 - 正式版：VCMI 1.7.5
-- 開發版：`5f7a0bced`（2026-12-20）
+- 開發版：`39c550700`（2026-12-23）
 - 正式版已經有、可以拿掉標記的：0 項
 - 正式版已經開始使用、需要確認的：0 項
 
@@ -21,12 +21,12 @@
    ```
 
 3. 看「處理」欄。寫著「拿掉標記」的項目，到 `src/shell.html` 或 `src/objects.js` 移除對應的 `flag('newer', …)`。`settings` 的項目改用 `node scripts/update-data.js <VCMI 專案資料夾> <新版本>` 更新。
-4. 比對 VCMI 的 `lib/rmg/` 和 `config/randomMap.json` 從 `5f7a0bced` 之後的修改，區域排列、邊界或道路有變就更新 `src/rules18.js`。
+4. 比對 VCMI 的 `lib/rmg/` 和 `config/randomMap.json` 從 `39c550700` 之後的修改，區域排列、邊界或道路有變就更新 `src/rules18.js`。
 5. 把 `src/lang.js` 的 `flag.newer`、`docs/parameters.md`、`docs/parameters.zh-Hant.md` 和 `src/shell.html` 裡 `flag()` 的版本號改成新版本，再執行 `npm run build` 和 `npm test`。
 
 這份表只檢查原始碼裡有沒有讀取這些參數，不代表已經在遊戲裡測過。拿掉標記的項目如果從程式移除，也要從 `scripts/check-support.js` 的清單移除。
 
-## 正式版沒有的參數（26 項）
+## 正式版沒有的參數（27 項）
 
 | 參數 | 編輯器裡的位置 | 1.7.5 | 開發版 | 處理 | VCMI 檔案 |
 | --- | --- | --- | --- | --- | --- |
@@ -50,6 +50,7 @@
 | `settings.heroes.specialtySpellScaling` | 全局 → 其他 → 英雄 → 魔法專長每階成長 % | 沒有 | 有 | 保留 | `config/gameConfig.json` |
 | `settings.combat.luckyStrikeAffectsAllTargets` | 全局 → 其他 → 戰鬥 → 幸運一擊影響所有目標 | 沒有 | 有 | 保留 | `config/gameConfig.json` |
 | `settings.combat.surrenderCostDivisor` | 全局 → 其他 → 戰鬥 → 投降費用除數 | 沒有 | 有 | 保留 | `config/gameConfig.json` |
+| `settings.combat.surrenderCostIncludesWarMachines` | 全局 → 其他 → 戰鬥 → 投降費用計入戰爭機器 | 沒有 | 有 | 保留 | `config/gameConfig.json` |
 | `settings.combat.maxRounds` | 全局 → 其他 → 戰鬥 → 回合上限（0 為不限） | 沒有 | 有 | 保留 | `config/gameConfig.json` |
 | `settings.creatures.stackExperienceLimit` | 全局 → 其他 → 生物 → 部隊經驗上限（依生物等級） | 沒有 | 有 | 保留 | `config/gameConfig.json` |
 | `settings.creatures.stackExperiencePerBattle` | 全局 → 其他 → 生物 → 單場戰鬥經驗上限 %（依生物等級） | 沒有 | 有 | 保留 | `config/gameConfig.json` |

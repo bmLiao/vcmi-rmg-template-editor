@@ -68,7 +68,7 @@ fs.writeFileSync(path.join(__dirname, '..', 'docs', 'engine-support.md'), `# 引
    \`\`\`
 
 3. 看「處理」欄。寫著「拿掉標記」的項目，到 \`src/shell.html\` 或 \`src/objects.js\` 移除對應的 \`flag('newer', …)\`。\`settings\` 的項目改用 \`node scripts/update-data.js <VCMI 專案資料夾> <新版本>\` 更新。
-4. 比對 VCMI 的 \`lib/rmg/\` 和 \`config/randomMap.json\` 從 \`5f7a0bced\` 之後的修改，區域排列、邊界或道路有變就更新 \`src/rules18.js\`。
+4. 比對 VCMI 的 \`lib/rmg/\` 和 \`config/randomMap.json\` 從 \`39c550700\` 之後的修改，區域排列、邊界或道路有變就更新 \`src/rules18.js\`。
 5. 把 \`src/lang.js\` 的 \`flag.newer\`、\`docs/parameters.md\`、\`docs/parameters.zh-Hant.md\` 和 \`src/shell.html\` 裡 \`flag()\` 的版本號改成新版本，再執行 \`npm run build\` 和 \`npm test\`。
 
 這份表只檢查原始碼裡有沒有讀取這些參數，不代表已經在遊戲裡測過。拿掉標記的項目如果從程式移除，也要從 \`scripts/check-support.js\` 的清單移除。

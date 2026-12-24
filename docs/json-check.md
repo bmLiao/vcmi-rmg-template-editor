@@ -4,6 +4,8 @@
 
 比對日期是 2026 年 12 月 23 日，使用 VCMI 1.8.0 開發版（`5f7a0bced`）的模板和格式定義 `config/schemas/template.json`，並在網頁上用實際的匯入和匯出按鈕操作。
 
+之後 VCMI 更新到 `39c550700`（2026-12-23），`template.json` 沒有變動，只多了一項遊戲設定 `combat.surrenderCostIncludesWarMachines`。這項設定不在下面的紀錄裡。
+
 | 檢查 | 結果 |
 | --- | --- |
 | VCMI 專案、它的測試資料和本專案內建的 113 個檔案，匯入後直接匯出 | 內容和欄位順序全部相同，只有註解和排版不保留 |

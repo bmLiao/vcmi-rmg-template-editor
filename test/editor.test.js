@@ -29,7 +29,7 @@ test('strength of guards', () => {
 	assert.notDeepStrictEqual(power('weak'), power('strong'), 'the menu above the map changes the guards');
 });
 
-// What VCMI 1.8 (5f7a0bced) does, checked against maps made with its map editor
+// What VCMI 1.8 (39c550700) does, checked against maps made with its map editor
 test('map rules of VCMI 1.8', () => {
 	const T = f => Object.values(parseLoose(fs.readFileSync(path.join(__dirname, '..', 'templates', f + '.json'), 'utf8')))[0];
 	const golems = T('golemsAplenty'), view = { seed: 3, size: 144, levels: 1, water: 'none', mon: 'normal' }, map = generate(golems, view), sum = map.Z.reduce((s, z) => s + z.size, 0);

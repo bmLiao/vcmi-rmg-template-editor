@@ -4,7 +4,7 @@
 
 ## 對應的 VCMI 版本
 
-以開發中的 **VCMI 1.8**（`5f7a0bced`，2026 年 12 月 20 日）為主，也相容正式版 1.7.5。
+以開發中的 **VCMI 1.8**（`39c550700`，2026 年 12 月 23 日）為主，也相容正式版 1.7.5。
 
 - **參數：** 依 1.8 的模板格式製作。1.7.5 沒有的參數，名稱旁會標「1.8」，看[需要 VCMI 1.8 的參數](#需要-vcmi-18-的參數)。
 - **測試：** 1.7.5 和 1.8 開發版都有進遊戲測過，看[測試紀錄](testing.zh-Hant.md)。
@@ -40,7 +40,7 @@
 
 水域、地形，以及區域裡的城鎮、礦和寶物位置沒有比對。
 
-`f6f3cd2` 比 `5f7a0bced` 早 2 天，兩者的地圖產生程式相同。
+`f6f3cd2` 比 `39c550700` 早 5 天，兩者的地圖產生程式相同。
 
 ## 引擎不支援的參數（版本差異）
 
@@ -61,6 +61,6 @@
 | `monsterJoining`、`townsIgnoreGuards`、`penroseTileScale`、`oneWay` 路線 |
 | 整個模板的 `customObjects`（區域的 1.7.5 就有） |
 | `customObjects` 裡的 `closeObjects`、`spellScrolls`、`pandoraBoxes`、`seerHuts`，以及 `requiredObjects` 裡的隨機巢穴、法術卷軸、潘朵拉的寶盒、預言家的小屋內容 |
-| `settings` 裡的 `heroes.hireDefeated`、`heroes.maximalPrimarySkills`、`heroes.movementPointsAir`、`heroes.specialtySpellScaling`、`combat.luckyStrikeAffectsAllTargets`、`combat.surrenderCostDivisor`、`combat.maxRounds`、`creatures.stackExperienceLimit`、`creatures.stackExperiencePerBattle`、`creatures.stackExperienceAfterUpgrade`、`mapObjects.roadsAboveSpecialGround`、`pathfinder.blockDisembarkOnHole` |
+| `settings` 裡的 `heroes.hireDefeated`、`heroes.maximalPrimarySkills`、`heroes.movementPointsAir`、`heroes.specialtySpellScaling`、`combat.luckyStrikeAffectsAllTargets`、`combat.surrenderCostDivisor`、`combat.surrenderCostIncludesWarMachines`、`combat.maxRounds`、`creatures.stackExperienceLimit`、`creatures.stackExperiencePerBattle`、`creatures.stackExperienceAfterUpgrade`、`mapObjects.roadsAboveSpecialGround`、`pathfinder.blockDisembarkOnHole` |
 
-以上依據 VCMI 開發版 `5f7a0bced` 和 1.7.5 的原始碼。逐項對照和新版本發布後的處理步驟在 [engine-support.md](engine-support.md)，由 `scripts/check-support.js` 產生。
+以上依據 VCMI 開發版 `39c550700` 和 1.7.5 的原始碼。逐項對照和新版本發布後的處理步驟在 [engine-support.md](engine-support.md)，由 `scripts/check-support.js` 產生。
