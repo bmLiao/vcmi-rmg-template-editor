@@ -35,6 +35,7 @@ VCMI_RMG=/path/to/vcmi/Mods/vcmi/Content/config/rmg/heroes3 npm test
 | `src/core.js` | 解析模板、模擬產生地圖 |
 | `src/rules18.js` | VCMI 1.8 的區域排列、邊界和道路規則，移植自 VCMI 原始碼 |
 | `src/export.js` | 讀取和產生 HotA `.h3t`、`rmg.txt` |
+| `src/quick.js` | 快速建置：每種玩法的區域骨架和內容寫在 `THEMES`，新增玩法還要在 `src/shell.html` 的 `ORB` 加圖示 |
 | `src/lang.js` | 介面語言 |
 | `src/names.js` | 寶物、魔法、技能、生物、英雄、地圖物件、巢穴和遊戲設定的名稱 |
 | `src/data.js` | 英雄、寶物、魔法、技能、生物、地圖物件清單和遊戲設定，由下面的程式產生 |

@@ -27,7 +27,7 @@ function build() {
 	return read('src', 'shell.html')
 		.replaceAll('/*ICON*/', () => icon)
 		.replace('/*CORE*/', () => script('rules18.js') + script('core.js'))
-		.replace('/*LANG*/', () => script('lang.js') + script('names.js') + script('data.js') + script('export.js'))
+		.replace('/*LANG*/', () => script('lang.js') + script('names.js') + script('data.js') + script('export.js') + script('quick.js'))
 		.replace('/*OBJECTS*/', () => script('objects.js'))
 		.replace('/*PRESETS*/', () => JSON.stringify(presets).replace(/</g, '\\u003c'));
 }

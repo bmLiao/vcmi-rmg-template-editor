@@ -2,62 +2,46 @@
 
 [繁體中文](README.zh-Hant.md)
 
-A visual editor for Heroes of Might and Magic III random map templates. Click a zone on the map to change its settings instead of editing text files. Made for [VCMI](https://vcmi.eu), with support for HotA and HD.
+A visual editor for Heroes of Might and Magic III random map templates, made for [VCMI](https://vcmi.eu), with support for HotA and HD.
 
-**[Use it online](https://bmliao.github.io/vcmi-rmg-template-editor/)**. Nothing to install, and your files are not uploaded.
+**[Use it online](https://bmliao.github.io/vcmi-rmg-template-editor/)** on a computer or a phone. Nothing to install, and your files are not uploaded.
 
-<p align="center"><a href="https://bmliao.github.io/vcmi-rmg-template-editor/"><img src="docs/images/main-en.gif" width="360" alt="The editor on a phone: roll the dice, switch between surface and underground, long-press a zone, choose the labels, drag the size of a zone and change its terrain, with the map following each step"></a></p>
+<p align="center"><a href="https://bmliao.github.io/vcmi-rmg-template-editor/"><img src="docs/images/main-en.gif" width="360" alt="The editor on a phone: pick one of six play styles for a new template, then roll the dice, switch between surface and underground, long-press a zone, drag its size and change its terrain, with the map following each step"></a></p>
 
-- **See changes right away:** the map updates as soon as you change a setting.
-- **On a computer or a phone:** the layout adapts to the size of the screen.
-- **Four languages:** English, Traditional Chinese, Simplified Chinese and Russian.
+## Quick setup (trial)
 
-The preview map is a simplified simulation and will differ from the maps the game generates.
+Pick one of 24 play styles and get a whole new template. [All play styles](docs/guide.md#quick-setup)
+
+![Randomize opens six play styles, pointing at one shows its description and layout, the red button deals six others, and choosing one builds a new template and map](docs/images/quick-en.gif)
 
 ## Edit on the map
-
-Roll the dice for another layout, switch between surface and underground at the top right, point at a zone for its details, click it to edit it, and zoom in with the wheel.
 
 ![The dice roll a new map, a button shows the underground and the surface again, the pointer shows what is in a zone, a click opens its settings, the map follows the size slider, and the wheel zooms in](docs/images/map-en.gif)
 
 ## Choose what the map shows
 
-Towns, roads, guards, gates, mines and treasure can each be switched on and off. With Mods on, zones can also use Highlands, Wasteland, Dunes and Asphalt, and the note lists the mod each one needs.
-
 ![Treasure, mines, roads and towns are switched off and on again, then the Mods switch changes the random terrains](docs/images/show-en.gif)
 
 ## Add and export templates
 
+Opens and exports VCMI `.json`, HotA `.h3t` and HD `rmg.txt`. [What gets lost in a conversion](docs/hota-hd.md)
+
 ![The Add template menu with Copy this template and Import file, and the Export template menu with VCMI .json, HotA .h3t, HD rmg.txt and Save to VCMI](docs/images/files-en.gif)
 
-| Format | Open | Export |
-| --- | --- | --- |
-| VCMI `.json` | Yes | Yes |
-| HotA `.h3t` | Yes | Yes, in the format of HotA 1.7 |
-| HD `rmg.txt` | Yes | Yes |
-| Folder of templates or mods, also mods packed as `Content.zip` | Yes, on a computer | Save to VCMI writes a mod of its own (Chrome or Edge on a computer, with `index.html` opened from your computer) |
+## On a phone or in a narrow window
 
-- **What you can edit:** player numbers, map size and water; the size, terrain, towns, monsters, mines, treasure and objects of each zone; the links between zones and their guards; and bans of heroes, artifacts, spells and skills.
-- **What gets lost:** the formats do not support the same settings. Before an export to HotA or HD, the editor lists what cannot be carried over. See [HotA and HD templates](docs/hota-hd.md).
-- **What was tried:** only a few converted templates have been played. See the [test record](docs/testing.md).
+<img src="docs/images/phone-en.gif" width="300" alt="The map becomes a floating window while scrolling, is dragged from the bottom to the top, and follows the size slider">
 
-## In a narrow window
-
-Scroll down and the map shrinks into a floating window. Drag it out of the way, or tap a zone on it to edit that zone. On a touch screen, long-press the full map to see the details of a zone without selecting it, and slide to see others.
-
-<img src="docs/images/phone-en.gif" width="300" alt="The map becomes a floating window while scrolling, is dragged to the other side, and follows the size slider">
+The preview map is a simplified simulation and will differ from the maps the game generates.
 
 ## Documents
 
-| What you want to know | Where to look |
-| --- | --- |
-| How to start and play a template | [User guide](docs/guide.md) |
-| Templates of HotA and HD | [HotA and HD templates](docs/hota-hd.md) |
-| Which game versions were tried | [Test record](docs/testing.md) |
-| Supported VCMI versions and parameters | [VCMI versions and parameters](docs/parameters.md) |
-| How to change this tool | [Development](docs/development.md) |
-
-Technical checks, in Chinese: [engine support](docs/engine-support.md), [template conversion](docs/format-comparison.md), [exported JSON](docs/json-check.md)
+- [User guide](docs/guide.md): how to start and play a template
+- [HotA and HD templates](docs/hota-hd.md)
+- [Test record](docs/testing.md): which game versions were tried
+- [VCMI versions and parameters](docs/parameters.md)
+- [Development](docs/development.md)
+- Technical checks, in Chinese: [engine support](docs/engine-support.md), [template conversion](docs/format-comparison.md), [exported JSON](docs/json-check.md)
 
 ## Notice
 

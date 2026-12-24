@@ -1,6 +1,6 @@
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path'), zlib = require('zlib'), vm = require('vm');
-const { findTemplates, generate, drawsLand, guardPower, faults, goodSetting, WET, parseLoose, parseSize, rootOf } = require('../src/core.js'), { roads18 } = require('../src/rules18.js');
-const { toH3, fromH3, h3head } = require('../src/export.js'), { IDS, SETTINGS, SPELL_LEVELS, OBJECTS } = require('../src/data.js'), { LANG } = require('../src/lang.js');
+const { findTemplates, generate, drawsLand, guardPower, faults, goodSetting, WET, parseLoose, parseSize, rootOf, resolve } = require('../src/core.js'), { roads18 } = require('../src/rules18.js');
+const { toH3, fromH3, h3head } = require('../src/export.js'), { IDS, SETTINGS, SPELL_LEVELS, OBJECTS, DWELLINGS } = require('../src/data.js'), { LANG } = require('../src/lang.js'), { THEMES, quickBuild, deal } = require('../src/quick.js');
 const { build } = require('../scripts/build.js');
 
 // VCMI_RMG can point at more templates, e.g. <vcmi>/Mods/vcmi/Content/config/rmg/heroes3
@@ -288,6 +288,42 @@ test('object settings write to the template', () => {
 	click({ ca: ['Z', ['requiredObjects', 'my:thing', 'big'], 'del'] }); assert.strictEqual(now(), null);
 	click({ ca: ['Z', ['commonObjects'], 'add', { type: 'dragonUtopia' }] }); assert.deepStrictEqual(now(), { commonObjects: [{ type: 'dragonUtopia' }] });
 	click({ ca: ['Z', ['commonObjects', 0], 'del'] }); assert.strictEqual(now(), null);
+});
+
+test('quick setup builds valid templates, and no two directions look alike', () => {
+	const D = { SETTINGS, SPELL_LEVELS }, known = new Set([...Object.values(OBJECTS), ...Object.values(DWELLINGS)].flat().map(x => x[0])), keys = Object.keys(THEMES);
+	for (const k of keys) for (const f of ['core', 'minor', 'often']) for (const id of THEMES[k][f] || []) { assert.ok(known.has(id), `${k}: ${id}`); if (f !== 'often') assert.ok(!WET.has(id), `${k}: ${id} needs water`); }
+	const count = T => Object.keys(T.zones).length, starts = T => resolve(T).filter(z => z.type === 'playerStart');
+	const reach = T => { const seen = new Set(['1']); for (let n = 0; n !== seen.size;) { n = seen.size; for (const c of T.connections) if (seen.has(c.a) || seen.has(c.b)) seen.add(c.a).add(c.b); } return seen.size; };
+	const placed = T => new Set(Object.values(T.zones).flatMap(z => Object.entries(z.customObjects?.requiredObjects || {}).flatMap(([t, v]) => typeof v === 'object' ? Object.keys(v).map(s => `${t}/${s}`) : [t])));
+	for (const k of keys) for (let n = 0; n < 12; n++) {
+		const T = quickBuild(k);
+		assert.deepStrictEqual(faults(T, D), [], k); assert.strictEqual(starts(T).length, 4, k); assert.ok(count(T) <= 60, k); assert.strictEqual(reach(T), count(T), `${k}: every zone can be reached`);
+		if (THEMES[k].core) assert.ok(placed(T).size > 1, k);
+		assert.strictEqual(new Set(T.connections.map(c => [c.a, c.b].sort().join())).size, T.connections.length, `${k}: links twice`);
+		// Even starts: the same but for the owner, with the same guards on the way out
+		assert.strictEqual(new Set(starts(T).map(z => JSON.stringify([z.size, z.mon, z.mines, z.treasure, z.pt, z.nt, T.connections.filter(c => c.a === z.id || c.b === z.id).map(c => c.guard).sort()]))).size, 1, `${k}: even starts`);
+		if (n < 3) { const s = parseSize(T.minSize), map = generate(T, { seed: n, size: s.n, levels: s.l, water: T.allowedWaterContent[0], mon: 'normal' }); for (const z of map.Z) assert.ok(map.area[z.id], `${k}: zone ${z.id} is empty`); }
+	}
+	for (const id of THEMES.dragons.core) assert.ok(placed(quickBuild('dragons')).has(id), id);
+	// What the texts name is always there, and the rating of the treasure follows its real value
+	const worth = T => { const Z = resolve(T); return Z.reduce((n, z) => n + z.size * z.treasure.reduce((n, t) => n + (t.min + t.max) / 2 * t.density, 0), 0) / Z.reduce((n, z) => n + z.size, 0); }, value = {};
+	for (const k of keys) { const l = Array.from({ length: 12 }, () => quickBuild(k)); value[k] = l.reduce((n, T) => n + worth(T), 0) / l.length; for (const id of Object.values(THEMES[k].must || {}).flat()) { assert.ok(known.has(id) && !WET.has(id), id); for (const T of l) assert.ok(placed(T).has(id), `${k}: ${id} is missing`); } }
+	for (const a of keys) for (const b of keys) if (THEMES[a].feel[1] > THEMES[b].feel[1] + 1) assert.ok(value[a] > value[b], `${a} is rated above ${b} but has less treasure`);
+	assert.strictEqual(quickBuild('alliance').players, '4'); assert.strictEqual(quickBuild('dragons').players, '2-4');
+	// A shown name without any Latin letter gives way to the name of the template
+	assert.match(toH3({ ...quickBuild('dragons'), name: '龍族' }, 'Dragons', 'h3t', IDS).text, /\tDragons\t/);
+	// The English names become the names of the templates, and VCMI uses those in file names
+	const names = keys.map(k => LANG.en.strings['quick.t.' + k]);
+	for (const n of names) assert.match(n, /^[A-Za-z0-9][A-Za-z0-9 -]*$/);
+	assert.strictEqual(new Set(names).size, keys.length);
+	// Shape, map, land and monsters together tell the directions apart, however the numbers fall
+	const face = T => { const Z = resolve(T); return [Z.length, T.connections.length, T.minSize, T.allowedWaterContent[0], [...new Set(T.connections.map(c => c.type))].join(), [...new Set(Z.flatMap(z => z.ma))].sort().join(), [...new Set(Z.flatMap(z => z.terr))].sort().join(), ...['weak', 'normal', 'strong'].map(m => Z.filter(z => z.mon === m).length)]; };
+	for (const a of keys) for (const b of keys) if (a < b) { const x = face(quickBuild(a)), y = face(quickBuild(b)), n = x.filter((v, i) => v !== y[i]).length; assert.ok(n >= 4, `${a} and ${b} differ in ${n} points only`); }
+	// Six at a time without repeating one: all have been shown after as many windows as it takes, and two in a row share none
+	assert.strictEqual(keys.length % 6, 0); let pile = deal(['gone', 'dragons']), last = [];
+	for (let n = 0; n < 40; n++) { const six = pile.slice(0, 6); assert.strictEqual(new Set(six).size, 6); assert.ok(!six.some(k => last.includes(k))); last = six; pile = deal(pile); }
+	pile = deal(); const seen = new Set(); for (let n = 0; n < keys.length / 6; n++) { pile.slice(0, 6).forEach(k => seen.add(k)); pile = deal(pile); } assert.strictEqual(seen.size, keys.length);
 });
 
 test('mistakes that VCMI cannot handle are found', () => {

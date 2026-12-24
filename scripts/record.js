@@ -1,4 +1,4 @@
-// Records the pictures of the README from dist/index.html with Chrome: node scripts/record.js [en|zh-Hant] [main|map|show|files|phone]
+// Records the pictures of the README from dist/index.html with Chrome: node scripts/record.js [en|zh-Hant] [main|quick|map|show|files|phone]
 // "main" is the picture at the top: a phone with captions.
 // The page gets its own clock, so every frame is drawn in full however slow the computer is. CHROME sets another browser, and
 // FRAMES a folder that also gets every single picture.
@@ -113,7 +113,7 @@ async function record(lang, kind) {
 		for (let i = 0; i < 100 && !await run(() => document.getElementById('preset')?.options.length > 0); i++) await new Promise(r => setTimeout(r, 100));
 		await new Promise(r => setTimeout(r, 1500));
 
-		const gif = new Gif(promo ? 256 : phone ? 128 : 96); let shots = 0;
+		const gif = new Gif(phone ? 128 : 96); let shots = 0;
 		let at = phone ? [size[0] / 2, size[1] / 2] : [size[0] * .5, size[1] * .8], down = false, on = false;
 		const frame = async () => {
 			await run((x, y, d) => rec.pointer(x, y, d), ...at, down);
@@ -192,6 +192,22 @@ FILMS.map = async h => {
 	await h.tap('#zpct', 420); await h.wait(900);
 };
 
+// Quick setup: a look at some play styles, another six, and a new template
+FILMS.quick = async h => {
+	await open(h, 'Worlds at War', '6');
+	await h.run(() => { document.getElementById('tab-map').click(); }); await h.wait(300);
+	const orbs = () => h.run(() => [...document.querySelectorAll('button.orb:not([data-o=any])')].map(e => `button.orb[data-o=${e.dataset.o}]`));
+	h.start();
+	await h.wait(400);
+	await h.tap('[data-a=quickroll]', 500);
+	// The window opened above the pointer
+	await h.run(() => { rec.mark.popover = 'manual'; rec.mark.showPopover(); }); await h.wait(2600);
+	const first = await orbs(); for (const o of [first[0], first[1]]) { await h.move(await h.spot(o), 420); await h.wait(1000); }
+	await h.tap('#pickre', 500); await h.wait(2800);
+	const next = await orbs(); await h.tap(next[2], 500); await h.wait(1500);
+	await h.tap('#pickgo', 420); await h.wait(3200);
+};
+
 // What the map shows, and the terrains of mods
 FILMS.show = async h => {
 	await open(h, 'Worlds at War', '6');
@@ -223,7 +239,7 @@ FILMS.phone = async h => {
 	await h.wait(600);
 	await h.move([300, 600]); await h.swipe(620, 900); await h.wait(500);
 	const m = await h.spot('#map');
-	await h.move([m[0], m[1] + 10]); await h.press(); await h.move([110, 610], 700); await h.release(); await h.wait(400);
+	await h.move([m[0], m[1] + 10]); await h.press(); await h.move([90, 95], 1100); await h.release(); await h.wait(400);
 	// The slider of the size, with the map following it
 	const box = await h.run(() => { const e = document.querySelector('#zbox input[type=range]'), r = e.getBoundingClientRect(); return [r.left, r.top + r.height / 2, r.width, (e.value - e.min) / (e.max - e.min)]; });
 	const [x, y, w, v] = box, knob = t => [x + 8 + (w - 16) * t, y];
@@ -236,20 +252,20 @@ FILMS.phone = async h => {
 const CAPTIONS = {
 	'zh-Hant': {
 		start: ['隨機地圖模板編輯器', '英雄無敵 3・VCMI、HotA、HD 版'],
-		dice: ['擲骰子，換一張地圖', '馬上看到不同的配置'],
+		quick: ['挑一種玩法', '馬上得到一張新模板'],
+		dice: ['擲骰子，換一張地圖', '同一個模板，不同的配置'],
 		level: ['地表、地下一鍵切換', '兩層的配置都看得到'],
 		hold: ['長按，看區域內容', '地形、怪物、城鎮、礦和寶物'],
-		show: ['只留想看的標籤', '城、路、守衛、礦、寶物都能開關'],
 		size: ['拖一下，地圖跟著變', '區域大小即時更新'],
 		land: ['換地形，立刻看到', '不用再編輯文字檔'],
 		end: ['打開瀏覽器就能用', 'bmliao.github.io/vcmi-rmg-template-editor'],
 	},
 	en: {
 		start: ['Map template editor', 'Heroes III random maps: VCMI, HotA, HD'],
-		dice: ['Roll the dice', 'and see another layout'],
-		level: ['Go underground', 'see both levels of the map'],
+		quick: ['Pick a play style', 'and get a whole new template'],
+		dice: ['Roll the dice', 'same template, another layout'],
+		level: ['Surface and underground', 'one tap switches the level'],
 		hold: ['Long-press a zone', 'terrain, monsters, towns, mines, treasure'],
-		show: ['Show what matters', 'towns, roads, guards, mines, treasure'],
 		size: ['Drag, and the map follows', 'the size of a zone, live'],
 		land: ['Change the terrain', 'no more editing text files'],
 		end: ['Runs in your browser', 'bmliao.github.io/vcmi-rmg-template-editor'],
@@ -258,24 +274,31 @@ const CAPTIONS = {
 FILMS.main = async h => {
 	const tap = async (q, after) => { await h.move(await h.spot(q)); await h.press(); await h.wait(70); await h.release(); await h.wait(after); };
 	await open(h, 'Worlds at War', '6');
+	await h.run(() => { document.getElementById('tab-map').click(); }); await h.wait(300);
+	// Inferno has an underground to show afterwards, so windows are opened until it is in the next one
+	const click = q => h.run(q => { document.querySelector(q).click(); }, q);
+	for (let i = 0; i < 9; i++) {
+		await click('[data-a=quickroll]'); await h.wait(1700); await click('#pickx'); await h.wait(300);
+		if (await h.run(() => JSON.parse(sessionStorage.getItem('rmgtpl1')).setup.pile.slice(6, 12).includes('hell'))) break;
+	}
 	h.say('start'); h.start(); await h.wait(1500);
-	h.say('dice'); for (let i = 0; i < 2; i++) await tap('#roll', 1250);
-	h.say('level'); await tap('#lvl', 1500); await tap('#lvl', 1100);
+	// A new template first; all that follows is shown on it
+	h.say('quick');
+	const [, by] = await h.spot('[data-a=quickroll]'); await h.move([300, 600]); await h.swipe(by - 470, 700); await h.wait(250);
+	await tap('[data-a=quickroll]', 1500); await tap('button.orb[data-o=hell]', 1300); await tap('#pickgo', 1150);
+	await h.move([300, 300]); await h.swipe(-await h.run(() => scrollY), 560); await h.wait(500);
+	h.say('dice'); await tap('#roll', 1250);
+	h.say('level'); await tap('#lvl', 1700);
 	h.say('hold');
-	const seen = await h.zones(), main = seen.find(z => ['6', '7', '8'].includes(z[2]));
+	const seen = await h.zones(), main = seen.find(z => +z[2] > 4);
 	if (!main) throw Error('no zone with its own terrain on the surface: ' + seen.map(z => z[2]));
 	await h.move(seen[1]); await h.press(); await h.wait(1050); await h.move(seen[2], 700); await h.wait(500); await h.release(); await h.wait(200);
-	h.say('show'); await tap('#showbtn', 250);
-	for (const k of ['loot', 'mine', 'town']) await tap('#sh' + k, 210);
-	await tap('#showbtn', 1100); await tap('#showbtn', 210);
-	for (const k of ['town', 'mine', 'loot']) await tap('#sh' + k, 70);
-	await tap('#showbtn', 300);
 	h.say('size'); await tap(main, 900); await h.move([300, 640]); await h.swipe(620, 840); await h.wait(300);
 	const [x, y, w, v] = await h.run(() => { const e = document.querySelector('#zbox input[type=range]'), r = e.getBoundingClientRect(); return [r.left, r.top + r.height / 2, r.width, (e.value - e.min) / (e.max - e.min)]; }), knob = t => [x + 8 + (w - 16) * t, y];
 	await h.move(knob(v)); await h.press(); await h.move(knob(.95), 1000); await h.wait(500); await h.move(knob(.6), 600); await h.release(); await h.wait(400);
 	// The floating map covers the button of the terrains, so it is moved first
-	const m = await h.spot('#map'); await h.move(m); await h.press(); await h.move([m[0] - 190, m[1] + 30], 600); await h.release(); await h.wait(250);
-	h.say('land'); await tap('#pop-set-terr', 500); await tap('#ch-terr-lava', 350); await tap('#ch-terr-' + { 6: 'swamp', 7: 'dirt', 8: 'rough' }[main[2]], 350); await tap('#sheetend', 1000);
+	const m = await h.spot('#map'); await h.move(m); await h.press(); await h.move([90, 95], 1000); await h.release(); await h.wait(250);
+	h.say('land'); await tap('#pop-set-terr', 500); await tap('#ch-terr-sand', 350); await tap('#ch-terr-lava', 350); await tap('#sheetend', 1000);
 	h.say('end'); await h.move([300, 300]); await h.swipe(-620, 840); await h.wait(2600);
 };
 

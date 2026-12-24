@@ -1,8 +1,8 @@
 // Live preview: serves the page on this computer (HOST=0.0.0.0: also to other devices in the network, see npm run phone), rebuilds it when src/ or templates/ change and reloads the open page.
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..'), port = +process.env.PORT || 8123, host = process.env.HOST || '127.0.0.1', open = new Set();
-// Added to the served page only, never to dist/index.html
-const LIVE = `<script>{let up;const s=new EventSource('/live');s.onmessage=()=>location.reload();s.onopen=()=>{if(up)location.reload();up=1}}</script>`;
+// Added to the served page only, never to dist/index.html. A live reload skips the page's question about unsaved changes, which would hold it up; the capturing listener runs before the one of the page.
+const LIVE = `<script>{let up,live;const go=()=>{live=1;location.reload()};addEventListener('beforeunload',e=>{if(live)e.stopImmediatePropagation()},true);const s=new EventSource('/live');s.onmessage=go;s.onopen=()=>{if(up)go();up=1}}</script>`;
 
 let page = '';
 function rebuild() {

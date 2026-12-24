@@ -17,7 +17,7 @@ const bare=x=>String(x).split(':').pop();
 // Returns {text, lost}: the file, and keys (conv.* texts) of the settings that it cannot hold
 function toH3(T,title,kind,ids){const hota=kind==='h3t',lost=new Set(),{rows,at,n}=h3head(hota),x=v=>v?'x':'',has=o=>!!o&&Object.keys(o).length>0;
   const ascii=s=>{const a=String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\x20-\x7e\n]/g,'').trim();if(a!==String(s||'').trim())lost.add('text');return a};
-  const name=ascii(T.name||title).replace(/\s+/g,' ')||'Template';
+  const latin=s=>ascii(s).replace(/\s+/g,' '),name=latin(T.name)||latin(title)||'Template';
   const range=(s,d)=>{const m=String(s||'').match(/\d+/g);if(!m)return d;if(/,/.test(s))lost.add('players');return[Math.min(...m),Math.max(...m)]};
   // VCMI's "humans" counts the computer-only players that come on top of "players"
   const people=range(T.players,[2,8]),extra=T.humans?range(T.humans):[0,0],pos=[1,Math.min(8,people[1]),Math.max(2,Math.min(8,people[0])),Math.max(2,Math.min(8,people[1]+extra[1]))];

@@ -35,7 +35,7 @@ To work offline, download `dist/index.html` and open it in a browser.
 
 | Tab | Content |
 | --- | --- |
-| General → Basics | Folder, saving, import and export, template name, map sizes, players, water. Language and Clear saved data are at the bottom |
+| General → Basics | Saving, import and export, quick setup, template name, map sizes, players, water. Language, folder and Clear saved data are at the bottom |
 | General → Bans | Heroes, artifacts, spells and skills that do not appear |
 | General → Other | Game settings, such as hero limits and combat rules |
 | General → Objects | Object settings for every zone |
@@ -52,6 +52,51 @@ To work offline, download `dist/index.html` and open it in a browser.
 - Add copies the zone or connection you are editing.
 - Parameters marked "1.8" need VCMI 1.8.
 - A yellow name with a warning sign means the engine does not support it; see [Parameters the engine does not support](parameters.md#parameters-the-engine-does-not-support).
+
+## Quick setup
+
+This is a trial feature. It only sets the values of a template, so the map in the game can still differ from the description. Please report on GitHub how it plays.
+
+For a quick start without setting every value. Press Randomize next to Quick setup in General → Basics and pick one of the six bubbles to get a whole new template. The template that was open is not changed. The name of the new one is always in English: VCMI puts it in the file name of each random map it saves, and on Windows most names in other scripts make that fail. Use Latin letters for your own names too. The display name and the description are in the language of the page.
+
+- Click a bubble to see what it is about, a sketch of its zones, and its difficulty, treasure and length; pointing at one gives a preview. Play this builds it.
+- If the open template has unsaved changes, Randomize first asks whether to save them.
+- Every time the window shows six others. The red button at the top right brings the next six; none comes back until all 24 have been shown.
+- Surprise in the middle picks one of the six for you.
+
+| Play style | What it is like |
+| --- | --- |
+| Dragons | One large dragon lair in the middle |
+| Undead | Graveyards between all neighbours, no middle |
+| Inferno | No way across the surface, only through the underground |
+| Heaven | Two cathedrals full of Angels in the middle |
+| Frost | Four long arms that wind towards the middle |
+| Elven woods | Many small woods that lead into each other, few guards |
+| Abyss | Starts below the ground, one large zone on the surface |
+| Star gates | Four worlds of different terrain joined by portals only |
+| Royal city | One zone with four towns in the middle |
+| Tombs | Twelve small tombs around a large desert |
+| New world | Small, crowded starts, a wide, rich land beyond and gold mines in the middle |
+| Trade road | One long road around the map with a town at every stop |
+| Allies | Two against two, each pair with a base in common. Always 4 players, computers included; set the teams in the game |
+| Brawl | A tiny map where everybody is next to everybody |
+| Magic | Wizard towers that only portals lead to |
+| Beasts | Small starts in a vast wilderness |
+| Plenty | Large lands, several towns, weak monsters |
+| Harsh | Small starts around one shared desert |
+| Vaults | Three heavily guarded vaults for every player |
+| Islands | An island for everybody and a large one in the middle |
+| Open roads | Many links, the main roads without guards |
+| Passes | Large lands behind one heavily guarded pass |
+| Step by step | Four rings from home to the middle, each stronger than the last |
+| Rush | A small map with the starts next to each other |
+
+Every template has equal starts and is for 2 to 4 players, except Allies. Change it afterwards like any other.
+
+- Press Randomize again for another play style or another version. The Back button opens the template from before again.
+- The new template is not saved yet. Save stores it in My templates.
+- Equal starts are equal in the template; the map itself stays random. Monsters on the way can only be limited to factions, not to one creature.
+- These templates have not been tried in the game yet.
 
 ## Saving and files
 
@@ -82,7 +127,7 @@ These buttons are in General → Basics. Point at one to see what it does.
 
 ## Reading templates from your computer
 
-Select Choose folder in General → Basics. Choose a folder that holds template JSON files directly, the folder of one mod, or one of these `Mods` folders.
+Select Choose folder at the bottom of General → Basics. Choose a folder that holds template JSON files directly, the folder of one mod, or one of these `Mods` folders.
 
 | System | Templates included with VCMI | Template mods you installed |
 | --- | --- | --- |

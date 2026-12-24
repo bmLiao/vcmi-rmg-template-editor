@@ -35,6 +35,7 @@ VCMI_RMG=/path/to/vcmi/Mods/vcmi/Content/config/rmg/heroes3 npm test
 | `src/core.js` | Reads templates and simulates the map |
 | `src/rules18.js` | Zone placement, border and road rules of VCMI 1.8, ported from the VCMI source |
 | `src/export.js` | Reads and writes HotA `.h3t` and `rmg.txt` |
+| `src/quick.js` | Quick setup: the zones and contents of each direction are in `THEMES`; a new one also needs a drawing in `ORB` of `src/shell.html` |
 | `src/lang.js` | Interface languages |
 | `src/names.js` | Names of artifacts, spells, skills, creatures, heroes, map objects, dwellings and game settings |
 | `src/data.js` | Lists of those items and the game settings, written by the next script |
