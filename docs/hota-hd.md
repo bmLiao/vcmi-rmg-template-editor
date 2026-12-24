@@ -53,7 +53,7 @@ Choose by the game: with HotA installed use `.h3t`, even if you also run HD Mod.
 | One-way portals | As normal links | As two-way portals |
 | Links that push apart, town hints, zone layout and unguarded town options | No | No |
 | Allowed water types | No, choose water in the game | No, choose water in the game |
-| Names and descriptions in other scripts than Latin | No | No |
+| Names and descriptions with letters other than English | Name exported as it is, the game may not show it correctly | Exported as they are, the game may not show them correctly |
 
 - Before exporting, the page lists the settings of the open template that the chosen format cannot hold.
 - The order of the four joining percentages in `.h3t` is an assumption. Whether other HotA versions read the 1.7 layout has not been checked.

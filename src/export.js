@@ -14,10 +14,10 @@ function h3head(hota){const rows=[[],[],[]],at={};let n=0;for(const[sec,...group
 const h3cell=v=>{const s=v==null?'':String(v);return/["\t\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
 const bare=x=>String(x).split(':').pop();
 
-// Returns {text, lost}: the file, and keys (conv.* texts) of the settings that it cannot hold
+// Returns {text, lost, foreign}: the file, keys (conv.* texts) of the settings that it cannot hold, and whether the name or description has letters that the game may not show.
+// Both are written as they were typed, in any language.
 function toH3(T,title,kind,ids){const hota=kind==='h3t',lost=new Set(),{rows,at,n}=h3head(hota),x=v=>v?'x':'',has=o=>!!o&&Object.keys(o).length>0;
-  const ascii=s=>{const a=String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\x20-\x7e\n]/g,'').trim();if(a!==String(s||'').trim())lost.add('text');return a};
-  const latin=s=>ascii(s).replace(/\s+/g,' '),name=latin(T.name)||latin(title)||'Template';
+  const line1=s=>String(s||'').replace(/\s+/g,' ').trim(),name=line1(T.name)||line1(title)||'Template',about=hota?String(T.description||'').trim():'';
   const range=(s,d)=>{const m=String(s||'').match(/\d+/g);if(!m)return d;if(/,/.test(s))lost.add('players');return[Math.min(...m),Math.max(...m)]};
   // VCMI's "humans" counts the computer-only players that come on top of "players"
   const people=range(T.players,[2,8]),extra=T.humans?range(T.humans):[0,0],pos=[1,Math.min(8,people[1]),Math.max(2,Math.min(8,people[0])),Math.max(2,Math.min(8,people[1]+extra[1]))];
@@ -54,9 +54,9 @@ function toH3(T,title,kind,ids){const hota=kind==='h3t',lost=new Set(),{rows,at,
     pos.forEach((v,i)=>r[at['Connections/Restrictions']+i]=v);return[r]});
   const body=Array.from({length:Math.max(zones.length,conns.length,1)},(_,i)=>{const z=zones[i]||Array(n).fill(''),c=conns[i]||[],o=at['Connections/Zones'];return z.map((v,k)=>k>=o?c[k]??'':v)});
   const m=at['Map/Name'];[name,...sizes].forEach((v,i)=>body[0][m+i]=v);
-  if(hota){[11,10,4,8,10,18,4,name,ascii(T.description),'',B.heroes,'','',rounds>0?rounds:''].forEach((v,i)=>body[0][i]=v);[B.artifacts,'',B.spells,B.skills].forEach((v,i)=>body[0][m+3+i]=v)}
+  if(hota){[11,10,4,8,10,18,4,name,about,'',B.heroes,'','',rounds>0?rounds:''].forEach((v,i)=>body[0][i]=v);[B.artifacts,'',B.spells,B.skills].forEach((v,i)=>body[0][m+3+i]=v)}
   const line=r=>Array.from({length:n},(_,i)=>h3cell(r[i])).join('\t')+'\r\n';
-  return{text:[...rows,...body].map(line).join(''),lost:[...lost],name}}
+  return{text:[...rows,...body].map(line).join(''),lost:[...lost],name,foreign:/[^\x20-\x7e\s]/.test(name+about)}}
 // Reads a table of the original game, rmg.txt or .h3t. One file can hold several templates: each starts on the row with its name.
 // Columns are found by their three header rows, because HotA adds columns with every version and other tools add empty ones.
 function h3rows(s){const rows=[[]],rest=/[^\t\n]*/y;s=s.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');let i=0;

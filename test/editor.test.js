@@ -311,8 +311,12 @@ test('quick setup builds valid templates, and no two directions look alike', () 
 	for (const k of keys) { const l = Array.from({ length: 12 }, () => quickBuild(k)); value[k] = l.reduce((n, T) => n + worth(T), 0) / l.length; for (const id of Object.values(THEMES[k].must || {}).flat()) { assert.ok(known.has(id) && !WET.has(id), id); for (const T of l) assert.ok(placed(T).has(id), `${k}: ${id} is missing`); } }
 	for (const a of keys) for (const b of keys) if (THEMES[a].feel[1] > THEMES[b].feel[1] + 1) assert.ok(value[a] > value[b], `${a} is rated above ${b} but has less treasure`);
 	assert.strictEqual(quickBuild('alliance').players, '4'); assert.strictEqual(quickBuild('dragons').players, '2-4');
-	// A shown name without any Latin letter gives way to the name of the template
-	assert.match(toH3({ ...quickBuild('dragons'), name: '龍族' }, 'Dragons', 'h3t', IDS).text, /\tDragons\t/);
+	// Names and descriptions are exported as they were typed, in any language
+	for (const [name, description] of [['龍族', '先養兵\n「再」搶 "龍巢"'], ['Драконы é', 'Логово']]) for (const kind of ['h3t', 'rmg']) {
+		const { text, foreign } = toH3({ ...quickBuild('dragons'), name, description }, 'Dragons', kind, IDS), [one] = fromH3(text, IDS);
+		assert.ok(foreign); assert.strictEqual(one.name, name); if (kind === 'h3t') assert.strictEqual(one.T.description, description);
+	}
+	assert.strictEqual(toH3({ ...quickBuild('dragons'), name: '', description: 'A\nB' }, 'Dragons', 'h3t', IDS).foreign, false);
 	// The English names become the names of the templates, and VCMI uses those in file names
 	const names = keys.map(k => LANG.en.strings['quick.t.' + k]);
 	for (const n of names) assert.match(n, /^[A-Za-z0-9][A-Za-z0-9 -]*$/);
